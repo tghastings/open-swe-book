@@ -25,7 +25,7 @@ Resources are grouped as:
 | Anchor | Covers chapters | What it is | License |
 |--------|-----------------|------------|---------|
 | **MIT 6.031 Software Construction** — [web.mit.edu/6.031](http://web.mit.edu/6.031), [OCW 6.005 (2016)](https://ocw.mit.edu/courses/6-005-software-construction-spring-2016/) | 6, 9, 10 | Complete, polished reading notes on specs, ADTs, testing, code review, and design. | CC BY-NC-SA (OCW) |
-| **UC Berkeley — Engineering Software as a Service (ESaaS)** — [saasbook.info](https://saasbook.info/) | 1, 2, 3, 10 | Free book + MOOC on agile, BDD/user stories, and testing. | Free book; CC-BY media |
+| **UC Berkeley — Engineering Software as a Service (ESaaS)** — [saasbook.info](https://saasbook.info/) | 1, 2, 3, 10 | Free book + MOOC on agile, BDD/user stories, and testing. | Free personal-use PDF, not openly licensed; videos and slides free |
 | **CMU 17-214 / 17-313 Software Engineering** — [17-313 course site](https://cmu-313.github.io/) | 2, 6, 9, 12 | Open slides/readings on process, design, reviews, and measurement. | Course-open |
 | **"Software Engineering at Google"** — [free online](https://abseil.io/resources/swe-book) | 1, 9, 10, 12 | Industry practices for reviews, testing, and metrics at scale. | CC BY-NC-ND |
 
@@ -53,11 +53,11 @@ iron triangle (scope/cost/time), the VW & Therac-25 case studies, ethics.
 | 📄 | [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html) · [PDF](https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-US.pdf) | Accountabilities, events, artifacts — primary source. |
 | 📘 | [Extreme Programming (c2 wiki / Beck summaries)](http://wiki.c2.com/?ExtremeProgramming) | XP practices and user stories. |
 | 📄 | W. Royce, ["Managing the Development of Large Software Systems"](https://www.praxisframework.org/files/royce1970.pdf) (1970) | The origin of "waterfall" (and its critique). |
-| 📄 | B. Boehm, ["A Spiral Model of Software Development and Enhancement"](https://www.cs.unc.edu/techreports/86-020.pdf) (1988) | Risk-driven process. |
-| 🎓 | [ESaaS ch. 7 (Project Management, Agile)](https://saasbook.info/) | Plan-and-document vs. agile lifecycles. |
+| 📄 | B. Boehm, ["A Spiral Model of Software Development and Enhancement"](https://www.cse.msu.edu/~cse435/Homework/HW3/boehm.pdf) (1988) | Risk-driven process. |
+| 🎓 | [ESaaS ch. 10 (Project Management, Agile)](https://saasbook.info/) | Plan-and-document vs. agile lifecycles. |
 
 Covers: process vs. values, plan-vs-grow cultures, Scrum, XP, waterfall & V-model,
-risk, the spiral framework.
+risk, the spiral framework, Shape Up, Kanban.
 
 ## Chapter 3 — User Requirements
 
@@ -77,11 +77,11 @@ hierarchies, security attack trees.
 
 | Type | Resource | Notes |
 |------|----------|-------|
-| 📄 | [Planning Poker (Mountain Goat Software)](https://www.mountaingoatsoftware.com/agile/planning-poker) | Story-point estimation. |
+| 📄 | [Planning Poker (Mountain Goat Software)](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) | Story-point estimation. |
 | 📘 | M. Cohn, ["Agile Estimating and Planning" free chapters/articles](https://www.mountaingoatsoftware.com/blog) | Velocity, story points. |
-| 📄 | [MoSCoW prioritization (DSDM/Agile Business)](https://www.agilebusiness.org/dsdm-project-framework/moscow-prioritisation.html) | Must/Should/Could/Won't. |
-| 📄 | N. Kano et al., [Kano model overview](https://foldingburritos.com/blog/kano-model/) | Satisfiers vs. dissatisfiers. |
-| 📄 | B. Boehm, [COCOMO II model definition](https://web.archive.org/web/20160910062006/http://csse.usc.edu/TECHRPTS/1995/usccse95-500/usccse95-500.pdf) | Parametric effort estimation. |
+| 📄 | [MoSCoW prioritization (DSDM/Agile Business)](https://www.agilebusiness.org/resource/what-is-moscow-prioritization/) | Must/Should/Could/Won't. |
+| 📘 | D. Zacarias, [The Complete Guide to the Kano Model](https://foldingburritos.com/blog/kano-model/) (Folding Burritos) | Satisfiers vs. dissatisfiers. |
+| 📄 | B. Boehm, [COCOMO II model definition](https://www.rose-hulman.edu/class/csse/csse372/201410/Homework/CII_modelman2000.pdf) | Parametric effort estimation. |
 | 📄 | [Wideband Delphi](https://en.wikipedia.org/wiki/Wideband_delphi) | Structured group consensus. |
 
 Covers: iteration planning, anchoring bias, story points & velocity, Planning Poker,
@@ -109,8 +109,8 @@ include/extend relationships.
 | 📄 | [UML Class Diagrams reference](https://www.uml-diagrams.org/class-diagrams-overview.html) | Association, aggregation, composition, inheritance. |
 | 📘 | ["Software Engineering at Google" ch. on design](https://abseil.io/resources/swe-book) | Real-world modular design. |
 
-Covers: role of architecture, modularity principle, coupling & cohesion, UML class
-diagrams, 4+1 views, describing an architecture.
+Covers: role of architecture, modularity principle, coupling & cohesion, interface
+accessibility, UML class diagrams, 4+1 views, describing an architecture (including ADRs).
 
 ## Chapter 7 — Architectural Patterns
 
@@ -137,8 +137,8 @@ client-server, broker, RESTful APIs, product lines.
 | 📄 | [Chris Beams — How to Write a Git Commit Message](https://cbea.ms/git-commit/) | Commit hygiene. |
 | 🎥 | ["Oh Shit, Git!?!"](https://ohshitgit.com/) | A recovery cookbook for common messes. |
 
-Covers: version control and the commit graph, branching/merging/rebase, remotes and pull
-requests, merge conflicts, team workflows, and Markdown for READMEs and documentation.
+Covers: version control and the commit graph, investigating history (pickaxe, blame,
+bisect), branching/merging/rebase, remotes and pull requests, merge conflicts, team workflows, and Markdown for READMEs and documentation.
 
 ## Chapter 9 — Static Checking
 
@@ -158,20 +158,19 @@ analysis, false positives/negatives.
 | Type | Resource | Notes |
 |------|----------|-------|
 | 📘 | [MIT 6.031 — Testing reading](http://web.mit.edu/6.031/www/sp21/classes/03-testing/) | Partitioning, coverage, glass-box vs. black-box. |
-| 📘 | P. Ammann & J. Offutt, [Introduction to Software Testing (free samples & slides)](https://cs.gmu.edu/~offutt/softwaretest/) | Graph/control-flow coverage, MC/DC. |
 | 🎓 | [ESaaS ch. 8 "Testing"](https://saasbook.info/) | TDD, unit/integration, test doubles. |
 | 📘 | ["Software Engineering at Google" — testing chapters](https://abseil.io/resources/swe-book) | Test sizes, flakiness, coverage culture. |
 | 📄 | [NIST — Combinatorial (pairwise) testing](https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software) | Input coverage & ACTS tool. |
 
-Covers: levels of testing, control-flow graphs & coverage, MC/DC, equivalence/
-boundary, combinatorial testing.
+Covers: levels of testing, debugging, control-flow graphs & coverage, the CRAP score,
+MC/DC, equivalence/boundary, combinatorial testing.
 
 ## Chapter 11 — Software Security
 
 | Type | Resource | Notes |
 |------|----------|-------|
-| 📄 | [OWASP Top 10:2025](https://owasp.org/Top10/) | The industry's shared vulnerability vocabulary (§11.2). CC BY-SA 4.0. |
-| 🛠 | [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) · [WebGoat](https://owasp.org/www-project-webgoat/) | Deliberately insecure apps for hands-on practice (§11.2). |
+| 📄 | [OWASP Top 10:2025](https://top10.owasp.org/) | The industry's shared vulnerability vocabulary (§11.2). CC BY-SA 4.0. |
+| 🛠 | [OWASP Juice Shop](https://owasp.org/projects/juice-shop) · [WebGoat](https://owasp.org/projects/webgoat) | Deliberately insecure apps for hands-on practice (§11.2). |
 | 🎓 | [PortSwigger Web Security Academy](https://portswigger.net/web-security) | Free hands-on web-security labs (§11.2). |
 | 🛠 | [Strix — autonomous AI pentest agents](https://github.com/usestrix/strix) | AI security testing (§11.3). Apache-2.0; **authorized testing only.** |
 | 📄 | [Andres Freund's xz disclosure](https://www.openwall.com/lists/oss-security/2024/03/29/4) · [xz timeline](https://research.swtch.com/xz-timeline) | Primary sources for the xz-utils case study (§11.4). |
@@ -190,7 +189,7 @@ links, continuous verification), and building security in (SSDF).
 | 📘 | [OpenIntro Statistics (CC BY-SA)](https://www.openintro.org/book/os/) | Boxplots, histograms, variance, normal & t-distributions, confidence intervals, regression. |
 | 📘 | [Introduction to Modern Statistics (CC, OpenIntro)](https://openintro-ims.netlify.app/) | Modern companion to the above. |
 | 📄 | [DORA / "Accelerate" State of DevOps metrics](https://dora.dev/) | Modern software delivery metrics. |
-| 📘 | N. Fenton & J. Bieman, [Software Metrics (concepts overview)](https://www.cs.toronto.edu/~sme/CSC444F/handouts/) | Measurement theory, scales. |
+| 📘 | N. Fenton & J. Bieman, *Software Metrics: A Rigorous and Practical Approach* | Measurement theory, scales. The standard commercial text, so look for a library copy. |
 | 📄 | [ISO/IEC 25010 product quality model](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010) | Forms of software quality. |
 
 Covers: meaningful metrics & scales, forms of quality, boxplots/histograms, variance/
@@ -208,7 +207,8 @@ SD, normal & t-distributions, confidence intervals, linear regression.
 | 📄 | [DORA](https://dora.dev/) | Delivery-performance research referenced in §13.2.9. |
 
 Covers: what AI changes vs. what endures, the productivity paradox, AI across each
-lifecycle stage, evidence on quality/security, the o16g manifesto.
+lifecycle stage, evidence on quality/security, the o16g manifesto, spec-driven development,
+context files, loop engineering, prompt injection.
 
 ## Chapter 14 — Delivery: CI/CD, DevOps, and Operations
 
@@ -219,18 +219,18 @@ lifecycle stage, evidence on quality/security, the o16g manifesto.
 | 📄 | [DORA — research and delivery metrics](https://dora.dev/) | The five metrics: throughput (change lead time, deployment frequency, recovery time) and instability (change-fail rate, deployment rework rate) (§14.7). |
 | 📘 | [Martin Fowler — CI, Deployment Pipelines, Blue-Green](https://martinfowler.com/) | Canonical free articles for §§14.2–14.3. |
 | 📘 | [Google SRE books](https://sre.google/books/) | Free online; reliability, release engineering, postmortems. |
-| 📄 | [GitHub Dependabot docs](https://docs.github.com/en/code-security/dependabot) · [OWASP Dependency-Check](https://owasp.org/www-project-dependency-check/) · [SLSA](https://slsa.dev/) | Dependency scanning and supply-chain security (§14.6). |
+| 📄 | [GitHub Dependabot docs](https://docs.github.com/en/code-security/dependabot) · [OWASP Dependency-Check](https://owasp.org/projects/dependency-check) · [SLSA](https://slsa.dev/) | Dependency scanning and supply-chain security (§14.6). |
 | 📘 | [minimumcd.org](https://minimumcd.org/) | A concise, community definition of minimum CD practice. |
 
 Covers: SaaS & cloud, CI pipelines, continuous deployment & rollout strategies (Knight
 Capital and CrowdStrike case studies), packaging and DNS/TLS/the edge, security pipelines
-& supply chain, DORA metrics.
+& supply chain, DORA metrics, operating the service (SLOs, alerts, backups).
 
 ## Chapter 15 — Maintenance and Evolution
 
 | Type | Resource | Notes |
 |------|----------|-------|
-| 📘 | [Martin Fowler — StranglerFigApplication](https://martinfowler.com/bliki/StranglerFigApplication.html) | The original naming of the incremental-replacement pattern (§15.6). |
+| 📘 | [Martin Fowler — Strangler Fig](https://martinfowler.com/bliki/StranglerFigApplication.html) | Fowler's 2024 rewrite of the post that named the incremental-replacement pattern (§15.6); it links the original 2004 text. |
 | 📘 | [Refactoring catalog](https://refactoring.com/catalog/) · [refactoring.guru](https://refactoring.guru/refactoring) | Named, behavior-preserving moves behind §15.3. |
 | 📄 | [Ward Cunningham — The WyCash Portfolio Management System (OOPSLA 1992)](http://c2.com/doc/oopsla92.html) | The origin of the technical-debt metaphor (§15.5). |
 | 📄 | [Glass — Frequently Forgotten Fundamental Facts (IEEE Software 2001)](https://doi.org/10.1109/MS.2001.922739) | The maintenance-cost figure behind the chapter's framing. |
@@ -258,22 +258,25 @@ The book is designed to support a complete *first* undergraduate SE course. The 
 below maps each chapter to the knowledge areas of the ACM/IEEE **SE2014 / SEEK** guideline
 so instructors can see coverage — and its limits — directly, rather than taking a "full
 scope" claim on faith. SEEK is a curriculum *guideline*; no single one-semester course
-covers the whole discipline, and the "Depth" column is honest about that.
+covers the whole discipline, and the "Depth" column is honest about that. Its labels are
+relative: **Solid** marks the areas this book treats most fully, **Introductory** a first
+treatment of the central ideas, **Light** a passing mention, and **Out of scope** material
+the book assumes or leaves out.
 
-| SEEK knowledge area | Where in this book | Depth |
-|---------------------|--------------------|-------|
+| SEEK knowledge area or unit | Where in this book | Depth |
+|-----------------------------|--------------------|-------|
 | Professional Practice (PRF) | Ch. 1 (ethics, cases), Appendix A (teamwork) | Introductory |
-| Software Process (PRO) | Ch. 2 (Scrum, XP, waterfall, V, spiral, Shape Up) | Solid |
+| Software Process (PRO) | Ch. 2 (Scrum, XP, waterfall, V, spiral, Shape Up, Kanban) | Solid |
 | Requirements / Modeling & Analysis (REQ, MAA) | Ch. 3–5 (elicitation, analysis, use cases) | Solid |
-| Software Design (DES) | Ch. 6–7 (modularity, UML, 4+1, patterns) | Solid |
-| Software Configuration Management (CFG) | Ch. 8 (Git, branching, merging, pull requests, team workflows, merge conflicts) | Solid |
-| Software V&V (VAV) | Ch. 9–10 (reviews, static analysis, testing, coverage) | Solid |
-| Software Quality (QUA) | Ch. 12 (metrics, statistics, defects) | Solid |
-| Security (SEC) | **Ch. 11 (OWASP Top 10:2025, SAST/DAST/SCA, AI security testing, supply-chain security)**; reinforced by Ch. 3 §3.7 (attack trees, STRIDE), Ch. 9 §9.4 (SAST), Ch. 14 §14.6 (security pipelines) | Solid |
-| Software Construction (CST) | assumed as a prerequisite; touched in Ch. 9–10 | Light |
-| Software Evolution / Maintenance | Ch. 15 (legacy code, characterization tests, refactoring, repository stewardship, technical debt, strangler fig); cost-of-change theme throughout | Introductory |
+| Software Design (DES) | Ch. 6–7 (modularity, accessible interface design §6.2.4, UML, 4+1, architecture decision records §6.5.1, patterns) | Solid |
+| Software Process — configuration management (PRO.cm) | Ch. 8 (Git, investigating history §8.2.6, branching, merging, pull requests, team workflows, merge conflicts); Ch. 14 §§14.2–14.3 (build and release pipelines) | Solid |
+| Software V&V (VAV) | Ch. 9–10 (reviews, static analysis, testing, coverage, debugging §10.1.7 with `git bisect` §8.2.6) | Solid |
+| Software Quality (QUA) | Ch. 12 (metrics, statistics, defects); Ch. 14 §14.8 (SLOs, error budgets, recovery objectives) | Solid |
+| Security (SEC) | **Ch. 11 (OWASP Top 10:2025, SAST/DAST/SCA, AI security testing, supply-chain security)**; reinforced by Ch. 3 §3.7 (attack trees, STRIDE), Ch. 9 §9.4 (SAST), Ch. 14 §14.6 (security pipelines), Ch. 13 §13.7.4 (prompt injection) | Solid |
+| Computing Essentials — construction technologies (CMP.ct) | assumed as a prerequisite; touched in Ch. 9–10 | Light |
+| Software Process — evolution (PRO.evo) | Ch. 15 (legacy code, characterization tests, refactoring, repository stewardship, technical debt, strangler fig); cost-of-change theme throughout | Introductory |
 | Emerging practice: AI-assisted SE | Ch. 13 | Introductory |
-| Computing Essentials, Math & Eng. Fundamentals (CMP, FND) | assumed prerequisites | Out of scope |
+| Computing Essentials, Math & Eng. Fundamentals (CMP, FND) | assumed prerequisites, except CMP.ct above | Out of scope |
 
 ## Notes on coverage & gaps
 
@@ -290,7 +293,3 @@ coverage, so you know where the free supplements are richest:
 - **Deliberately light or out of scope** (per the SEEK table above): deep software
   *construction* and the CS/math prerequisites — appropriate omissions for a one-semester
   first course, but worth naming so no one mistakes this for the whole discipline.
-  (*Maintenance/evolution* moved from this list to introductory coverage when the book
-  added legacy code, refactoring, and technical debt — now Chapter 15; *security* moved to solid coverage
-  when Chapter 11 added the OWASP Top 10, AI-assisted security testing, and open-source
-  supply-chain security.)

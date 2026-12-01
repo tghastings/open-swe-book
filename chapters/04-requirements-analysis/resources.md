@@ -1,10 +1,12 @@
 # Chapter 4 — Open Resources
 
-Curated, freely available materials for going deeper on requirements analysis: estimation,
-consensus techniques, prioritization, satisfaction modeling, and algorithmic cost models.
+Curated materials for going deeper on requirements analysis: estimation, consensus
+techniques, prioritization, satisfaction modeling, and algorithmic cost models. Most are
+free to read in full. For the commercial books and paywalled papers, the link goes to a
+free catalog page or abstract.
 Legend: 📘 reading/article · 🎓 course/courseware · 📄 paper/standard · 🎥 video. Each entry
 notes access terms; "free to read" means available at no cost, though not always under an
-open license. Prefer these over paywalled textbooks.
+open license. Prefer the free entries over paywalled textbooks.
 
 ---
 
@@ -13,7 +15,7 @@ open license. Prefer these over paywalled textbooks.
 - 📘 **Mike Cohn — "What Are Story Points?" and related estimation articles** (Mountain
   Goat Software blog). The most widely cited practitioner writing on story points,
   velocity, and relative sizing.
-  <https://www.mountaingoatsoftware.com/blog/what-are-story-points>
+  <https://www.mountaingoatsoftware.com/agile/what-are-story-points>
   *Free to read; © Mountain Goat Software. Concepts are freely reusable; do not copy text.*
 
 - 📘 **Mike Cohn — main blog** (agile planning, splitting stories, release forecasting).
@@ -25,15 +27,15 @@ open license. Prefer these over paywalled textbooks.
   <https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning>
   *Commercial book; official page free to read. Check your library for the full text.*
 
-- 🎓 **Atlassian Agile Coach — "Estimation" and "Sprints/Velocity" guides.** Clear,
-  vendor-neutral tutorials with worked examples of forecasting from velocity.
+- 🎓 **Atlassian Agile Coach — "Estimation" and "Sprints/Velocity" guides.** Clear
+  tutorials with worked examples of forecasting from velocity.
   <https://www.atlassian.com/agile/project-management/estimation>
   *Free to read; © Atlassian.*
 
 ## Consensus estimation: Planning Poker and Delphi
 
 - 📘 **Planning Poker — overview.** The canonical description of the technique and its rules.
-  <https://www.mountaingoatsoftware.com/agile/planning-poker>
+  <https://www.mountaingoatsoftware.com/agile/story-points/planning-poker>
   *Free to read; © Mountain Goat Software.*
 
 - 📄 **James Grenning — "Planning Poker or How to Avoid Analysis Paralysis While Release
@@ -63,7 +65,7 @@ open license. Prefer these over paywalled textbooks.
 - 📘 **DSDM / Agile Business Consortium — MoSCoW Prioritisation.** The source framework that
   defines Must/Should/Could/Won't and the effort-balancing guidance (e.g., capping Musts
   at roughly 60% of effort).
-  <https://www.agilebusiness.org/dsdm-project-framework/moscow-prioritisation.html>
+  <https://www.agilebusiness.org/resource/what-is-moscow-prioritization/>
   *Free to read; © Agile Business Consortium.*
 
 - 📘 **Scaled Agile — "WSJF (Weighted Shortest Job First)."** The cost-of-delay ÷ job-size
@@ -87,7 +89,8 @@ open license. Prefer these over paywalled textbooks.
 
 - 📄 **Kano et al. (1984) — "Attractive Quality and Must-Be Quality."** The original paper
   introducing the model (*Journal of the Japanese Society for Quality Control* 14(2)).
-  Free to read on J-STAGE: <https://doi.org/10.20684/quality.14.2_147>
+  Abstract free on J-STAGE (full text restricted, as of November 2026):
+  <https://doi.org/10.20684/quality.14.2_147>
   *Copyrighted (in Japanese); the Wikipedia article (CC BY-SA) is a fair open starting point:*
   <https://en.wikipedia.org/wiki/Kano_model>
 
@@ -108,7 +111,7 @@ open license. Prefer these over paywalled textbooks.
 - 📄 **Boehm et al. — "Cost Models for Future Software Life Cycle Processes: COCOMO 2.0"**
   (USC-CSE technical report, 1995). The primary open specification of COCOMO II, including
   the power-law form and scale/effort factors. The USC CSSE site is offline; archived copy:
-  <https://web.archive.org/web/20160910062006/http://csse.usc.edu/TECHRPTS/1995/usccse95-500/usccse95-500.pdf>
+  <https://web.archive.org/web/20170810170445/http://csse.usc.edu/TECHRPTS/1995/usccse95-508/usccse95-508.pdf>
   *Free to download (Internet Archive).*
 
 - 📄 **Boehm et al. — *COCOMO II Model Definition Manual*, v2.1 (USC CSE, 2000).** The full
@@ -157,7 +160,7 @@ open license. Prefer these over paywalled textbooks.
 - 📘 **Ryan Singer — *Shape Up: Stop Running in Circles and Ship Work that Matters*
   (Basecamp, 2019).** The free online book behind §4.2.4: *appetite* vs. estimate,
   fixed-time/variable-scope, the circuit breaker, scope hammering, and judging against the
-  baseline. See especially the Introduction and "Bets, Not Backlogs."
+  baseline. See especially the Introduction and "Set Boundaries."
   <https://basecamp.com/shapeup>
   *Free to read online; © Basecamp.*
 

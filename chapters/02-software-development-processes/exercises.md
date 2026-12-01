@@ -65,9 +65,8 @@ trade-offs.
 ## Risk and the spiral (§§2.6–2.7)
 
 13. **[analysis]** Compare the hypothetical iterative project (§2.6.2) with the troubled
-    rewrite (§2.6.3). Identify the *single structural difference* that the chapter says
-    explains the different outcomes, and connect it to the spiral model's central claim in
-    §2.7.1.
+    rewrite (§2.6.3). Identify the *single structural difference* that the chapter uses
+    the pair to illustrate, and connect it to the spiral model's central claim in §2.7.1.
 
 ## Shape Up (§2.8)
 
@@ -75,3 +74,14 @@ trade-offs.
     circuit breaker when the cycle ends. For a project you know, argue which one of these
     three bets would help the team most and which would hurt it most, using the §2.8
     "Shape Up vs. Scrum" contrast to justify both picks.
+
+## Kanban and flow (§2.9)
+
+15. **[analysis]** Over the last eight weeks, a support team's board averaged 10 items in
+    progress and finished an average of 2.5 items per week. (a) Use Little's Law to estimate
+    the average cycle time. (b) The product owner wants an average under two weeks. What WIP
+    limit would you propose, and what must stay true about throughput and arrivals for your
+    estimate to hold? (c) One card has a work item age of seven weeks. What does Little's Law
+    tell you about that card, and what would you do about it? (d) New requests have been
+    arriving at 4 per week. Explain why the estimate in (a) is now unreliable and what the
+    board will show if nothing changes.

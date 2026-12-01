@@ -1,3 +1,7 @@
+// Chapter 6, §6.5.3 (A Development View: Module Hierarchies) — dependency inversion.
+// The application layer owns the Transport interface; WebSocketTransport and a test
+// fake both conform to it from below.
+// Run: node --experimental-strip-types transport.ts
 import * as assert from "node:assert";
 
 interface Transport { deliver(to: string, body: string): void; }
@@ -16,7 +20,7 @@ class WebSocketTransport implements Transport {   // infrastructure, from below
   deliver(to: string, body: string) { this.socket.send(`${to}:${body}`); }
 }
 
-class FakeTransport implements Transport {        // a two-line test double
+class FakeTransport implements Transport {        // a tiny test double
   sent: [string, string][] = [];
   deliver(to: string, body: string) { this.sent.push([to, body]); }
 }

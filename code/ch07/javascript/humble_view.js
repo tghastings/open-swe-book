@@ -8,7 +8,7 @@ const MS_PER_DAY = 86_400_000;
 class InvoiceWidget {
   render(invoice, today) {
     let text = invoice.patientName;
-    if (!invoice.paid && (today - invoice.sentOn) / MS_PER_DAY > 30) {
+    if (!invoice.paid && Math.floor((today - invoice.sentOn) / MS_PER_DAY) > 30) {
       text += " — OVERDUE";              // a business rule, trapped on screen
     }
     return text;
@@ -22,7 +22,7 @@ assert.strictEqual(fat, "Adilyn — OVERDUE");
 
 // --- After: humble view ------------------------------------------------------
 function isOverdue(invoice, today) {     // the rule, extracted where tests reach it
-  return !invoice.paid && (today - invoice.sentOn) / MS_PER_DAY > 30;
+  return !invoice.paid && Math.floor((today - invoice.sentOn) / MS_PER_DAY) > 30;
 }
 
 function invoiceViewModel(invoice, today) {

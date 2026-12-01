@@ -10,26 +10,38 @@ Deployment begins the longest phase of a successful system's life. Most professi
 effort goes into **evolving** systems that have been in production for years, not into
 building new ones — and this chapter is about the code you will inherit.
 
-The industry has names for that work. **Corrective maintenance** fixes defects.
-**Adaptive maintenance** responds to a changing environment — a new OS version, a
-deprecated API, a new regulation — where the code did nothing wrong but the world moved.
-**Perfective maintenance** adds the features and improvements users keep asking a living
-system for. And **preventative maintenance** — refactoring, debt paydown — improves
-structure now so that all the other kinds stay affordable later. A widely cited
-historical rule of thumb places maintenance, taken together, at roughly 60 percent of a
-system's lifetime cost — the share varies substantially by system, by organization, and
-by what gets classified as maintenance, but the direction is not in
-doubt.[^1] Read that number again: the phase this book spent fourteen chapters
-preparing you for is the *minority* of the money, which is reason enough to treat evolving
-code as the main event of an engineering career rather than the cleanup after it.
+The industry has names for that work, three of them from E. Burton Swanson's 1976
+taxonomy.[^1] **Corrective maintenance** fixes defects. **Adaptive maintenance** responds to
+a changing environment — a new OS version, a deprecated API, a new regulation — where the
+code did nothing wrong but the world moved. **Perfective maintenance** adds the features
+and improvements users keep asking a living system for. ISO/IEC/IEEE 14764 adds a fourth,
+**preventive maintenance**, which it defines narrowly as finding and fixing latent faults
+before they cause failures. Many teams stretch that label to cover refactoring and debt
+paydown, the work that keeps structure healthy so the other kinds stay affordable (the
+standard files such work under perfective).[^2] A widely cited historical rule of thumb
+places maintenance, taken together, at roughly 60 percent of a system's lifetime cost,
+within a range of about 40 to 80 percent — the share varies substantially by system, by
+organization, and by what gets classified as maintenance, but on average it is the larger
+part.[^3] Read that number again: at 60 percent, the phase this book spent fourteen
+chapters preparing you for is the *minority* of the money, which is reason enough to treat
+evolving code as the main event of an engineering career rather than the cleanup after it.
+
+Meir Lehman, who studied how large systems changed over many releases, stated the
+dynamics as **laws of software evolution**.[^4] Two of them frame this chapter. *Continuing
+change*: a program used in the real world must keep changing, or it becomes progressively
+less useful. *Increasing complexity*: as a program changes, its structure deteriorates and
+its complexity grows, unless someone does work to maintain or reduce it. Lehman scoped the
+laws to programs embedded in a changing world, not to every small utility. For any system
+with real users, they make a sound working assumption: change will keep coming, and the
+code gets harder to change unless you budget for keeping it clean.
 
 ## 15.1 What Makes Code Legacy
 
-Colloquially, "legacy" means old. The working definition that matters is different:
+Colloquially, "legacy" means old. The working definition this chapter uses is different:
 **legacy code is code without tests** — or, in its more visceral form, *code you are
 afraid to change*. Age is incidental. A module written last month with no tests, no
 documentation, and one departed author is legacy; a fifteen-year-old module with a
-thorough suite is not, because the suite makes change safe. The defining property is that
+thorough suite is not, because the suite makes change far safer. The defining property is that
 *the system's actual behavior is not pinned down anywhere except in the code itself* —
 so any change might break something, you cannot know what, and you cannot know cheaply.
 Fear sets in, fear breeds avoidance, avoidance means changes are bolted on in the least
@@ -38,15 +50,18 @@ everyone is being careful. Breaking that spiral is a skill, and it starts with a
 inversion of the testing you learned in Chapter 10.
 
 The tests-first definition comes from Michael Feathers, whose *Working Effectively with
-Legacy Code* also names the only two ways there are to change legacy code.[^2] **Edit and
+Legacy Code* (2004) also names the two primary ways to change legacy code.[^5] **Edit and
 pray**: study the code, make the change, look around manually for anything you broke,
 deploy, and hope. **Cover and modify**: first build tests that cover the code you must
 touch, then make the change and let the tests detect any behavior you altered without
 meaning to. This book has been teaching the second way all along; here it finally gets its
 name. Cover-and-modify starts with a search, not an edit: locate your **change points** —
 the specific places in the code where your change must actually land — because those are
-the places the test coverage has to grip before you touch anything. The next two
-sections are cover-and-modify in practice.
+the places the test coverage has to grip before you touch anything. Getting a test to grip
+them usually means finding a **seam**, Feathers's term for a place where you can change
+what the code does without editing the code at that spot: a parameter you can pass a fake
+through, an interface you can substitute, a function you can override in a test. The next
+two sections are cover-and-modify in practice.
 
 ## 15.2 Characterization Tests
 
@@ -83,9 +98,10 @@ function legacy_fee_code(visit_type)   // inherited: no docs, no tests
   return "E10"                          // default when the type is unknown
 end function
 
-test probe_unknown_type
-  assert legacy_fee_code("phone") = "XXX"    // deliberately wrong
-// FAILED: legacy_fee_code("phone") = "E10", not "XXX"
+// Step 1 was this probe, run once and then rewritten as the first test below:
+//   test probe_unknown_type
+//     assert legacy_fee_code("phone") = "XXX"    // deliberately wrong
+//   FAILED: legacy_fee_code("phone") = "E10", not "XXX"
 
 test unknown_type_bills_as_exam              // observed value, promoted
   assert legacy_fee_code("phone") = "E10"
@@ -100,12 +116,13 @@ func legacyFeeCode(visitType string) string { // inherited: no docs, no tests
 	return cmp.Or(codes[visitType], "E10")
 }
 
-func TestProbeUnknownType(t *testing.T) {
-	if got := legacyFeeCode("phone"); got != "XXX" { // deliberately wrong
-		t.Errorf(`legacyFeeCode("phone") = %q, want "XXX"`, got)
-	}
-}
-// FAILED: legacyFeeCode("phone") = "E10", want "XXX"
+// Step 1 was this probe, run once and then rewritten as the first test below:
+//	func TestProbeUnknownType(t *testing.T) {
+//		if got := legacyFeeCode("phone"); got != "XXX" { // deliberately wrong
+//			t.Errorf(`legacyFeeCode("phone") = %q, want "XXX"`, got)
+//		}
+//	}
+//	FAILED: legacyFeeCode("phone") = "E10", want "XXX"
 
 func TestUnknownTypeBillsAsExam(t *testing.T) { // observed value, promoted
 	if got := legacyFeeCode("phone"); got != "E10" {
@@ -131,10 +148,11 @@ class FeeCodeCharacterization {
         .getOrDefault(visitType, "E10");
   }
 
-  @Test void probeUnknownType() {
-    assertEquals("XXX", legacyFeeCode("phone"));    // deliberately wrong
-  }
-  // FAILED: org.opentest4j.AssertionFailedError: expected: <XXX> but was: <E10>
+  // Step 1 was this probe, run once and then rewritten as the first test below:
+  //   @Test void probeUnknownType() {
+  //     assertEquals("XXX", legacyFeeCode("phone"));    // deliberately wrong
+  //   }
+  //   FAILED: org.opentest4j.AssertionFailedError: expected: <XXX> but was: <E10>
 
   @Test void unknownTypeBillsAsExam() {             // observed value, promoted
     assertEquals("E10", legacyFeeCode("phone"));
@@ -151,14 +169,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 function legacyFeeCode(visitType) {                 // inherited: no docs, no tests
-  return { exam: "E10", lab: "L20", vaccine: "V30" }[visitType] ?? "E10";
+  const codes = { exam: "E10", lab: "L20", vaccine: "V30" };
+  return Object.hasOwn(codes, visitType) ? codes[visitType] : "E10";
 }
 
-test("probe unknown type", () => {
-  assert.equal(legacyFeeCode("phone"), "XXX");      // deliberately wrong
-});
-// FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-// 'E10' !== 'XXX'
+// Step 1 was this probe, run once and then rewritten as the first test below:
+//   test("probe unknown type", () => {
+//     assert.equal(legacyFeeCode("phone"), "XXX");  // deliberately wrong
+//   });
+//   FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+//   'E10' !== 'XXX'
 
 test("unknown type bills as exam", () => {          // observed value, promoted
   assert.equal(legacyFeeCode("phone"), "E10");
@@ -173,9 +193,10 @@ test("empty type bills as exam", () => {            // edge probe: pinned, bug o
 def legacy_fee_code(visit_type):                    # inherited: no docs, no tests
   return {"exam": "E10", "lab": "L20", "vaccine": "V30"}.get(visit_type, "E10")
 
-def test_probe_unknown_type():
-  assert legacy_fee_code("phone") == "XXX"        # deliberately wrong
-# FAILED: AssertionError: assert 'E10' == 'XXX'
+# Step 1 was this probe, run once and then rewritten as the first test below:
+#   def test_probe_unknown_type():
+#     assert legacy_fee_code("phone") == "XXX"      # deliberately wrong
+#   FAILED: AssertionError: assert 'E10' == 'XXX'
 
 def test_unknown_type_bills_as_exam():              # observed value, promoted
   assert legacy_fee_code("phone") == "E10"
@@ -192,10 +213,11 @@ def legacy_fee_code(visit_type)                     # inherited: no docs, no tes
 end
 
 class TestFeeCode < Minitest::Test
-  def test_probe_unknown_type
-    assert_equal "XXX", legacy_fee_code("phone")    # deliberately wrong
-  end
-  # FAILED: Expected: "XXX"  Actual: "E10"
+  # Step 1 was this probe, run once and then rewritten as the first test below:
+  #   def test_probe_unknown_type
+  #     assert_equal "XXX", legacy_fee_code("phone")  # deliberately wrong
+  #   end
+  #   FAILED: Expected: "XXX"  Actual: "E10"
 
   def test_unknown_type_bills_as_exam               # observed value, promoted
     assert_equal "E10", legacy_fee_code("phone")
@@ -214,14 +236,15 @@ import assert from "node:assert/strict";
 function legacyFeeCode(visitType: string): string {  // inherited: no docs, no tests
   const codes: Record<string, string> =
     { exam: "E10", lab: "L20", vaccine: "V30" };
-  return codes[visitType] ?? "E10";
+  return Object.hasOwn(codes, visitType) ? codes[visitType] : "E10";
 }
 
-test("probe unknown type", () => {
-  assert.equal(legacyFeeCode("phone"), "XXX");       // deliberately wrong
-});
-// FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-// 'E10' !== 'XXX'
+// Step 1 was this probe, run once and then rewritten as the first test below:
+//   test("probe unknown type", () => {
+//     assert.equal(legacyFeeCode("phone"), "XXX");   // deliberately wrong
+//   });
+//   FAILED: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+//   'E10' !== 'XXX'
 
 test("unknown type bills as exam", () => {           // observed value, promoted
   assert.equal(legacyFeeCode("phone"), "E10");
@@ -267,35 +290,39 @@ improving the design of existing code without changing its behavior, protected b
 tests. Legacy work follows the same feedback loop, but it begins by *building* the green
 net around existing behavior first. Because the code is difficult to change safely, the
 team must apply the loop more cautiously. The craft is to move in steps so small that each one is obviously
-behavior-preserving — rename, extract a function, inline a variable, move a method —
-running the suite after every step. If the bar goes red, the *last* step is the culprit;
-undo it and take a smaller one. Named, cataloged refactoring moves (Fowler's catalog is
+behavior-preserving — *Rename Variable*, *Extract Function*, *Inline Variable*, *Move
+Function* — running the suite after every step. If the bar goes red, the *last* step is the first
+suspect; undo it and take a smaller one. Named, cataloged refactoring moves (Fowler's catalog is
 the standard reference) matter because each has known mechanics and known traps; a
 sequence of safe moves composes into a transformation you would never dare attempt as one
-leap.[^3]
+leap.[^6]
 
 Where should you aim the moves? **Code smells** are surface symptoms that *suggest* — not
 prove — a deeper design problem: a long method, a large class that does too many things, a
 stretch of duplicated code, **magic numbers** (unexplained literals like `65` scattered
 through the logic), deeply nested conditionals, a long parameter list. A smell is a prompt
 to look closer, not a verdict; sometimes the long method really is the clearest way to
-write that logic. For functions in particular, a compact health checklist is **SOFA**:
-keep each function **S**hort, doing **O**ne thing, taking **F**ew arguments, and written
-at a single level of **A**bstraction. Some smells can even be measured: cyclomatic
+write that logic. For functions in particular, a compact health checklist is **SOFA**, from
+Fox and Patterson's *Engineering Software as a Service*: keep each function **S**hort,
+doing **O**ne thing, taking **F**ew arguments, and written at a single level of
+**A**bstraction.[^7] Some smells can even be measured: cyclomatic
 complexity counts the independent decision paths through a function — built on the
 control-flow analysis of [Chapter 10](../10-testing/#1031-control-flow-graphs) — turning
 "this method feels tangled"
 into a number a pipeline can watch.
 
-The named moves map onto the smells. Beyond rename, extract, inline, and move: **replace
-magic number with named constant** (`speed > SPEED_LIMIT` explains itself; `speed > 65`
-does not); **introduce guard clauses** — early returns for the exceptional cases — to
-flatten deeply nested conditionals; **remove duplication**, applying Chapter 6's DRY
-principle, while staying alert for code that merely *looks* similar but serves different
-purposes; **decompose large class**, splitting along clusters of fields and methods that
-change together; **replace temp with query**, turning a scattered computed variable into
-one well-named method; and **introduce parameter object**, bundling arguments that always
-travel together into a single type that can then attract the behavior that uses it.
+The named moves map onto the smells; the names below are the ones in Fowler's online
+catalog, so you can look up each one's mechanics. Beyond renaming, extracting, inlining, and
+moving: **Replace Magic Literal** (`speed > SPEED_LIMIT` explains itself; `speed > 65`
+does not); **Replace Nested Conditional with Guard Clauses** — early returns for the
+exceptional cases — to flatten deeply nested conditionals; **Extract Class**, splitting a
+large class along clusters of fields and methods that change together; **Replace Temp with
+Query**, turning a scattered computed variable into one well-named method; and **Introduce
+Parameter Object**, bundling arguments that always travel together into a single type that
+can then attract the behavior that uses it. Duplication has no single move of its own. You
+remove it with *Extract Function* (or *Pull Up Method* across sibling classes), applying
+Chapter 6's DRY principle, while staying alert for code that merely *looks* similar but
+serves different purposes.
 
 The clinic scheduler's booking check shows two of those smells at once:
 
@@ -355,7 +382,7 @@ static boolean canBook(Patient patient, Slot slot, int bookedToday) {
 
 ```javascript
 function canBook(patient, slot, bookedToday) {
-  if (patient !== null) {
+  if (patient != null) {
     if (slot.open) {
       if (bookedToday < 8) {
         return true;
@@ -404,12 +431,16 @@ end
 ```
 
 ```typescript
+interface Patient {
+  id: string;
+}
+
 interface Slot {
   open: boolean;
 }
 
-function canBook(patient: string | null, slot: Slot, bookedToday: number): boolean {
-  if (patient !== null) {
+function canBook(patient: Patient | null, slot: Slot, bookedToday: number): boolean {
+  if (patient != null) {
     if (slot.open) {
       if (bookedToday < 8) {
         return true;
@@ -425,8 +456,8 @@ function canBook(patient: string | null, slot: Slot, bookedToday: number): boole
 }
 ```
 
-Replace the magic `8` with a named constant, run the suite, flatten the nesting with
-guard clauses, run it again — the tests stay green after each move:
+Apply *Replace Magic Literal* to the `8`, run the suite, apply *Replace Nested
+Conditional with Guard Clauses*, run it again — the tests stay green after each move:
 
 ```generic
 MAX_DAILY_BOOKINGS <- 8
@@ -466,7 +497,7 @@ static boolean canBook(Patient patient, Slot slot, int bookedToday) {
 const MAX_DAILY_BOOKINGS = 8;
 
 function canBook(patient, slot, bookedToday) {
-  if (patient === null) return false;
+  if (patient == null) return false;
   if (!slot.open) return false;
   return bookedToday < MAX_DAILY_BOOKINGS;
 }
@@ -496,8 +527,8 @@ end
 ```typescript
 const MAX_DAILY_BOOKINGS = 8;
 
-function canBook(patient: string | null, slot: Slot, bookedToday: number): boolean {
-  if (patient === null) return false;
+function canBook(patient: Patient | null, slot: Slot, bookedToday: number): boolean {
+  if (patient == null) return false;
   if (!slot.open) return false;
   return bookedToday < MAX_DAILY_BOOKINGS;
 }
@@ -506,14 +537,15 @@ function canBook(patient: string | null, slot: Slot, bookedToday: number): boole
 Legacy code adds a chicken-and-egg problem the catalog alone cannot solve: the worst code
 cannot be tested without refactoring (dependencies are hard-wired, everything talks to the
 database) and cannot be safely refactored without tests. To break the cycle, make only the
-*enabling* changes required to add a test: introduce a parameter or extract an interface
+*enabling* changes required to add a test: add a parameter (*Change Function Declaration*)
+or extract an interface
 around a hard-wired dependency so a test double can replace it (Chapter 10). Stop once the
 behavior can be tested, then proceed under that protection.
 
 ## 15.4 Repository Stewardship
 
 The habit of leaving a repository better than you found it is sometimes called the **Boy
-Scout Rule**.[^4] It does not mean perfecting every file you open or disguising a rewrite
+Scout Rule**.[^8] It does not mean perfecting every file you open or disguising a rewrite
 inside an ordinary change. Repository stewardship extends responsibility beyond the feature
 or defect named in the ticket to the condition of the surrounding system.
 
@@ -537,13 +569,13 @@ system better prepared for the change that comes next.
 The economics underneath all of this has a name. **Technical debt** is the metaphor for
 the future cost incurred when you take a shortcut today: like financial debt, it lets you
 move faster *now* in exchange for **interest** — and the interest is that *every future
-change to that code costs more* than it would have.[^5] The metaphor's precision is its
+change to that code costs more* than it would have.[^9] The metaphor's precision is its
 virtue. Debt is a *deal*, not simply "bad code" — and sometimes the deal is a good one.
 **Deliberate debt** is a conscious trade — "we hard-code the tax rule to make the pilot;
 we log a ticket to generalize it" — the engineering equivalent of a startup loan, rational
 whenever learning fast matters more than building clean, *provided you track it and
-service it*. **Inadvertent debt** is the interest you pay on shortcuts you never knew you
-took — from inexperience, from requirements that shifted under a once-correct design, or
+service it*.[^10] **Inadvertent debt** is the debt you run up through shortcuts you never knew
+you took — from inexperience, from requirements that shifted under a once-correct design, or
 from Chapter 1's crunch pitfall, where scope silently absorbed through overtime gets paid
 for later in weakened structure. Nobody chose it, so nobody tracks it, so it compounds.
 
@@ -565,15 +597,25 @@ browser rewrite
 code that handles a thousand edge cases, you run two systems (one frozen, one imaginary)
 for the duration, and the new system's first real validation comes at the end, all at
 once. The delivery-era alternative is the **strangler fig** pattern, named for the fig
-that grows around a host tree, roots itself, and gradually replaces the host it envelops.[^6]
+that grows around a host tree, roots itself, and gradually replaces the host it envelops.[^11]
 You place an interception layer — a routing facade — in front of the legacy system, then
 peel off one capability at a time: build the new implementation, route that slice of
 traffic to it, verify it in production (a canary, [§14.3.2](../14-delivery/#1432-deployment-strategies), at the granularity of a
 feature), and retire the old code path. At every moment, you have one *working* system —
 part old, part new — and every increment of the rewrite is validated by real use within
-weeks of being written. The rewrite becomes a sequence of small, reversible deployments
+weeks of being written. The rewrite becomes a sequence of small, mostly reversible deployments
 instead of one giant irreversible bet: the whole argument of Chapter 14, applied to the
 biggest change a team ever makes.
+
+Routing requests through the facade is usually the easy part. **Data** is harder: while
+old and new paths run side by side, they typically share records, so either both read and
+write one schema (and every schema change must suit both, the expand–contract discipline
+of [§14.3.4](../14-delivery/#1434-rollback-versus-roll-forward)) or each keeps its own
+store and something must synchronize them and decide which copy is authoritative. The other
+common failure is the **stalled migration**: the easy slices move, the hard core never
+does, priorities shift, and the team now maintains the legacy system, the new one, and the
+facade between them indefinitely. Plan the hard slices early, track how much traffic still
+reaches the old code, and count a slice as done only when its old path is deleted.
 
 ## 15.7 Conclusion
 
@@ -593,21 +635,27 @@ who built it expects.
 
 ### Sources
 
-[^1]: Robert L. Glass, *Frequently Forgotten Fundamental Facts about Software Engineering* (IEEE Software, 2001). [doi.org](https://doi.org/10.1109/MS.2001.922739).
+[^1]: E. Burton Swanson, *The Dimensions of Maintenance*, Proceedings of the 2nd International Conference on Software Engineering (ICSE), pp. 492–497 (1976). [en.wikipedia.org](https://en.wikipedia.org/wiki/E._Burton_Swanson).
 
-[^2]: Michael Feathers, *Working Effectively with Legacy Code* (Prentice Hall, 2004). [informit.com](https://www.informit.com/store/working-effectively-with-legacy-code-9780131177055).
+[^2]: ISO/IEC/IEEE, *ISO/IEC/IEEE 14764:2022 — Software engineering — Software life cycle processes — Maintenance* (2022). [webstore.iec.ch](https://webstore.iec.ch/en/publication/73715).
 
-[^3]: Martin Fowler, *Catalog of Refactorings*. [refactoring.com](https://refactoring.com/catalog/).
+[^3]: Robert L. Glass, *Frequently Forgotten Fundamental Facts about Software Engineering* (IEEE Software, 2001). [doi.org](https://doi.org/10.1109/MS.2001.922739).
 
-[^4]: Robert C. Martin, *The Boy Scout Rule*, in Kevlin Henney (ed.), *97 Things Every
-    Programmer Should Know* (O'Reilly, 2010) — the widely cited one-page statement of
-    "leave the code cleaner than you found it." The collection is released under a
-    Creative Commons license.
-    [97-things-every-x-should-know.gitbooks.io](https://97-things-every-x-should-know.gitbooks.io/97-things-every-programmer-should-know/content/en/thing_08/).
+[^4]: M. M. Lehman, *Programs, Life Cycles, and Laws of Software Evolution*, Proceedings of the IEEE 68(9), pp. 1060–1076 (1980). [doi.org](https://doi.org/10.1109/PROC.1980.11805).
 
-[^5]: Ward Cunningham, *The WyCash Portfolio Management System* (OOPSLA experience report, 1992). [c2.com](http://c2.com/doc/oopsla92.html).
+[^5]: Michael Feathers, *Working Effectively with Legacy Code* (Prentice Hall, 2004). [informit.com](https://www.informit.com/store/working-effectively-with-legacy-code-9780131177055).
 
-[^6]: Martin Fowler, *StranglerFigApplication* (2004). [martinfowler.com](https://martinfowler.com/bliki/StranglerFigApplication.html).
+[^6]: Martin Fowler, *Catalog of Refactorings*. [refactoring.com](https://refactoring.com/catalog/).
+
+[^7]: Armando Fox and David Patterson, *Engineering Software as a Service: An Agile Approach Using Cloud Computing*, 2nd ed., ch. 9, "Software Maintenance"; PDF free from the book site. [saasbook.info](https://saasbook.info/).
+
+[^8]: Robert C. Martin, *The Boy Scout Rule*, in Kevlin Henney (ed.), *97 Things Every Programmer Should Know* (O'Reilly, 2010) — the widely cited one-page statement of the rule: "Always check a module in cleaner than when you checked it out." The collection is released under a Creative Commons license. [github.com/97-things/97-things-every-programmer-should-know](https://github.com/97-things/97-things-every-programmer-should-know/tree/master/en/thing_08).
+
+[^9]: Ward Cunningham, *The WyCash Portfolio Management System* (OOPSLA experience report, 1992). [c2.com](http://c2.com/doc/oopsla92.html).
+
+[^10]: Martin Fowler, *Technical Debt Quadrant* (bliki, October 14, 2009) — the source of the deliberate/inadvertent distinction. [martinfowler.com](https://martinfowler.com/bliki/TechnicalDebtQuadrant.html).
+
+[^11]: Martin Fowler, *Strangler Fig* (bliki; rewritten August 22, 2024; first posted as "Strangler Application," June 29, 2004). [martinfowler.com](https://martinfowler.com/bliki/StranglerFigApplication.html).
 
 ---
 

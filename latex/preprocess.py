@@ -280,6 +280,24 @@ def mm(m):
             + cap + r'\end{figure}')
 md = re.sub(r'(?ms)^```mermaid[ \t]*\n(.*?)^```[ \t]*$', mm, md)
 
+# --- standalone raster images (![alt](file.png) on its own line) -> figure ---
+# Copied into figdir under their own prefix so they never collide with, or shift
+# the caption order of, the mermaid figures. Alt text doubles as the caption.
+# Copied on every build (no cache), so a regenerated image is never stale.
+import os, shutil
+imgs = []
+def img(m):
+    alt, rel = m.group(1), m.group(2)
+    src = os.path.join(os.path.dirname(inp), rel)
+    imgs.append(src); n = len(imgs)
+    ext = os.path.splitext(rel)[1].lower()
+    shutil.copyfile(src, f'{figdir}/{prefix}img{n}{ext}')
+    fn = f'{figdir.rstrip("/").rsplit("/", 1)[-1]}/{prefix}img{n}{ext}'
+    return (r'\begin{figure}[htbp]\centering\includegraphics[scale=0.3,max width=\linewidth]{'
+            + fn + '}' + r'\caption{' + texesc(alt) + r'}\end{figure}')
+md = outside_fences(md, lambda t: re.sub(
+    r'(?m)^!\[([^\]]*)\]\(([^)\s:]+\.(?:png|jpe?g|pdf))\)[ \t]*$', img, t))
+
 # --- links (print has none): bare-domain text gets the FULL target URL (a print
 # --- reader cannot follow "doi.org."); prose link text stays as plain text
 def _unlink(m):

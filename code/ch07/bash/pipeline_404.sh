@@ -3,8 +3,8 @@
 # sample log at ../data/access.log. Run: bash pipeline_404.sh
 cd "$(dirname "$0")"
 cat ../data/access.log |  # read
-  grep 404      |         # select
-  cut -d' ' -f1 |         # project
-  sort          |         # order
-  uniq -c       |         # count
+  awk '$9 == 404' |       # select
+  cut -d' ' -f1   |       # project
+  sort            |       # order
+  uniq -c         |       # count
   sort -rn                # rank

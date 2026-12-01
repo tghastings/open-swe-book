@@ -14,13 +14,15 @@ class WebSocketTransport               # infrastructure, conforming from below.
   def deliver(to, body) = @socket.write("#{to}:#{body}")  # any object that answers
 end                                                       # deliver will do.
 
-class FakeTransport < Array            # a two-line test double
-  def deliver(to, body) = push([to, body])
+class FakeTransport                    # a tiny test double
+  attr_reader :sent
+  def initialize = @sent = []
+  def deliver(to, body) = @sent << [to, body]
 end
 
 fake = FakeTransport.new
 MessageRouter.new(fake).route({ "to" => "eloise", "body" => "you are on call" })
-raise unless fake == [["eloise", "you are on call"]]
+raise unless fake.sent == [["eloise", "you are on call"]]
 
 # The real implementation conforms too — fed a stand-in socket here so the
 # file runs without a network.

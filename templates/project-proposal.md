@@ -1,9 +1,9 @@
-# Project Proposal — <Team / Project Name>
+# Project Proposal — [Team / Project Name]
 
 > **How to use this template.** Copy this file into your team's repository (for example,
 > `docs/proposal.md`), delete these instruction blockquotes, and replace every _italic
 > prompt_ with your own content. Aim for two to four pages. See
-> [Appendix A, §A.2](../chapters/appendix-a-team-project/) for what makes a
+> [Appendix A, §A.2](../chapters/appendix-a-team-project/#a2-project-proposal) for what makes a
 > proposal strong. Keep the scope small enough to finish, test, and measure.
 
 | Field | Value |
@@ -33,7 +33,7 @@ progress?_
 ## 3. Proposed solution and value
 
 _In a paragraph, describe what you will build and the single most important benefit it
-delivers. Finish this sentence: "A user will be able to ___, which today they cannot."_
+delivers. Finish this sentence: "A user will be able to \_\_\_, which today they cannot."_
 
 ## 4. Key user stories / features (prioritized)
 

@@ -39,9 +39,9 @@ like these:
   migration that does not exist yet?
 - **What could go wrong?** Privacy, performance, edge cases, regulatory limits.
 
-> **Principle.** A requirement you cannot *test* you cannot *estimate*, because you do not
-> yet know what "done" means. The first job of analysis is to make each item concrete
-> enough that reasonable people would agree when it is finished.
+> **Principle.** A requirement you cannot *test* you cannot *estimate* with confidence,
+> because you do not yet know what "done" means. The first job of analysis is to make each
+> item concrete enough that reasonable people would agree when it is finished.
 
 The payoff is twofold. First, the checklist surfaces hidden work early — the "small"
 reminder feature secretly requires a patient-consent flag, which requires a database
@@ -76,8 +76,8 @@ one.
 
 > **Pitfall.** Never let a loud voice or an early figure set the anchor before the team has
 > thought independently. The estimation methods later in this chapter — Planning Poker,
-> Wideband Delphi — are *specifically engineered* to defeat anchoring by having people
-> commit to a private estimate before anyone speaks.
+> Wideband Delphi — are *specifically engineered* to guard against anchoring by having
+> people commit to a private estimate before anyone speaks.
 
 ### 4.2.2 Agile Story Points
 
@@ -150,10 +150,11 @@ for the pessimistic case and your fastest (26) for the optimistic one.
 > Optimistic: 130 ÷ 26 ≈ 5.0 → **5 sprints** (10 weeks)\
 > Pessimistic: 130 ÷ 18 ≈ 7.2 → **8 sprints** (16 weeks)
 
-So you tell the sponsor "10 to 16 weeks, most likely 12" — a defensible statement backed by
-data, not a heroic promise of an exact day. As sprints complete, velocity data accumulates,
-the range narrows, and the forecast sharpens. That is estimation in one sentence: **plan with what you
-know now, and re-plan every iteration as reality corrects you.**
+So you tell the sponsor "10 to 16 weeks, about 12 at our average pace" — a defensible
+statement backed by data, not a heroic promise of an exact day. As sprints complete, the
+remaining backlog shrinks, the range usually narrows, and the forecast sharpens. That is
+estimation in one sentence: **plan with what you know now, and re-plan every iteration as
+reality corrects you.**
 
 > **Pitfall.** Velocity is a *planning* measure, never a *performance* target. The moment a
 > manager rewards higher velocity, teams inflate their point estimates — a 3 quietly becomes
@@ -183,11 +184,12 @@ An estimate and an appetite point in opposite directions:
 - An **appetite** starts from a *number* and constrains the *design*: "this problem is
   worth about two weeks — now what solution fits in two weeks?"
 
-An appetite is a **budget, not a prediction.** It flips the iron triangle (Chapter 1):
-instead of fixing scope and letting time flex, you **fix time and let scope flex**. The
-deadline is a **circuit breaker**: when the budget runs out, you ship what you have or
-drop the project rather than extending the schedule automatically.[^6] A fixed limit
-brings the scope trade-offs forward, before the end-of-project rush.
+An appetite is a **budget, not a prediction.** On the iron triangle (Chapter 1), it runs the
+forecast of §4.2.3 in reverse: instead of fixing scope and letting time flex, you
+**fix time and let scope flex**. The deadline is a **circuit breaker**: when the budget runs
+out, you ship what you have or drop the project rather than extending the schedule
+automatically.[^6] A fixed limit brings the scope trade-offs forward, before the
+end-of-project rush.
 
 > **Principle.** Fixed time, variable scope. A budget you cannot exceed turns "how long
 > will it take?" into the far more useful question "what is the best thing we can build in
@@ -226,11 +228,10 @@ when scope truly cannot flex.
 
 ## 4.3 Structured Group Consensus Estimates
 
-An estimate from one person is usually a guess. An estimate from a group *if you gather it
-well* is
-markedly better, because different people see different risks: the database expert knows
-about the migration, the front-end developer knows the UI is fiddly, the tester knows the
-edge cases. The trick is to combine their knowledge **without** letting the loudest or most
+An estimate from one person is usually a guess. An estimate from a group, *if you gather it
+well*, is markedly better, because different people see different risks: the database expert
+knows about the migration, the front-end developer knows the UI is fiddly, the tester knows
+the edge cases. The trick is to combine their knowledge **without** letting the loudest or most
 senior person anchor everyone else. The following techniques are built to do just that.
 
 ### 4.3.1 Wideband Delphi and Planning Poker
@@ -247,14 +248,14 @@ averaging the numbers loses that information.
 holds a deck of cards printed with the point scale (1, 2, 3, 5, 8, 13, …). For each story:
 
 1. The product owner reads the story and answers questions.
-2. Everyone privately picks a card, face down. *This defeats anchoring:* you commit before
-   you hear anyone else.
+2. Everyone privately picks a card, face down. *This guards against anchoring:* you commit
+   before you hear anyone else.
 3. On a count, all cards flip at once.
 4. If the cards agree, record the number and move on.
 5. If they diverge, the **highest and lowest** estimators explain their thinking. Then the
    team re-votes.
 
-Repeat until the estimates converge — usually in two or three rounds.[^5] Here is a walkthrough
+Repeat until the estimates converge — usually within three rounds.[^5] Here is a walkthrough
 for the SMS-reminders story:
 
 > **Round 1.** Cards flip: 3, 5, 5, **13**. The 13 is an outlier. The developer who played
@@ -318,7 +319,7 @@ powerful buckets.[^11] The capital letters spell the name; the lowercase o's are
 - **Could have.** Desirable, low-cost, nice — the first to be dropped when time runs short.
   These are your *scope buffer*.
 - **Won't have (this time).** Explicitly out of scope *for now*. Writing these down
-  prevents scope creep and records a promise to revisit them later.
+  prevents scope creep and sets the expectation that they will not ship this time.
 
 | Requirement                          | MoSCoW      | Why                                        |
 |--------------------------------------|-------------|--------------------------------------------|
@@ -328,11 +329,12 @@ powerful buckets.[^11] The capital letters spell the name; the lowercase o's are
 | Export schedule to PDF               | Could       | Nice for reporting; a workaround exists    |
 | Multi-language UI                    | Won't (yet) | No current demand; revisit next quarter    |
 
-A healthy release is mostly *Should* and *Could*, with *Musts* held to roughly **60% or
-less** of the total effort — a rule of thumb, not a law.[^11] Why the cap? Because if every item is a Must, you have no
-flexibility — the first delay forces a broken promise. The *Coulds* are the shock absorber
-that lets you hit the date with something shippable. A backlog with no Coulds is a plan with
-no margin.
+DSDM's guidance is to keep *Musts* to **no more than about 60%** of the planned effort, with
+something like 20% in *Coulds* as contingency, as a rule of thumb.[^11] Musts can
+still be the largest bucket; the cap keeps a real share of the release negotiable. Why cap
+it at all? Because if every item is a Must, you have no flexibility — the first delay forces
+a broken promise. The *Coulds* are the shock absorber that lets you hit the date with
+something shippable. A backlog with no Coulds is a plan with no margin.
 
 > **Principle.** Prioritization is only real if it can *hurt*. If you are not willing to move
 > something you like into "Won't," you have not prioritized — you have made a wish list, and
@@ -340,8 +342,8 @@ no margin.
 
 ### 4.4.2 Balancing Value and Cost
 
-MoSCoW is fast but coarse. To order work *within* a bucket, weigh **value against cost**. A
-useful heuristic is the ratio:
+MoSCoW is fast but coarse. To order work *within* a bucket, or to sanity-check the buckets
+themselves, weigh **value against cost**. A useful heuristic is the ratio:
 
 > **priority score = value ÷ cost**
 
@@ -358,10 +360,12 @@ clinic backlog ranked:
 | Multi-language UI    |            5 |         13 |     **0.38** |    4 |
 
 The ranking is instructive. SMS reminders carry a *high raw value* (8) — second only to conflict detection — yet they place
-third, because they cost as much value as they deliver. Humble PDF export, worth only 4,
+third, because their 8-point cost leaves a ratio of only 1.00. Humble PDF export, worth only 4,
 outranks them: it is cheap enough that its value-per-point is higher. **This is the core
 insight of value/cost analysis — the best next thing to build is the one with the best
-return on effort, and it is rarely the flashiest.**
+return on effort, and it is rarely the flashiest.** The table deliberately ranks across
+MoSCoW buckets, so read it as a cross-check, not an override: a Must still ships first, but a
+Could that keeps outranking a Should is a hint that one of those labels is wrong.
 
 ### 4.4.3 Balancing Value, Cost, and Risk
 
@@ -459,9 +463,9 @@ Kano's questions sort features into categories.[^13] The three that matter most 
   *nothing* — no one thanks you — but their absence causes strong dissatisfaction. For the
   clinic app: the schedule shows the *correct* date. No patient praises correct dates; every
   patient is enraged by a wrong one.
-- **Performance (one-dimensional) qualities.** Satisfaction rises *linearly* with them, and
-  customers will name them when asked. "How fast does search return?" More is better,
-  proportionally. These are the features people comparison-shop on.
+- **Performance (one-dimensional) qualities.** In the model, satisfaction rises *linearly*
+  with them, and customers will name them when asked. "How fast does search return?" More
+  is better, proportionally. These are the features people comparison-shop on.
 - **Attractive (delighter) qualities.** Unexpected features that *delight* when present but
   are not missed when absent — customers don't know to ask for them. A one-tap "add this
   appointment to my phone calendar" button might delight. Their absence costs nothing; their
@@ -472,26 +476,25 @@ Two lesser categories round out the model: **Indifferent** (customers don't care
 *dislike* it — one person's helpful automation is another's loss of control).
 
 ```mermaid
-graph TD
-    subgraph Kano["Kano model"]
-        direction TB
-        A["Delighters<br/>absent: neutral<br/>present: delight<br/>(curve shoots up)"]
-        P["Performance<br/>linear: more is better<br/>(straight diagonal)"]
-        M["Must-be<br/>absent: fury<br/>present: neutral<br/>(curve saturates)"]
+graph LR
+    subgraph Kano["Kano categories at a glance (planning order)"]
+        direction LR
+        M["Must-be<br/>absent: fury<br/>present: neutral"]
+        P["Performance<br/>more is better,<br/>roughly in proportion"]
+        A["Delighters<br/>absent: neutral<br/>present: delight"]
     end
-    A -. "invest here to differentiate" .-> P
-    P -. "compete here on degree" .-> M
-    M -. "never skip these" .-> A
+    M -- "fund first" --> P
+    P -- "then compete on degree" --> A
     classDef k fill:#eef,stroke:#66a,color:#000;
     class A,P,M k;
 ```
 
-Picture the three categories as curves on shared axes: the horizontal axis is *how well the
-feature is delivered* (absent → fully present), the vertical axis is *customer satisfaction*
-(dissatisfied → delighted). **Must-be** features trace a curve that starts deep in
+The diagram is a summary, not Kano's own chart. Kano drew the three categories as curves on
+shared axes: the horizontal axis is *how well the feature is delivered* (absent → fully
+present), the vertical axis is *customer satisfaction* (dissatisfied → delighted). **Must-be** features trace a curve that starts deep in
 dissatisfaction and merely rises to neutral — you can never make a customer happy with them,
 only avoid making them miserable. **Performance** features are the straight diagonal: deliver
-more, get more satisfaction, proportionally. **Delighters** hug the bottom (their absence
+more, get more satisfaction, proportionally. **Delighters** hug the neutral line (their absence
 does not hurt) then curve sharply upward (their presence thrills).
 
 The planning lesson writes itself: **fund every Must-be first (they are the price of
@@ -500,17 +503,19 @@ out** — but never chase Delighters while a Must-be is still broken.
 
 ### 4.5.3 Life Cycles of Attractiveness
 
-Kano's subtlest insight is that categories **decay over time**.[^14] Yesterday's delighter is
-today's expectation and tomorrow's basic requirement. A front-facing camera on a phone was
-once an *attractive* surprise; then, as every phone had one, it became a *performance*
-feature (megapixels mattered); now it is a *must-be* — ship a phone without one and customers
-will call it a defect.
+Kano's subtlest insight is that categories tend to **decay over time**.[^14] Yesterday's
+delighter often becomes today's expectation and tomorrow's basic requirement. A front-facing
+camera on a phone was once an *attractive* surprise; then, as every phone had one, it became
+a *performance* feature (megapixels mattered); now it is a *must-be* — ship a phone without
+one and customers will call it a defect.
 
 The clinic app's SMS reminders followed the same arc. A decade ago, an automated text was a
 delighter. Today patients *expect* it; its absence generates complaints. It has aged from
-Delighter to Must-be.
+Delighter to Must-be. That puts it in tension with the MoSCoW table in §4.4.1, which filed
+the same reminders as a *Should*. If a Kano survey of your patients confirms the shift, the
+label deserves an upgrade.
 
-> **Principle.** Because attractiveness decays, a product that stops innovating slides
+> **Principle.** Because attractiveness tends to decay, a product that stops innovating slides
 > downhill even if it never changes. Yesterday's delighters silently become today's
 > obligations, so you must keep discovering *new* delighters just to stay in place. Your
 > Kano classification is a *snapshot*, not a permanent truth — re-survey periodically.
@@ -536,12 +541,12 @@ is sufficient.
 
 ## 4.6 Plan-Driven Estimation Models
 
-Story points and velocity work beautifully *once a team has history*. But what if you have
-none — a brand-new team, a fixed-bid contract, a proposal that must name a cost before a
-single sprint has run? For decades before agile, and still today for large or contractual
-projects, engineers used **algorithmic, plan-driven models** that estimate effort from the
-predicted *size* of the software. They are cruder in some ways and more rigorous in others,
-and every engineer should understand how they work.
+Forecasting from story points and velocity works beautifully *once a team has history*. But
+what if you have none — a brand-new team, a fixed-bid contract, a proposal that must name a
+cost before a single sprint has run? For decades before agile, and still today for large or
+contractual projects, engineers used **algorithmic, plan-driven models** that estimate effort
+from the predicted *size* of the software. They are cruder in some ways and more rigorous in
+others, and every engineer should understand how they work.
 
 ### 4.6.1 How Are Size and Effort Related?
 
@@ -558,12 +563,13 @@ Models capture this with a **power law**:
 
 where **Size** is measured in thousands of lines of code (**KLOC**) or function points, and
 *a* and *b* are constants fitted to historical projects. The exponent **b** is the crucial
-term. If *b* = 1, effort is linear. Real projects show **b slightly greater than 1**
-(typically 1.05–1.2), which is the mathematical signature of *diseconomy of scale*: unlike
-building identical widgets, where bigger batches get cheaper per unit, bigger software costs
-*more* per line.[^7] Doubling the size more than doubles the effort. That single fact — that
-software exhibits diseconomies of scale — is the reason "just add more code" and "just add
-more people" both so often disappoint.
+term. If *b* = 1, effort is linear. Most published calibrations put **b slightly greater than 1**
+(1.05–1.2 in Basic COCOMO), which is the mathematical signature of *diseconomy of scale*: unlike
+building identical widgets, where bigger batches get cheaper per unit, bigger software tends
+to cost *more* per line.[^7] Under these models, doubling the size more than doubles the
+effort. The effect is an empirical tendency rather than a law (COCOMO II lets the exponent
+fall slightly below 1 for a familiar, well-run project),[^16] but it goes a long way toward
+explaining why "just add more code" and "just add more people" both so often disappoint.
 
 ### 4.6.2 The COCOMO Family of Estimation Models
 
@@ -722,17 +728,19 @@ doubling factor: 2.07
 ```
 
 Doubling the code (20 → 40 KLOC) raised effort from ~56 to ~115 person-months — a factor of
-**2.07**, not 2.0. The extra 7% is the exponent *b* = 1.05 at work; on an *embedded* project
-(b = 1.20) the same doubling would cost a factor of 2^1.20 ≈ **2.30**, a 30% penalty. The
+**2.07**, not 2.0: about 3.5% more than linear scaling predicts, which is the exponent
+*b* = 1.05 at work. On an *embedded* project (b = 1.20) the same doubling would cost a factor
+of 2^1.20 ≈ **2.30**, about 15% above linear. The
 model has turned "bigger software costs disproportionately more" from a slogan into a number
 you can put in a proposal.
 
 COCOMO also estimates **schedule** (calendar months) from effort, again as a power law
 (roughly Time ≈ 2.5 × Effort^0.38 for the basic organic case), which lets you derive team
 size: dividing effort by schedule gives the average staff needed.[^7] **COCOMO II** refines all
-of this with size in function points, *scale factors* for team maturity and requirements
-volatility, and seventeen *effort multipliers* for things like personnel skill and tool
-support — but the core is still Effort = a × Size^b.[^16]
+of this with size in function points (inflated for code discarded to requirements
+volatility), five *scale factors* in the exponent covering precedent, flexibility, risk
+resolution, team cohesion, and process maturity, and seventeen *effort multipliers* for
+things like personnel skill and tool support — but the core is still Effort = a × Size^b.[^16]
 
 > **Pitfall.** A COCOMO estimate is only as good as its *size* input, and estimating KLOC
 > before you have written the code is itself hard and error-prone — you have pushed the
@@ -745,23 +753,23 @@ support — but the core is still Effort = a × Size^b.[^16]
 Requirements analysis is where a heap of stakeholder wishes becomes a plan you can defend.
 You met a toolkit, and its parts fit together:
 
-- A **checklist** (§4.1) makes each requirement concrete enough to estimate at all — no
-  acceptance test, no estimate.
+- A **checklist** (§4.1) makes each requirement concrete enough to estimate with
+  confidence — no acceptance test, no estimate you can trust.
 - **Relative estimation** with **story points and velocity** (§4.2) turns a team's history
   into a forecast, and taught you to report a *range* and re-plan every sprint.
 - **Consensus techniques** — Planning Poker and its ancestor, the **Delphi method** (§4.3) —
-  combine many experts' knowledge while defeating anchoring and the bandwagon effect.
+  combine many experts' knowledge while guarding against anchoring and the bandwagon effect.
 - **Prioritization** — MoSCoW, then value/cost, then value/cost/risk (§4.4) — orders the
   backlog so that whatever goes unfinished is the *least* important, and pulls risky work
   early.
 - **Kano analysis** (§4.5) explains *why value is not one number*: must-bes, performance
-  features, and delighters pay off in different shapes, and those shapes decay over time.
+  features, and delighters pay off in different shapes, and those shapes tend to decay over time.
 - **Plan-driven models** like **COCOMO** (§4.6) estimate effort from size via a power law
   when you have no velocity yet — and make the diseconomy of scale a number, not a hunch.
 
-No single method is trustworthy alone. Points assume history; COCOMO assumes you can guess
-size; Kano assumes you can survey users; every formula rests on human judgment. The mature
-engineer uses several, watches where they *disagree*, and treats that disagreement as a
+No single method is trustworthy alone. Velocity forecasts assume history; COCOMO assumes you
+can guess size; Kano assumes you can survey users; every formula rests on human judgment. The
+mature engineer uses several, watches where they *disagree*, and treats that disagreement as a
 signal to go learn more. Above all, remember the through-line from Chapter 1: estimates
 exist to make trade-offs **visible and negotiable** — scope, cost, and time argued in the
 open, with data, rather than settled by whoever talks loudest. That is the difference
@@ -775,15 +783,15 @@ between a promise and a hope.
 [^2]: Mike Cohn, *Agile Estimating and Planning* (Prentice Hall, 2005). [mountaingoatsoftware.com](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning).
 [^3]: Amos Tversky and Daniel Kahneman, "Judgment under Uncertainty: Heuristics and Biases," *Science* 185(4157) (1974). [science.org](https://www.science.org/doi/10.1126/science.185.4157.1124).
 [^4]: Fritz Strack and Thomas Mussweiler, "Explaining the Enigmatic Anchoring Effect: Mechanisms of Selective Accessibility," *Journal of Personality and Social Psychology* 73(3) (1997). [doi.org](https://doi.org/10.1037/0022-3514.73.3.437).
-[^5]: Mountain Goat Software (Mike Cohn), "Planning Poker: An Agile Estimating and Planning Technique." [mountaingoatsoftware.com](https://www.mountaingoatsoftware.com/agile/planning-poker).
+[^5]: Mountain Goat Software (Mike Cohn), "Planning Poker: An Agile Estimating and Planning Technique." [mountaingoatsoftware.com](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 [^6]: Ryan Singer, *Shape Up: Stop Running in Circles and Ship Work that Matters* (Basecamp, 2019). [basecamp.com/shapeup](https://basecamp.com/shapeup).
 [^7]: Barry W. Boehm, *Software Engineering Economics* (Prentice-Hall, 1981). [dl.acm.org](https://dl.acm.org/doi/10.5555/539425).
 [^8]: James Grenning, "Planning Poker or How to Avoid Analysis Paralysis While Release Planning" (2002). [wingman-sw.com](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf). Popularized by Mike Cohn in *Agile Estimating and Planning* (2005).
 [^9]: RAND Corporation, "Delphi Method" (topic overview). [rand.org](https://www.rand.org/topics/delphi-method.html).
 [^10]: Norman Dalkey and Olaf Helmer, "An Experimental Application of the Delphi Method to the Use of Experts," *Management Science* 9(3) (1963); RAND memorandum RM-727/1. [rand.org](https://www.rand.org/pubs/research_memoranda/RM727z1.html).
-[^11]: Agile Business Consortium, "MoSCoW Prioritisation," *DSDM Agile Project Framework Handbook* (2014). [agilebusiness.org](https://www.agilebusiness.org/dsdm-project-framework/moscow-prioritisation.html).
+[^11]: Agile Business Consortium, "MoSCoW Prioritisation," *DSDM Agile Project Framework Handbook* (2014). [agilebusiness.org](https://www.agilebusiness.org/resource/what-is-moscow-prioritization/).
 [^12]: Donald G. Reinertsen, *The Principles of Product Development Flow: Second Generation Lean Product Development* (Celeritas, 2009); the cost-of-delay ÷ job-size form follows Scaled Agile's WSJF. [scaledagile.com](https://framework.scaledagile.com/wsjf).
-[^13]: Noriaki Kano, Nobuhiko Seraku, Fumio Takahashi, and Shinichi Tsuji, "Attractive Quality and Must-Be Quality," *Journal of the Japanese Society for Quality Control* 14(2) (1984). [doi.org](https://doi.org/10.20684/quality.14.2_147).
+[^13]: Noriaki Kano, Nobuhiko Seraku, Fumio Takahashi, and Shin-ichi Tsuji, "Attractive Quality and Must-Be Quality," *Journal of the Japanese Society for Quality Control* 14(2) (1984). [doi.org](https://doi.org/10.20684/quality.14.2_147).
 [^14]: Noriaki Kano, "Life Cycle and Creation of Attractive Quality," *Proceedings of the 4th International QMOD Conference* (2001). [semanticscholar.org](https://www.semanticscholar.org/paper/Life-Cycle-and-Creation-of-Attractive-Quality-Kano/488788f1b49e92ee9ffb3bae6164c24374e1b2e4).
 [^15]: Frederick P. Brooks, Jr., *The Mythical Man-Month: Essays on Software Engineering* (Addison-Wesley, 1975; anniversary ed. 1995). [informit.com](https://www.informit.com/store/mythical-man-month-essays-on-software-engineering-anniversary-9780201835953).
 [^16]: Barry Boehm et al., *COCOMO II Model Definition Manual, version 2.1* (USC Center for Software Engineering, 2000). [rose-hulman.edu mirror](https://www.rose-hulman.edu/class/csse/csse372/201410/Homework/CII_modelman2000.pdf).

@@ -13,19 +13,21 @@ permissions:
   pages: write
   id-token: write
 
-# Only one Pages build/deploy at a time. Cancelling in-progress runs avoids
-# leaving two "github-pages" artifacts behind (the cause of the
-# "Multiple artifacts named github-pages" deploy error).
+# Only one Pages build/deploy at a time. A newer tag waits for the running deploy
+# to finish and then publishes on top of it, so the newest tag still wins, but a
+# deployment is never killed halfway. (Pages artifacts are scoped per run, so
+# queuing cannot produce the "Multiple artifacts named github-pages" error; that
+# came from re-running jobs inside one run. Push a new tag instead of re-running.)
 concurrency:
   group: pages   # serialize tag builds so two never race to deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # Build once, upload exactly one Pages artifact.
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Stamp the version into the sidebar and README
         run: |
@@ -34,7 +36,7 @@ jobs:
           # exists to deploy a stale version, and no git describe (whose same-commit
           # tag ambiguity once shipped 1.0b2 for a 1.0b3 tag).
           V="${GITHUB_REF_NAME#v}"
-          V="${V:-1.0b1}"
+          V="${V:-dev}"
           echo "publishing version: $V"
           sed -i -E "s/const VERSION = \"[^\"]*\"/const VERSION = \"${V}\"/" version.js
           sed -i -E "s/\*First Edition, [^*]*\*/*First Edition, ${V}.*/" README.md
@@ -46,24 +48,33 @@ jobs:
 
       - name: Install mdBook + mdbook-mermaid
         run: |
+          # Checksums pin the exact release files (recorded 2026-10-11; upstream publishes
+          # none for these assets). Bumping a version means updating its hash too.
           MDBOOK_VERSION="0.4.40"
+          MDBOOK_SHA256="9ef07fd288ba58ff3b99d1c94e6d414d431c9a61fdb20348e5beb74b823d546b"
           MERMAID_VERSION="0.14.0"
-          curl -sSL "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-            | tar -xz --directory=/usr/local/bin
-          curl -sSL "https://github.com/badboy/mdbook-mermaid/releases/download/v${MERMAID_VERSION}/mdbook-mermaid-v${MERMAID_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-            | tar -xz --directory=/usr/local/bin
+          MERMAID_SHA256="37364965fb190cf9929d93c930c6b6c69b2fed05f7658ea2d312882ed59c645e"
+          curl -sSfL -o /tmp/mdbook.tar.gz "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -sSfL -o /tmp/mdbook-mermaid.tar.gz "https://github.com/badboy/mdbook-mermaid/releases/download/v${MERMAID_VERSION}/mdbook-mermaid-v${MERMAID_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          printf '%s  %s\n' "$MDBOOK_SHA256" /tmp/mdbook.tar.gz "$MERMAID_SHA256" /tmp/mdbook-mermaid.tar.gz \
+            | sha256sum -c -
+          tar -xzf /tmp/mdbook.tar.gz --directory=/usr/local/bin
+          tar -xzf /tmp/mdbook-mermaid.tar.gz --directory=/usr/local/bin
 
       - name: Build the book
         run: mdbook build
 
-      - name: Check internal Markdown links
-        uses: lycheeverse/lychee-action@v2
+      # Check links in the BUILT site, after mdBook's rewrites, so a link that 404s
+      # on the live site fails here. --offline keeps it to internal (file) links:
+      # external sites are flaky and must never block a build.
+      - name: Check internal links in the built HTML
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --offline --no-progress './**/*.md'
-          fail: false
+          args: --offline --no-progress --root-dir '${{ github.workspace }}/book-output' './book-output/**/*.html'
+          fail: true
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: ./book-output
 
@@ -78,4 +89,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

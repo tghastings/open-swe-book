@@ -2,14 +2,15 @@
 # The same UserStore surface with two different secrets; the caller never changes.
 # Run: ruby userstore_hiding.rb
 require "json"
+require "tmpdir"
 
-class UserStore                        # the secret: a JSON file
+class FileUserStore                    # the secret: one JSON file of all users
   def initialize(path) = @path = path
-  def find(id) = load[id]
+  def find(id) = load[id]              # nil for an unknown id
   def save(record)
     File.write(@path, JSON.dump(load.merge(record["id"] => record)))
   end
-  private def load
+  private def load                     # no file yet: no users yet
     File.exist?(@path) ? JSON.parse(File.read(@path)) : {}
   end
 end
@@ -20,10 +21,12 @@ class MemoryUserStore                  # the new secret: an in-memory table.
   def save(record) = @records[record["id"]] = record   # find/save will do.
 end
 
-[UserStore.new("users.json"), MemoryUserStore.new].each do |store|
-  store.save({ "id" => "u7", "name" => "Kati" })  # the identical caller, untouched
-  raise unless store.find("u7")["name"] == "Kati"
+Dir.mktmpdir("userstore") do |dir|     # removed afterward
+  [FileUserStore.new(File.join(dir, "users.json")), MemoryUserStore.new].each do |store|
+    store.save({ "id" => "u7", "name" => "Kati" })  # the identical caller, untouched
+    raise unless store.find("u7")["name"] == "Kati"
+    raise unless store.find("nobody").nil?
+  end
 end
 
-File.delete("users.json")                         # cleanup
 puts "both versions satisfy the same caller: OK"

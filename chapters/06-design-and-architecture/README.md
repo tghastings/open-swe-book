@@ -2,12 +2,12 @@
 
 > **Where we are.** Chapters 3 through 5 answered *what* to build: you elicited user
 > requirements, analyzed them, and captured behavior as use cases. This chapter is the
-> hinge where the project turns from problem to solution. Before anyone writes a line of
-> production code, someone decides how the system will be carved into parts, how those
-> parts will talk to one another, and which qualities the whole must exhibit. That set of
-> decisions is the system's **architecture**, and living with it — well or badly — is
-> most of what "maintaining software" means. Chapter 7 will catalog reusable
-> architectural *patterns*; here you learn the underlying vocabulary and judgment.
+> hinge where the project turns from problem to solution. Early on, often before anyone
+> writes a line of production code, someone decides how the system will be carved into
+> parts, how those parts will talk to one another, and which qualities the whole must
+> exhibit. That set of decisions is the system's **architecture**, and living with it —
+> well or badly — is most of what "maintaining software" means. Chapter 7 will catalog
+> reusable architectural *patterns*; here you learn the underlying vocabulary and judgment.
 
 A house can be built without blueprints. People do it — a room added here, a porch
 bolted on there — and for a while it works. Then someone wants to move a load-bearing
@@ -157,9 +157,9 @@ the weight:
 (The other two parts name the *source* of the stimulus and the *artifact* it strikes.)
 For the clinic app of Chapter 3:
 
-> *During peak morning check-in* (environment), *a clerk submits a booking* (stimulus);
-> *the booking is confirmed on screen* (response) *within one second for 95% of
-> submissions* (response measure).
+> *During peak morning check-in, with 200 clinics active* (environment), *a clerk checks
+> in a patient* (stimulus); *the check-in is confirmed on screen* (response) *within one
+> second for 95% of requests* (response measure).
 
 > *While the payment provider is unreachable* (environment), *a patient completes a
 > visit* (stimulus); *the visit is recorded and billing is queued* (response) *with no
@@ -202,12 +202,13 @@ Here is that module, its secret — how the records are laid out on disk — beh
 interface. (Each listing names its exact secret in a comment.)
 
 ```generic
-// a UserStore promises two operations: find(id) and save(record)
+// a UserStore promises two operations: find(id) and save(record);
+// find reports "absent" for an id it has never seen
 // statically typed languages declare that promise as an interface; duck typing just uses it
 
-function file_find(path, id)            // the secret: one JSON file of all users
+function file_find(path, id)            // the secret: one file holding every user
   users <- load table from file at path, or empty if absent
-  return users[id]
+  return users[id], or absent if there is none
 end function
 
 function file_save(path, record)
@@ -215,113 +216,113 @@ function file_save(path, record)
   users[record.id] <- record
   write users to file at path
 end function
-
-function memory_find(records, id)       // the new secret: an in-memory table
-  return records[id]
-end function
-
-function memory_save(records, record)
-  records[record.id] <- record
-end function
-
-for each store in [file-backed store, in-memory store]
-  save record {id: "u7", name: "Kati"} to store   // the identical caller, untouched
-  assert store's find of "u7" has name "Kati"
-end for
 ```
 
 ```go
+// Excerpt — package clause, imports, and func main are in code/ch06/go/userstore_hiding.go
+var ErrNotFound = errors.New("no such user")
+
 type User struct{ ID, Name string }
 type UserStore interface { // the promise, spelled out as a type
-	Find(id string) User
-	Save(record User)
+	Find(id string) (User, error) // ErrNotFound for an unknown id
+	Save(record User) error
 }
 
-type FileStore struct{ dir string } // the secret: one small file per user
-func (s FileStore) Find(id string) User {
-	name, _ := os.ReadFile(s.dir + "/" + id)
-	return User{id, string(name)}
+type FileStore struct{ path string } // the secret: one JSON file of all users
+func (s FileStore) Find(id string) (User, error) {
+	users, err := s.load()
+	if err != nil {
+		return User{}, err
+	}
+	u, ok := users[id]
+	if !ok {
+		return User{}, ErrNotFound
+	}
+	return u, nil
 }
-func (s FileStore) Save(record User) {
-	os.WriteFile(s.dir+"/"+record.ID, []byte(record.Name), 0o644)
+func (s FileStore) Save(record User) error {
+	users, err := s.load()
+	if err != nil {
+		return err
+	}
+	users[record.ID] = record
+	data, err := json.Marshal(users)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(s.path, data, 0o600)
 }
-
-// MemStore never says "implements UserStore" — Go interfaces are satisfied implicitly.
-type MemStore map[string]User          // the new secret: an in-memory table
-func (s MemStore) Find(id string) User { return s[id] }
-func (s MemStore) Save(record User)    { s[record.ID] = record }
-
-for _, store := range []UserStore{FileStore{os.TempDir()}, MemStore{}} {
-	store.Save(User{ID: "u7", Name: "Kati"})
-	fmt.Println(store.Find("u7").Name) // Kati — the identical caller, untouched
+func (s FileStore) load() (map[string]User, error) {
+	users := map[string]User{}
+	data, err := os.ReadFile(s.path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return users, nil // no file yet: no users yet
+	}
+	if err != nil {
+		return nil, err
+	}
+	return users, json.Unmarshal(data, &users)
 }
 ```
 
 ```java
+// Excerpt — imports and the main class are in code/ch06/java/UserStoreHiding.java
 interface UserStore {                          // the promise, spelled out as a type
-  User find(String id);
+  User find(String id);                        // null for an unknown id
   void save(User record);
 }
 record User(String id, String name) {}
-record FileUserStore(Path dir) implements UserStore { // the secret: one file per user
+
+// the secret: one properties file of all users (Java has no built-in JSON)
+record FileUserStore(Path file) implements UserStore {
   public User find(String id) {
-    try { return new User(id, Files.readString(dir.resolve(id))); }
-    catch (IOException e) { return null; }     // unknown id — no such file
+    String name = load().getProperty(id);
+    return name == null ? null : new User(id, name);
   }
   public void save(User record) {
-    try { Files.writeString(dir.resolve(record.id()), record.name()); }
+    Properties users = load();
+    users.setProperty(record.id(), record.name());
+    try (var out = Files.newOutputStream(file)) { users.store(out, null); }
     catch (IOException e) { throw new UncheckedIOException(e); }
   }
+  private Properties load() {
+    Properties users = new Properties();       // no file yet: no users yet
+    if (Files.exists(file)) {
+      try (var in = Files.newInputStream(file)) { users.load(in); }
+      catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+    return users;
+  }
 }
-
-class MemoryUserStore implements UserStore {   // the new secret: an in-memory table
-  private final Map<String, User> records = new HashMap<>();
-  public User find(String id) { return records.get(id); }
-  public void save(User record) { records.put(record.id(), record); }
-}
-
-UserStore store = new FileUserStore(dir);   // or new MemoryUserStore() — can't tell
-store.save(new User("u7", "Kati"));         // the identical caller, untouched
-System.out.println(store.find("u7").name()); // Kati
 ```
 
 ```javascript
-const fs = require("node:fs"), assert = require("node:assert");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+const assert = require("node:assert");
 
-class UserStore {                       // the secret: a JSON file
+class FileUserStore {                   // the secret: one JSON file of all users
   constructor(path) { this.path = path; }
-  find(id) { return this.load()[id]; }
+  find(id) { return this.load()[id]; }  // undefined for an unknown id
   save(record) {
     const users = { ...this.load(), [record.id]: record };
     fs.writeFileSync(this.path, JSON.stringify(users));
   }
   load() {
-    if (!fs.existsSync(this.path)) return {};
+    if (!fs.existsSync(this.path)) return {};   // no file yet: no users yet
     return JSON.parse(fs.readFileSync(this.path, "utf8"));
   }
-}
-
-class MemoryUserStore {                 // the new secret: an in-memory table.
-  constructor() { this.records = {}; }  // No interface to declare — any object
-  find(id) { return this.records[id]; } // shaped like find/save will do.
-  save(record) { this.records[record.id] = record; }
-}
-
-for (const store of [new UserStore("users.json"), new MemoryUserStore()]) {
-  store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
-  assert.strictEqual(store.find("u7").name, "Kati");
 }
 ```
 
 ```python
-import json, os
+import json, os, tempfile
 
-class UserStore:
+class FileUserStore:
   def __init__(self, path):
-    self._path = path                     # the secret: a JSON file
+    self._path = path                     # the secret: one JSON file of all users
 
   def find(self, id):
-    return self._load().get(id)
+    return self._load().get(id)           # None for an unknown id
 
   def save(self, record):
     users = self._load()
@@ -330,7 +331,7 @@ class UserStore:
       json.dump(users, f)
 
   def _load(self):
-    if not os.path.exists(self._path):
+    if not os.path.exists(self._path):    # no file yet: no users yet
       return {}
     with open(self._path) as f:
       return json.load(f)
@@ -338,78 +339,74 @@ class UserStore:
 
 ```ruby
 require "json"
+require "tmpdir"
 
-class UserStore                        # the secret: a JSON file
+class FileUserStore                    # the secret: one JSON file of all users
   def initialize(path) = @path = path
-  def find(id) = load[id]
+  def find(id) = load[id]              # nil for an unknown id
   def save(record)
     File.write(@path, JSON.dump(load.merge(record["id"] => record)))
   end
-  private def load
+  private def load                     # no file yet: no users yet
     File.exist?(@path) ? JSON.parse(File.read(@path)) : {}
   end
-end
-
-class MemoryUserStore                  # the new secret: an in-memory table.
-  def initialize = @records = {}       # There is no interface to declare or
-  def find(id) = @records[id]          # implement — any object that answers
-  def save(record) = @records[record["id"]] = record   # find/save will do.
-end
-
-[UserStore.new("users.json"), MemoryUserStore.new].each do |store|
-  store.save({ "id" => "u7", "name" => "Kati" })  # the identical caller, untouched
-  raise unless store.find("u7")["name"] == "Kati"
 end
 ```
 
 ```typescript
 import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import * as assert from "node:assert";
 
 interface User { id: string; name: string; }
-interface Store { find(id: string): User | undefined; save(record: User): void; }
-class UserStore implements Store {        // the secret: a JSON file
+interface Store {                         // the promise, spelled out as a type
+  find(id: string): User | undefined;     // undefined for an unknown id
+  save(record: User): void;
+}
+class FileUserStore implements Store {    // the secret: one JSON file of all users
   private path: string;
   constructor(path: string) { this.path = path; }
   find(id: string) { return this.load()[id]; }
   save(record: User) {
     fs.writeFileSync(this.path, JSON.stringify({ ...this.load(), [record.id]: record }));
   }
-  private load(): Record<string, User> {
+  private load(): Record<string, User> {  // no file yet: no users yet
     return fs.existsSync(this.path) ? JSON.parse(fs.readFileSync(this.path, "utf8")) : {};
   }
 }
-class MemoryUserStore implements Store {  // the new secret: an in-memory table
-  private records: Record<string, User> = {};
-  find(id: string) { return this.records[id]; }
-  save(record: User) { this.records[record.id] = record; }
-}
-
-for (const store of [new UserStore("users.json"), new MemoryUserStore()]) {
-  store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
-  assert.strictEqual(store.find("u7")!.name, "Kati");
-}
 ```
 
-When disk storage becomes the bottleneck, the secret changes and the promise does not.
+Now suppose your tests should run without touching the disk. The promise says nothing about
+records surviving a restart, so you can move them into an in-memory table, and only the
+secret changes:
 
 ```generic
 // the secret changes to an in-memory table; the promise (find, save) does not
 
-function find(records, id)
-  return records[id]                    // the new secret: an in-memory table
+function memory_find(records, id)
+  return records[id], or absent if there is none   // the new secret: an in-memory table
 end function
 
-function save(records, record)
+function memory_save(records, record)
   records[record.id] <- record
 end function
 ```
 
 ```go
 // MemStore never says "implements UserStore" — Go interfaces are satisfied implicitly.
-type MemStore map[string]User          // the new secret: an in-memory table
-func (s MemStore) Find(id string) User { return s[id] }
-func (s MemStore) Save(record User)    { s[record.ID] = record }
+type MemStore map[string]User // the new secret: an in-memory table
+func (s MemStore) Find(id string) (User, error) {
+	u, ok := s[id]
+	if !ok {
+		return User{}, ErrNotFound
+	}
+	return u, nil
+}
+func (s MemStore) Save(record User) error {
+	s[record.ID] = record
+	return nil
+}
 ```
 
 ```java
@@ -429,7 +426,7 @@ class MemoryUserStore {                 // the new secret: an in-memory table.
 ```
 
 ```python
-class UserStore:
+class MemoryUserStore:
   def __init__(self):
     self._records = {}                    # the new secret: an in-memory table
 
@@ -456,43 +453,84 @@ class MemoryUserStore implements Store {  // the new secret: an in-memory table,
 }
 ```
 
-A caller that relied only on the promise runs unchanged against either version.
+A caller that relied only on the promise runs unchanged against either version, including
+what `find` reports for an id it has never seen.
 
 ```generic
-// same caller as above — no changes needed
-
-save record {id: "u7", name: "Kati"} to store
-assert store's find of "u7" has name "Kati"
+// the identical caller, run against both versions
+for each store in [file-backed store in a temporary directory, in-memory store]
+  save record {id: "u7", name: "Kati"} to store
+  assert store's find of "u7" has name "Kati"
+  assert store's find of "nobody" is absent
+end for
 ```
 
 ```go
-store.Save(User{ID: "u7", Name: "Kati"})
-fmt.Println(store.Find("u7").Name) // Kati
+dir, err := os.MkdirTemp("", "userstore")
+if err != nil {
+	log.Fatal(err)
+}
+defer os.RemoveAll(dir)
+
+for _, store := range []UserStore{FileStore{filepath.Join(dir, "users.json")}, MemStore{}} {
+	if err := store.Save(User{ID: "u7", Name: "Kati"}); err != nil { // the identical caller
+		log.Fatal(err)
+	}
+	u, err := store.Find("u7")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(u.Name) // Kati
+	if _, err := store.Find("nobody"); !errors.Is(err, ErrNotFound) {
+		log.Fatal("unknown id should report ErrNotFound")
+	}
+}
 ```
 
 ```java
-store.save(new User("u7", "Kati"));
-System.out.println(store.find("u7").name()); // Kati
+Path file = Files.createTempDirectory("userstore").resolve("users.properties");
+
+for (UserStore store : List.of(new FileUserStore(file), new MemoryUserStore())) {
+  store.save(new User("u7", "Kati"));          // the identical caller, untouched
+  System.out.println(store.find("u7").name()); // Kati
+  if (store.find("nobody") != null) throw new AssertionError("unknown id → null");
+}
 ```
 
 ```javascript
-store.save({ id: "u7", name: "Kati" });
-assert.strictEqual(store.find("u7").name, "Kati");
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "userstore-"));
+for (const store of [new FileUserStore(path.join(dir, "users.json")), new MemoryUserStore()]) {
+  store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
+  assert.strictEqual(store.find("u7").name, "Kati");
+  assert.strictEqual(store.find("nobody"), undefined);
+}
 ```
 
 ```python
-store.save({"id": "u7", "name": "Kati"})
-assert store.find("u7")["name"] == "Kati"
+with tempfile.TemporaryDirectory() as d:  # removed afterward
+  for store in [FileUserStore(os.path.join(d, "users.json")), MemoryUserStore()]:
+    store.save({"id": "u7", "name": "Kati"})   # the identical caller, untouched
+    assert store.find("u7")["name"] == "Kati"
+    assert store.find("nobody") is None
 ```
 
 ```ruby
-store.save({ "id" => "u7", "name" => "Kati" })
-raise unless store.find("u7")["name"] == "Kati"
+Dir.mktmpdir("userstore") do |dir|     # removed afterward
+  [FileUserStore.new(File.join(dir, "users.json")), MemoryUserStore.new].each do |store|
+    store.save({ "id" => "u7", "name" => "Kati" })  # the identical caller, untouched
+    raise unless store.find("u7")["name"] == "Kati"
+    raise unless store.find("nobody").nil?
+  end
+end
 ```
 
 ```typescript
-store.save({ id: "u7", name: "Kati" });
-assert.strictEqual(store.find("u7")!.name, "Kati");
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "userstore-"));
+for (const store of [new FileUserStore(path.join(dir, "users.json")), new MemoryUserStore()]) {
+  store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
+  assert.strictEqual(store.find("u7")!.name, "Kati");
+  assert.strictEqual(store.find("nobody"), undefined);
+}
 ```
 
 **Encapsulation** is the mechanism that enforces information hiding: the language keeps
@@ -500,7 +538,10 @@ the private parts of a module unreachable from outside, so that clients *cannot*
 depend on internals even if they wanted to. A field marked `private`, a function not
 exported from its file, a class whose only public surface is a small set of methods — these
 are encapsulation. Information hiding is the *intent* ("callers should not know how records
-are stored"); encapsulation is the *enforcement* ("and the compiler will stop them").
+are stored"); encapsulation is the *enforcement* ("and the compiler will stop them"). The
+strength of that enforcement depends on the language. Java, Go, and TypeScript reject the
+access at compile time. Python's leading underscore, on a name such as `_path`, is a
+convention that the interpreter leaves you to honor.
 
 The reason this matters is not tidiness. **A module's interface is a promise, and its
 implementation is a secret.** As long as you keep the promise, you may change the
@@ -544,8 +585,8 @@ Knowing the ladder lets you diagnose *why* a dependency hurts, not just that it 
   connection, and the one to aim for.
 
 **Cohesion** is how well the elements *inside* a single module belong together — how
-focused the module is on one job. You want it **high**. It, too, comes in kinds, from worst
-to best:[^8]
+focused the module is on one job. You want it **high**. It, too, comes in kinds, shown here
+as a simplified ladder from worst to best:[^8]
 
 - **Coincidental (worst):** the parts are grouped for no real reason — a "utils" grab-bag.
 - **Logical:** parts are grouped because they are the same *category* of thing (all the
@@ -562,7 +603,7 @@ together: **when you raise cohesion, coupling tends to fall, and vice versa.**[^
 module does exactly one thing (high cohesion), related logic sits together and does not need
 to reach across boundaries (low coupling). If a module does five unrelated things (low
 cohesion), pieces of those five jobs almost inevitably entangle with five other modules (high
-coupling). Chasing one gets you the other.
+coupling). Chasing one usually gets you the other.
 
 > **Pitfall.** A "utility" or "helpers" module is usually a cohesion failure wearing a
 > friendly name. Because it has no single responsibility, everything ends up depending on
@@ -574,12 +615,17 @@ coupling). Chasing one gets you the other.
 The two measures above become actionable through a handful of guidelines. Treat them as
 heuristics rather than laws: each pays off far more often than not.
 
-1. **Give each module one responsibility.** You should be able to state a module's job in a
-   single sentence with no "and." This is the *single responsibility* idea, and it is
-   really "high cohesion" restated as a design rule.
+1. **Give each module one responsibility — one reason to change.** A quick first test is
+   whether you can state a module's job in a single sentence with no "and." The sharper test
+   asks *who* would ask for a change: a module should answer to one **actor**, one group of
+   stakeholders such as billing or the front desk, so a change one group requests is
+   unlikely to break behavior another group relies on.[^9] This is the *single responsibility* idea,
+   "high cohesion" restated in terms of change; §7.3.1 applies it to user interfaces,
+   where look, input handling, and business rules change for different reasons
+   ([Chapter 7](../07-architectural-patterns/#731-design-decisions)).
 2. **Make interfaces small and explicit.** Expose the fewest operations that let clients do
-   their job. Every additional public operation is another promise you must keep forever
-   (§6.2.1).
+   their job. Every additional public operation is another promise you must keep for as
+   long as clients depend on it (§6.2.1).
 3. **Depend on interfaces, not implementations.** When module A needs a service, let it
    depend on an abstract description of that service, so that any conforming implementation
    can be substituted. This keeps coupling at the data/interface level and makes testing
@@ -598,16 +644,17 @@ heuristics rather than laws: each pays off far more often than not.
 
 Several of these guidelines circulate in industry under memorable names, and you should
 recognize them when colleagues use them. The best-known bundle is **SOLID** — five
-object-oriented design principles Robert C. Martin catalogued,[^9] later named for their
+object-oriented design principles Robert C. Martin catalogued,[^10] later named for their
 initials:
 
-- **S — Single responsibility:** guideline 1 above — one stateable job per module.
+- **S — Single responsibility:** guideline 1 above — one reason to change, because the
+  module answers to one actor.
 - **O — Open-closed:** a module should be **open for extension, closed for
   modification** — you add behavior by adding new code (a new implementation of an
   interface, a new subclass), not by editing code that already works and that other
-  modules already depend on.[^10]
+  modules already depend on.[^11]
 - **L — Liskov substitution:** a subtype must be usable anywhere its supertype is
-  expected, with no surprises.[^11] If code that works on every `Conversation` breaks when
+  expected, with no surprises.[^12] If code that works on every `Conversation` breaks when
   handed a `GroupConversation`, the generalization arrow (§6.3.2) is a lie.
 - **I — Interface segregation:** many small, client-specific interfaces beat one fat
   one — guideline 2 taken seriously. A client forced to depend on operations it never
@@ -616,23 +663,51 @@ initials:
   implementations, and never let stable policy depend on volatile detail.
 
 A companion rule with its own name is **DRY — Don't Repeat Yourself**: every piece of
-knowledge in the system should have a single, authoritative representation.[^12] With
+knowledge in the system should have a single, authoritative representation.[^13] With
 duplicated logic, the wasted keystrokes are the least of it: a future change must now be
 found and fixed in two places, and eventually someone will fix only one.
 
-> **Comments deserve design too.** Write comments *with* the code, not afterward — a
-> comment added later is a guess. Never restate what a line obviously does (`i += 1  # add
-> one to i` helps no one). Use comments to raise the level of abstraction above the code:
-> the *why* behind a non-obvious choice, the constraint being honored, the units of a
-> value. And prune them ruthlessly during maintenance, because a wrong comment is worse
-> than none — comments rot faster than the code they describe.
+> **Comments deserve design too.** Record the *why* behind a non-obvious choice while you
+> make it, when the evidence is easiest to capture. A comment added later can be just as
+> sound if it rests on evidence — a requirement, a test, an incident record, the original
+> author — and says what was verified and what is inferred. Spend comments on the reason,
+> the constraint being honored, the units of a value, and skip restating what a line plainly
+> does (`i += 1  # add one to i` helps no one). Update them when those assumptions change:
+> nothing compiles or tests a comment, so it can drift from the code unnoticed, and a stale
+> one often misleads more than a missing one.
+
+### 6.2.4 Designing the Interface People Use
+
+For most users, the interface they touch *is* the system, and its design decisions deserve
+the same care as the internal ones. One family of those decisions is **accessibility**: whether people
+who navigate by keyboard, listen through a screen reader, magnify the screen, or see color
+differently can use the software at all. Accessibility belongs in the requirements (Chapter
+3), but it is mostly won or lost in UI design, and retrofitting it after the screens are
+built usually costs far more than designing it in. For the communications app of §6.5.2, a
+few checks catch the most common failures:
+
+- **Keyboard operability.** Every action — sending a message, switching conversations,
+  attaching a file — works from the keyboard alone, in a sensible order, with visible focus.
+- **Labels and text alternatives.** Every input has a programmatic label, so a screen reader
+  announces "Message" rather than "edit text"; icon-only buttons get accessible names, and
+  meaningful images get alt text.
+- **Contrast.** Body text has at least 4.5:1 contrast against its background (3:1 for
+  large text).
+- **Not color alone.** Presence shown only as a green or gray dot is lost on many
+  color-blind users; pair the color with a shape or a word ("Away").
+
+All four come from the W3C's **Web Content Accessibility Guidelines (WCAG) 2.2**, which
+phrases each guideline as a testable success criterion — a ready source of acceptance
+criteria.[^14] Automated checkers catch many contrast and labeling problems; a
+keyboard-only walkthrough of each main task is the cheapest check that a person can finish
+it.
 
 ## 6.3 Class Diagrams
 
 To design and discuss modular structure, you need a notation. The **class diagram** from
 the Unified Modeling Language (UML) is the lingua franca for describing the static
 structure of object-oriented systems: the classes, what each holds and does, and how they
-relate.[^13] You will not draw every class; you draw the ones whose relationships someone needs
+relate.[^15] You will not draw every class; you draw the ones whose relationships someone needs
 to understand.
 
 ### 6.3.1 Representing a Class
@@ -682,8 +757,8 @@ classDiagram
     Conversation <|-- GroupConversation : generalization
     User "1" --> "0..*" Message : sends
     Conversation "1" *-- "0..*" Message : composition
-    Message "1" o-- "0..*" Attachment : aggregation
-    Message ..> Presence : dependency
+    Message "0..*" o-- "0..*" Attachment : aggregation
+    User ..> Conversation : dependency
 ```
 
 Read the boxes first: a `User` hides its `id` and `status` (private, the `-`) but promises
@@ -693,7 +768,7 @@ that give the diagram its structure; the next section examines those relationshi
 ### 6.3.2 Relationships between Classes
 
 The lines in a class diagram carry precise meanings — each *shape* tells you how two
-classes are connected and how tightly.[^13] Getting them right is how a diagram
+classes are connected and how tightly.[^15] Getting them right is how a diagram
 communicates coupling.
 
 - **Association** (a plain solid line) says two classes are connected: objects of one
@@ -701,19 +776,20 @@ communicates coupling.
   most general relationship; the others are associations with extra meaning.
 - **Aggregation** (a solid line with a *hollow* diamond at the "whole" end) is a
   "has-a / part-of" relationship where the part can outlive the whole and can be shared. A
-  `Message` aggregates `Attachment`s: the same attachment could be referenced elsewhere, and
-  deleting the message need not destroy the file. Aggregation is a weak, informal grouping.
+  `Message` aggregates `Attachment`s: the same attachment could be referenced by several
+  messages (hence `0..*` at *both* ends), and deleting one message need not destroy the file. Aggregation is a weak, informal grouping.
 - **Composition** (a solid line with a *filled* diamond at the "whole" end) is a stronger
   "part-of" where the part's lifetime is bound to the whole and the part is not shared. A
   `Conversation` is *composed of* its `Message`s: destroy the conversation and its messages
   go with it; a message belongs to exactly one conversation. Composition encodes ownership.
 - **Generalization** (a solid line with a *hollow triangle* pointing at the parent) is
   inheritance: "a `GroupConversation` *is a* `Conversation`." The subclass inherits the
-  parent's interface and can be used wherever the parent is expected.
+  parent's interface and should be usable wherever the parent is expected, a promise its
+  behavior has to keep (Liskov substitution, §6.2.3).
 - **Dependency** (a *dashed* arrow) is the weakest link: one class *uses* another
   transiently — as a parameter type, a return type, or a local — without holding a
-  long-lived reference. `Message` depends on `Presence` if one of its methods takes a
-  `Presence` argument. Dependencies are the couplings you most want to keep few and
+  long-lived reference. `User` depends on `Conversation` because `send` takes a
+  conversation as a parameter, yet a user keeps no lasting reference to one. Dependencies are the couplings you most want to keep few and
   one-directional.
 
 **Multiplicity** annotates the ends of a line with how many objects participate: `1`
@@ -724,7 +800,7 @@ Multiplicities matter: `1` versus `0..1` versus `0..*` is often the difference
 between a null-pointer bug, a missing foreign key, and a correct schema.
 
 > **Pitfall.** Do not spend excessive time choosing between aggregation and composition —
-> even the UML specification leaves aggregation's precise semantics open.[^13] Start with
+> even the UML specification leaves aggregation's precise semantics open.[^15] Start with
 > the *lifetime and ownership* questions: when the whole is deleted, does the part also
 > disappear, and can multiple wholes share the same part? Choose the diamond after
 > answering those questions.
@@ -735,12 +811,12 @@ A single diagram cannot capture a whole system any more than a single photograph
 a building. Stakeholders ask different questions — "what are the responsibilities?", "how
 does it perform under load?", "how do I check out and build the code?", "which server runs
 what?" — and each question is best answered by a different picture. A **view** is a
-representation of the system from one such perspective.[^14]
+representation of the system from one such perspective.[^16]
 
 ### 6.4.1 The 4+1 Grouping of Views
 
 A widely used way to organize views, introduced by Philippe Kruchten, groups them into four
-plus one.[^15] The four cover distinct concerns; the "+1" ties them together.
+plus one.[^17] The four cover distinct concerns; the "+1" ties them together.
 
 ```mermaid
 flowchart TB
@@ -783,9 +859,9 @@ flowchart TB
   discoverable — a reader follows a familiar story and sees each view play its part.
 
 The power of the 4+1 grouping is that it *separates concerns among readers*. An operations
-engineer reads the physical view and ignores the logical one; a new programmer reads the
-development view. Nobody has to understand everything at once, which is the same complexity
-argument that motivated modularity — applied now to the documentation.
+engineer starts from the physical view, then the process view; a new programmer starts from
+the development view. Nobody has to understand everything at once, which is the same
+complexity argument that motivated modularity — applied now to the documentation.
 
 ### 6.4.2 Structures and Views
 
@@ -804,7 +880,8 @@ a failure to keep them apart:[^1]
   these.)
 - **Allocation structures** — how software elements *map onto* their environment: onto
   hardware nodes, onto teams that own them, onto files in a repository. (The physical view
-  shows these.)
+  shows the mapping onto hardware, and the development view shows the mapping onto teams and
+  files.)
 
 The reason to keep these straight is that a single box on one diagram can be several things
 on another. A "messaging" module in the development view might, at runtime, be split across
@@ -839,6 +916,32 @@ pages, kept next to the code, does the job. A serviceable outline:
    parts cooperate to deliver behavior — the "+1" made concrete.
 5. **Risks and open questions.** Honesty about what you are unsure of. An architecture
    document that admits its risks is far more useful than one that pretends to certainty.
+
+A one-line rationale suits small decisions. For one that is expensive to reverse — the
+message store, the transport, splitting out a service — many teams write an **architecture
+decision record (ADR)**: a short file per decision, numbered and kept in the repository
+(say `docs/adr/0003-message-store.md`), in a format Michael Nygard popularized.[^18]
+
+```markdown
+# ADR 3: Store messages in PostgreSQL
+
+Status: Accepted, 2026-09-14        (Proposed | Accepted | Superseded by ADR n)
+
+## Context
+The forces at play, stated neutrally: the quality requirements and constraints that
+matter, and the options considered (a hosted document store was the main alternative).
+
+## Decision
+We will … (one or two sentences, active voice).
+
+## Consequences
+What gets easier and what gets harder, including the costs the team accepts.
+```
+
+Write one when a future teammate would otherwise ask "why did they do it this way?", and
+write it while the context is fresh. As a default team policy, treat ADRs as append-only:
+when a later decision replaces one, add a new record and mark the old one *Superseded*, so
+the trail of reasoning survives the change of mind.
 
 ### 6.5.2 System Overview of a Communications App
 
@@ -883,15 +986,19 @@ Notice how the diagram *encodes the quality requirements*. The transport (WebSoc
 confined to the edge between the UI and the Connection Gateway, so changing it touches two
 boxes, not the whole system. The Attachment Store is reached by a *dashed, asynchronous*
 connector, signaling that the Message Router does not block on it — if attachments are down,
-text messages still flow, satisfying the "stay usable" requirement. The overview remains
-readable by displaying the decisions readers need and omitting lower-level detail.
+text messages should still flow, which is how this design answers the "stay usable"
+requirement (a §6.1.4 scenario would make that testable). The overview remains readable by
+displaying the decisions readers need and omitting lower-level detail.
 
 ### 6.5.3 A Development View: Module Hierarchies
 
 The process view above shows runtime pieces. The **development view** shows how the *code*
 is organized and — most importantly — which modules are *allowed* to depend on which. The
-usual discipline is a **layered** module hierarchy: higher layers may depend on lower ones,
-never the reverse, and volatile details sit at the edges.
+usual starting point is a **layered** module hierarchy: in the classic form, higher layers
+may depend on lower ones, never the reverse (§7.1.1 develops that pattern). The view below
+applies one refinement, **dependency inversion**: the infrastructure modules still sit at the
+bottom of the picture, but their arrows point *up*, because they implement interfaces that
+the application layer owns.
 
 ```mermaid
 flowchart TB
@@ -901,6 +1008,7 @@ flowchart TB
     subgraph L2["Application layer"]
         CONV[conversations]
         USERS[users]
+        PORTS[ports<br/>MessageStore · Transport interfaces]
     end
     subgraph L3["Domain layer"]
         MODEL[domain-model<br/>User · Message · Conversation]
@@ -911,27 +1019,35 @@ flowchart TB
     end
     WEB --> CONV
     WEB --> USERS
+    CONV --> PORTS
     CONV --> MODEL
     USERS --> MODEL
-    CONV --> TRANSPORT
-    CONV --> PERSIST
-    MODEL -.->|no dependency| TRANSPORT
+    %% Layout only: these invisible links hold the infrastructure layer at the bottom.
+    %% They work because CONV --> PORTS is listed before CONV --> MODEL.
+    PORTS ~~~ MODEL
+    MODEL ~~~ TRANSPORT
+    MODEL ~~~ PERSIST
+    TRANSPORT -->|implements| PORTS
+    PERSIST -->|implements| PORTS
+    PERSIST --> MODEL
     classDef m fill:#eef,stroke:#66a,color:#000;
-    class WEB,CONV,USERS,MODEL,TRANSPORT,PERSIST m;
+    class WEB,CONV,USERS,PORTS,MODEL,TRANSPORT,PERSIST m;
 ```
 
 Two things stand out in this hierarchy. First, **the domain model depends
 on nothing below it.** The `domain-model` module — the classes from §6.3 — knows nothing
 about databases or WebSockets. That is deliberate: the domain is the most stable, most
 valuable part of the system, so it must not be dragged along when a volatile detail changes.
-The dashed "no dependency" line is a design *rule*, not an observation, and a good build
-setup enforces it (Chapter 9's static checks can fail the build if `domain-model` ever
-imports `transport`).
+The absence of any arrow leaving `domain-model` is a design *rule*, not an observation, and
+a good build setup enforces it (a dependency-rule check such as ArchUnit for Java or
+import-linter for Python can fail the build if `domain-model` ever imports `transport`).
 
 Second, **the interface belongs to the layer that needs it, and the implementation lives
 below.** The application layer *owns* the interface each of these requires — what a store
-or a transport must *do* — while the `persistence` and `transport` modules in
-infrastructure hide a concrete implementation behind it. This is dependency inversion
+or a transport must *do*, collected in `ports` — while the `persistence` and `transport`
+modules in infrastructure hide a concrete implementation behind it. In a classic layered
+stack, `conversations` would point down at `persistence`; here `persistence` points up at
+the interface it implements and at the domain types it stores. This is dependency inversion
 in the concrete: the important, stable code (application and domain) depends on abstractions,
 and the volatile code (the actual database driver, the actual socket library) depends on
 those same abstractions from below. Swapping the database becomes a change confined to one
@@ -939,8 +1055,8 @@ module — exactly the "make likely changes cheap" property from §6.1.3, realiz
 structure rather than merely wished for on a slide.
 
 In code, the inversion is small: the application layer owns the definition of what a
-transport must do — deliver a body to a recipient — and the real transport and a test fake
-both conform to it from below.
+transport must do — deliver a body to a recipient — and the real transport, sketched here
+as one illustrative write to a socket, and a test fake both conform to it from below.
 
 ```generic
 // Transport contract, owned by the application layer: deliver(to, body)
@@ -954,7 +1070,7 @@ function websocket_deliver(socket, to, body)   // infrastructure, conforming fro
   write to + ":" + body to socket
 end function
 
-function fake_deliver(sent, to, body)   // a two-line test double
+function fake_deliver(sent, to, body)   // a tiny test double
   append [to, body] to sent
 end function
 
@@ -964,30 +1080,39 @@ assert fake's sent = [["eloise", "you are on call"]]
 ```
 
 ```go
+// Excerpt — package clause, imports, and func main are in code/ch06/go/transport_inversion.go
 type Transport interface { // owned by the application layer
-	Deliver(to, body string)
+	Deliver(to, body string) error
 }
 
 type MessageRouter struct{ transport Transport } // sees only the interface
-func (r MessageRouter) Route(message map[string]string) {
-	r.transport.Deliver(message["to"], message["body"])
+func (r MessageRouter) Route(message map[string]string) error {
+	return r.transport.Deliver(message["to"], message["body"])
 }
 
 type WebSocketTransport struct{ sock io.Writer } // infrastructure, conforming from below
-func (t WebSocketTransport) Deliver(to, body string) {
-	t.sock.Write([]byte(to + ":" + body))
+func (t WebSocketTransport) Deliver(to, body string) error {
+	_, err := t.sock.Write([]byte(to + ":" + body))
+	return err
 }
 
 // FakeTransport never says "implements Transport" — satisfying it is enough.
-type FakeTransport struct{ sent []string }       // a two-line test double
-func (t *FakeTransport) Deliver(to, body string) { t.sent = append(t.sent, to+":"+body) }
+type FakeTransport struct{ sent [][2]string } // a tiny test double
+func (t *FakeTransport) Deliver(to, body string) error {
+	t.sent = append(t.sent, [2]string{to, body})
+	return nil
+}
 
 fake := &FakeTransport{}
-MessageRouter{fake}.Route(map[string]string{"to": "eloise", "body": "you are on call"})
-fmt.Println(fake.sent) // [eloise:you are on call]
+err := MessageRouter{fake}.Route(map[string]string{"to": "eloise", "body": "you are on call"})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(fake.sent) // [[eloise you are on call]]
 ```
 
 ```java
+// Excerpt — imports and the main class are in code/ch06/java/TransportInversion.java
 interface Transport {                        // owned by the application layer
   void deliver(String to, String body);
 }
@@ -1002,13 +1127,14 @@ record WebSocketTransport(OutputStream socket) implements Transport { // infrast
     catch (IOException e) { throw new UncheckedIOException(e); }
   }
 }
-class FakeTransport extends ArrayList<String> implements Transport { // a two-line double
-  public void deliver(String to, String body) { add(to + ":" + body); }
+class FakeTransport implements Transport {   // a tiny test double
+  final List<List<String>> sent = new ArrayList<>();
+  public void deliver(String to, String body) { sent.add(List.of(to, body)); }
 }
 
 var fake = new FakeTransport();
 new MessageRouter(fake).route(Map.of("to", "eloise", "body", "you are on call"));
-System.out.println(fake); // [eloise:you are on call]
+System.out.println(fake.sent); // [[eloise, you are on call]]
 ```
 
 ```javascript
@@ -1024,13 +1150,14 @@ class WebSocketTransport {             // infrastructure, conforming from below.
   deliver(to, body) { this.socket.send(`${to}:${body}`); } // any deliver()-shaped
 }                                                          // object will do.
 
-class FakeTransport extends Array {    // a two-line test double
-  deliver(to, body) { this.push([to, body]); }
+class FakeTransport {                  // a tiny test double
+  sent = [];
+  deliver(to, body) { this.sent.push([to, body]); }
 }
 
 const fake = new FakeTransport();
 new MessageRouter(fake).route({ to: "eloise", body: "you are on call" });
-assert.deepStrictEqual([...fake], [["eloise", "you are on call"]]);
+assert.deepStrictEqual(fake.sent, [["eloise", "you are on call"]]);
 ```
 
 ```python
@@ -1053,12 +1180,13 @@ class WebSocketTransport:                  # infrastructure, conforming from bel
   def deliver(self, to: str, body: str) -> None:
     self._socket.send(f"{to}:{body}".encode())
 
-class FakeTransport(list):                 # a two-line test double
-  def deliver(self, to, body): self.append((to, body))
+class FakeTransport:                       # a tiny test double
+  def __init__(self): self.sent = []
+  def deliver(self, to, body): self.sent.append((to, body))
 
 fake = FakeTransport()
 MessageRouter(fake).route({"to": "eloise", "body": "you are on call"})
-assert fake == [("eloise", "you are on call")]
+assert fake.sent == [("eloise", "you are on call")]
 ```
 
 ```ruby
@@ -1072,13 +1200,15 @@ class WebSocketTransport               # infrastructure, conforming from below.
   def deliver(to, body) = @socket.write("#{to}:#{body}")  # any object that answers
 end                                                       # deliver will do.
 
-class FakeTransport < Array            # a two-line test double
-  def deliver(to, body) = push([to, body])
+class FakeTransport                    # a tiny test double
+  attr_reader :sent
+  def initialize = @sent = []
+  def deliver(to, body) = @sent << [to, body]
 end
 
 fake = FakeTransport.new
 MessageRouter.new(fake).route({ "to" => "eloise", "body" => "you are on call" })
-raise unless fake == [["eloise", "you are on call"]]
+raise unless fake.sent == [["eloise", "you are on call"]]
 ```
 
 ```typescript
@@ -1100,7 +1230,7 @@ class WebSocketTransport implements Transport {   // infrastructure, from below
   deliver(to: string, body: string) { this.socket.send(`${to}:${body}`); }
 }
 
-class FakeTransport implements Transport {        // a two-line test double
+class FakeTransport implements Transport {        // a tiny test double
   sent: [string, string][] = [];
   deliver(to: string, body: string) { this.sent.push([to, body]); }
 }
@@ -1139,7 +1269,7 @@ reuse the judgment, not just the diagram.
 
 ### Sources
 
-[^1]: Len Bass, Paul Clements, and Rick Kazman, *Software Architecture in Practice*, 4th ed. (2021). [sei.cmu.edu](https://insights.sei.cmu.edu/library/software-architecture-in-practice-fourth-edition/).
+[^1]: Len Bass, Paul Clements, and Rick Kazman, *Software Architecture in Practice*, 4th ed. (2021). [sei.cmu.edu](https://www.sei.cmu.edu/library/software-architecture-in-practice-fourth-edition/). The phrase "externally visible properties" is the wording of the 2nd ed. (2003), reproduced in the Software Engineering Institute brochure "What Is Your Definition of Software Architecture." [sei.cmu.edu](https://www.sei.cmu.edu/library/what-is-your-definition-of-software-architecture/).
 
 [^2]: Ryan Singer, *Shape Up: Stop Running in Circles and Ship Work that Matters*, ch. "Principles of Shaping" (Basecamp, 2019). [basecamp.com](https://basecamp.com/shapeup/1.1-chapter-02).
 
@@ -1153,21 +1283,27 @@ reuse the judgment, not just the diagram.
 
 [^7]: W. P. Stevens, G. J. Myers, and L. L. Constantine, "Structured Design," *IBM Systems Journal* 13(2) (1974). [dl.acm.org](https://dl.acm.org/doi/10.1147/sj.132.0115).
 
-[^8]: Edward Yourdon and Larry L. Constantine, *Structured Design: Fundamentals of a Discipline of Computer Program and Systems Design* (1979). [archive.org](https://archive.org/details/Structured_Design_Edward_Yourdon_Larry_Constantine).
+[^8]: Edward Yourdon and Larry L. Constantine, *Structured Design: Fundamentals of a Discipline of Computer Program and Systems Design* (Prentice-Hall, 1979).
 
-[^9]: Robert C. Martin, "Design Principles and Design Patterns" (2000). [objectmentor.com via web.archive.org](https://web.archive.org/web/20030416004136/http://www.objectmentor.com/resources/articles/Principles_and_Patterns.PDF).
+[^9]: Robert C. Martin, "The Single Responsibility Principle," *The Clean Code Blog* (2014). [blog.cleancoder.com](https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html).
 
-[^10]: Bertrand Meyer, *Object-Oriented Software Construction* (1988; 2nd ed. 1997). [bertrandmeyer.com](https://bertrandmeyer.com/OOSC2/).
+[^10]: Robert C. Martin, "Design Principles and Design Patterns" (2000) — covers open-closed, Liskov substitution, dependency inversion, and interface segregation; for single responsibility see note 9. [objectmentor.com via web.archive.org](https://web.archive.org/web/20030416004136/http://www.objectmentor.com/resources/articles/Principles_and_Patterns.PDF).
 
-[^11]: Barbara H. Liskov and Jeannette M. Wing, "A Behavioral Notion of Subtyping," *ACM Transactions on Programming Languages and Systems* 16(6) (1994). [dl.acm.org](https://dl.acm.org/doi/10.1145/197320.197383).
+[^11]: Bertrand Meyer, *Object-Oriented Software Construction* (1988; 2nd ed. 1997). [bertrandmeyer.com](https://bertrandmeyer.com/OOSC2/).
 
-[^12]: Andrew Hunt and David Thomas, *The Pragmatic Programmer* (1999; 20th-anniversary ed. 2019). [pragprog.com](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/).
+[^12]: Barbara H. Liskov and Jeannette M. Wing, "A Behavioral Notion of Subtyping," *ACM Transactions on Programming Languages and Systems* 16(6) (1994). [dl.acm.org](https://dl.acm.org/doi/10.1145/197320.197383).
 
-[^13]: Object Management Group, *OMG Unified Modeling Language (OMG UML)*, version 2.5.1 (2017). [omg.org](https://www.omg.org/spec/UML/2.5.1/).
+[^13]: Andrew Hunt and David Thomas, *The Pragmatic Programmer* (1999; 20th-anniversary ed. 2019). [pragprog.com](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/).
 
-[^14]: ISO/IEC/IEEE, *ISO/IEC/IEEE 42010:2022 — Software, systems and enterprise — Architecture description* (2022). [iso.org](https://www.iso.org/standard/74393.html).
+[^14]: W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, W3C Recommendation (2023; updated 2024). [w3.org](https://www.w3.org/TR/WCAG22/).
 
-[^15]: Philippe Kruchten, "Architectural Blueprints — The 4+1 View Model of Software Architecture," *IEEE Software* 12(6) (1995). [cs.ubc.ca](https://www.cs.ubc.ca/~gregor/teaching/papers/4+1view-architecture.pdf).
+[^15]: Object Management Group, *OMG Unified Modeling Language (OMG UML)*, version 2.5.1 (2017). [omg.org](https://www.omg.org/spec/UML/2.5.1/).
+
+[^16]: ISO/IEC/IEEE, *ISO/IEC/IEEE 42010:2022 — Software, systems and enterprise — Architecture description* (2022). [iso.org](https://www.iso.org/standard/74393.html).
+
+[^17]: Philippe Kruchten, "Architectural Blueprints — The 4+1 View Model of Software Architecture," *IEEE Software* 12(6) (1995). [cs.ubc.ca](https://www.cs.ubc.ca/~gregor/teaching/papers/4+1view-architecture.pdf).
+
+[^18]: Michael Nygard, "Documenting Architecture Decisions," Cognitect blog (2011). [cognitect.com](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions).
 
 ---
 

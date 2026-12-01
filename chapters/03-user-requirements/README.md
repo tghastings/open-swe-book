@@ -109,11 +109,11 @@ functional requirements.
 A **non-functional requirement** — better called a **quality requirement** — describes a
 *property* the system must have while it behaves: how fast, how secure, how available, how
 usable, how maintainable. "Check-in must complete in under one second for 95% of requests
-when 200 clinics are active." Quality requirements are the ones teams most often botch,
-because they are easy to state vaguely ("it should be fast") and hard to state testably
-("p95 latency under 1s at 200 concurrent clinics"). The discipline is to attach a
-**measurable fit criterion** to every quality requirement, so that "done" is a fact and not
-an argument.[^1]
+while 200 clinics are checking patients in at the same time." Quality requirements are the
+ones teams most often botch, because they are easy to state vaguely ("it should be fast")
+and hard to state testably ("p95 latency under 1s at 200 concurrent clinics"). The
+discipline is to attach a **measurable fit criterion** to every quality requirement, so that
+"done" is a fact and not an argument.[^1]
 
 ```mermaid
 flowchart LR
@@ -149,8 +149,9 @@ Agile methods treat requirements as a hypothesis to be tested by shipping. Rathe
 to specify everything up front — which the challenges in §3.1.2 say you cannot do reliably
 — agile teams specify a *little*, build it, put it in front of users, and let their
 reaction correct the next round. The unit of truth is **working software**, not a document.
-If the demo delights the clinic staff, the requirement was right; if they frown, you learn
-cheaply and adjust before you have built a mountain on a bad foundation.
+If the demo delights the clinic staff, that is early evidence the requirement was right; if
+they frown, you learn cheaply and adjust before you have built a mountain on a bad
+foundation.
 
 This is a bet, and the bet is that *feedback is more reliable than foresight*. In domains
 where users cannot tell you what they want until they see it — which is most consumer and
@@ -183,8 +184,9 @@ last responsible moment, when they are cheapest and best-informed.
 Plan-driven (sometimes called "specification-first" or, historically, "waterfall")
 methods invest heavily in writing a complete, precise, agreed specification *before*
 significant building begins. Validation happens against the *document*: reviews, sign-offs,
-and traceability checks confirm that the specification is complete and consistent, and
-later that the built system matches it.
+and traceability checks confirm that the specification is complete and consistent. Later,
+testing *verifies* that the built system matches it (Chapter 10,
+[§10.2.3](../10-testing/#1023-functional-system-and-acceptance-testing)).
 
 This looks old-fashioned next to agile, and for a scheduling app it usually is. But there
 are domains where it is exactly right. When the cost of a late change is enormous or the
@@ -267,15 +269,17 @@ Use several elicitation methods, because each corrects a different weakness: int
 form hypotheses, observation tests them, prototypes reveal omissions, and surveys help
 prioritize the findings.
 
-> **Case study.** A team building the clinic scheduler interviewed front-desk staff, who
-> asked for faster search. Only when the team *watched* a morning rush did they see the
-> real problem: staff kept a paper list of "difficult" patients beside the keyboard because
-> the system had no way to flag them. No interview surfaced this — it was too normal to
-> mention. Observation found in one hour what interviews had missed for weeks.
+> **Case study.** *(An illustrative sketch.)* A team building the clinic scheduler
+> interviewed front-desk staff, who asked for faster search. Only when the team *watched* a
+> morning rush did they see the real problem: beside the keyboard, in view of anyone at the
+> counter, staff kept a paper list of patients who needed an interpreter or a step-free
+> room, because the system had no way to record those needs. No interview surfaced this — it
+> was too normal to mention. Observation found in one hour what interviews had missed for
+> weeks.
 
 **Frame the problem before the solution.** Users — and stakeholders — hand you *solutions*
 ("add a dropdown," "redesign the reports page"). A useful habit from Basecamp's *Shape Up*
-is to flip every such request from *"what should we build?"* back to **"what's really going
+is to flip every such request from *"what could we build?"* back to **"what's really going
 wrong?"** — the specific moment in the workflow where today's experience fails.[^5] Two ideas
 sharpen that:
 
@@ -411,12 +415,15 @@ example of the story working:
 > **When** the clinician opens the visit,
 > **Then** an interpreter-needed banner is shown.
 
-This structured-English format is called **Gherkin**,[^9] and it comes from **Behavior-Driven
-Development (BDD)** — an approach that writes requirements as concrete examples of
-behavior, in language a customer can read.[^10] In a BDD workflow the scenarios live in plain
-`.feature` files and look like this:
+The keyword syntax for writing such scenarios in a file is called **Gherkin**,[^9] and the
+Given / When / Then structure itself comes from **Behavior-Driven Development (BDD)** — an
+approach that writes requirements as concrete examples of behavior, in language a customer
+can read.[^10] In a BDD workflow the scenarios live in plain `.feature` files and look like
+this (the tag on the first line carries the story's backlog key, which §3.4.4 puts to
+work):
 
 ```gherkin
+@STORY-143
 Feature: Interpreter alerts
   So that clinicians are prepared, staff want a visible interpreter flag.
 
@@ -457,7 +464,7 @@ step "an \"interpreter needed\" banner is shown":
   assert "interpreter needed" is in visit.banners
 
 step "no interpreter banner is shown":
-  assert visit.banners is empty
+  assert "interpreter needed" is not in visit.banners
 ```
 
 ```go
@@ -469,14 +476,14 @@ func flagged()    { patient = checkIn(true) }
 func notFlagged() { patient = checkIn(false) }
 func opens()      { visit = openVisit(patient) }
 
-func bannerShown() error { return wantBanners("interpreter needed") }
-func noBanner() error    { return wantBanners() }
+func bannerShown() error { return wantBanner("interpreter needed", true) }
+func noBanner() error    { return wantBanner("interpreter needed", false) }
 
-func wantBanners(exp ...string) error {
-	if slices.Equal(visit.banners, exp) {
+func wantBanner(name string, shown bool) error {
+	if slices.Contains(visit.banners, name) == shown {
 		return nil
 	}
-	return fmt.Errorf("banners = %v, want %v", visit.banners, exp)
+	return fmt.Errorf("banners = %v, want %q shown: %t", visit.banners, name, shown)
 }
 
 func InitializeScenario(sc *godog.ScenarioContext) {
@@ -489,6 +496,9 @@ func InitializeScenario(sc *godog.ScenarioContext) {
 ```
 
 ```java
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -507,10 +517,10 @@ public class InterpreterSteps {
   public void opens() { visit = openVisit(patient); }
 
   @Then("an \"interpreter needed\" banner is shown")
-  public void bannerShown() { assert visit.banners().contains("interpreter needed"); }
+  public void bannerShown() { assertTrue(visit.banners().contains("interpreter needed")); }
 
   @Then("no interpreter banner is shown")
-  public void noBanner() { assert visit.banners().isEmpty(); }
+  public void noBanner() { assertFalse(visit.banners().contains("interpreter needed")); }
 }
 ```
 
@@ -535,7 +545,7 @@ Then('an "interpreter needed" banner is shown', function () {
 });
 
 Then("no interpreter banner is shown", function () {
-  assert.equal(this.visit.banners.length, 0);
+  assert.ok(!this.visit.banners.includes("interpreter needed"));
 });
 ```
 
@@ -561,7 +571,7 @@ def banner_shown(context):
 
 @then("no interpreter banner is shown")
 def no_banner(context):
-  assert not context.visit["banners"]
+  assert "interpreter needed" not in context.visit["banners"]
 ```
 
 ```ruby
@@ -583,7 +593,7 @@ Then('an "interpreter needed" banner is shown') do
 end
 
 Then('no interpreter banner is shown') do
-  expect(@visit[:banners]).to be_empty
+  expect(@visit[:banners]).not_to include('interpreter needed')
 end
 ```
 
@@ -610,7 +620,7 @@ Then('an "interpreter needed" banner is shown', function (this: ClinicWorld) {
   assert.ok(this.visit.banners.includes("interpreter needed"));
 });
 Then("no interpreter banner is shown", function (this: ClinicWorld) {
-  assert.equal(this.visit.banners.length, 0);
+  assert.ok(!this.visit.banners.includes("interpreter needed"));
 });
 ```
 
@@ -620,6 +630,28 @@ multiple scenarios); cover the **happy path and the important alternatives** (mi
 alternative flows of a use case, Chapter 5); and reuse a shared `Given` with a `Background`
 when several scenarios start the same way. Keep the vocabulary in the **problem domain** —
 "interpreter needed," not "row 7 turns yellow."
+
+Scenarios work for quality requirements too, and **accessibility** is a good place to use
+them, because "the app should be accessible" is as untestable as "it should be fast." A
+patient who books by keyboard, or with a screen reader that follows keyboard focus, must be
+able to fix a typo without losing their place:
+
+```gherkin
+@accessibility @wcag-2.1.1 @wcag-3.3.1
+Scenario: Keyboard user corrects an invalid phone number
+  Given a patient is filling in the booking form using only the keyboard
+  When they submit the form with the phone number "719-555"
+  Then focus moves to the phone number field
+  And a text error names the field and the expected format
+  And every other field keeps the value the patient entered
+```
+
+The reference standard for criteria like these is the W3C's **Web Content Accessibility
+Guidelines (WCAG) 2.2**, which numbers each testable success criterion; the tags above trace
+the scenario to 2.1.1 *Keyboard* and 3.3.1 *Error Identification*.[^12] A few passing
+scenarios do not make a product conformant — that takes a review against the full criteria,
+including checks with real assistive technology — but they keep the requirements you did
+write from regressing.
 
 ### 3.4.2 Guidelines for System Features
 
@@ -672,7 +704,7 @@ Every artifact this section has introduced — story, acceptance criteria, execu
 scenario — is a link in a chain, and the chain has a name. **Requirements traceability**
 is the ability to follow a requirement *forward* to the backlog items, code, and tests
 that realize it, and *backward* from any of those artifacts to the requirement that
-justifies it.[^12] Without it, two questions that decide releases become guesswork: *is
+justifies it.[^13] Without it, two questions that decide releases become guesswork: *is
 every requirement we promised actually covered by a passing test?* and *when this
 requirement changes, what else has to change with it?*
 
@@ -688,11 +720,11 @@ when it enters the backlog, and the rest is discipline about references:
 
 Each direction pays differently. Forward traceability turns "are we done?" into a
 checkable claim: every *Must* in the release plan (§4.4) has at least one acceptance
-scenario, and every scenario passes in the pipeline (Chapter 14) — a requirement with no
-test is a promise nobody is keeping. Backward traceability pays when things change or
-break: a failing scenario names the requirement it protects, and a proposed change to a
-requirement leads you — through its key — to exactly the scenarios, tests, and code that
-must move with it.
+scenario, usually several, and every scenario passes in the pipeline (Chapter 14) — a
+requirement with no test is a promise nobody is keeping. Backward traceability pays when
+things change or break: a failing scenario names the requirement it protects, and a proposed
+change to a requirement leads you — through its key — to exactly the scenarios, tests, and
+code that must move with it.
 
 How heavy to make this is a judgment call. Safety-regulated industries mandate complete
 **traceability matrices** — tables mapping every requirement to every design element,
@@ -773,15 +805,15 @@ reveals a whole missing capability — *correcting a mis-booked record inline* �
 one had put in the backlog. Exception B surfaces a cross-cutting need (interpreter flags
 that travel with the patient) and a quality requirement (surfaced *early enough* to act).
 And the context — the growing line, the fifteen-second budget — is a performance requirement
-stated as human reality rather than as a number, which you then make testable. A single
-well-written scenario routinely uncovers more real requirements than a day of abstract
-brainstorming, because it refuses to let anything stay vague.
+stated as human reality, which you then make testable. A single well-written scenario
+routinely uncovers more real requirements than a day of abstract brainstorming, because it
+refuses to let anything stay vague.
 
 ### 3.5.3 Storyboards: Drawing the Scenario
 
 A scenario is a story told in prose; a **storyboard** is the same story told in pictures —
 a short sequence of rough sketches, one frame per step, showing what the user sees and
-does at each moment. Borrowed from film,[^13] storyboarding earns its place in requirements
+does at each moment. Borrowed from film,[^14] storyboarding earns its place in requirements
 work because a drawing forces decisions that a sentence lets you dodge: what is actually
 *on* the screen when Dorothy searches? Where does the *pending-insurance* flag appear? What
 does she tap? If you cannot draw the frame, you have not yet imagined the requirement.
@@ -827,7 +859,7 @@ Good goals share properties that make them useful for reasoning:
 - **A goal can be satisfied to a degree.** Unlike a functional requirement (done or not),
   many goals — especially quality goals like "fast" or "secure" — are matters of *more or
   less*. These are sometimes called **soft goals**, and you satisfy them by argument and
-  measurement, not by a checkbox.[^14]
+  measurement, not by a checkbox.[^15]
 - **A goal is measurable, at least in principle.** "Reduce no-shows to under 8%" can be
   checked against reality. A goal you cannot measure even in principle is a slogan, and it
   will not help you decide anything.
@@ -841,8 +873,9 @@ their mouth. A few reliable moves:
 
 - **Ask "why?" to go up.** "Why do you want SMS reminders?" → "So fewer patients miss
   appointments." Now you have the real goal, and reminders are just one candidate solution.
-- **Ask "how?" to go down.** "How would we reduce no-shows?" → reminders, overbooking,
-  waitlists, deposits. Now you have candidate sub-goals and features.
+- **Ask "how?" to go down.** "How would we reduce no-shows?" → reminders and deposits to
+  prevent them, overbooking and waitlists to soften the impact of the ones that still
+  happen. Now you have candidate sub-goals and features.
 - **Ask "how much?" to make it measurable.** "How much would count as success?" turns
   "faster check-in" into "under fifteen seconds per patient."
 - **Ask "for whom?" and "when?"** to expose hidden context. "Fast — for the experienced
@@ -858,7 +891,7 @@ hierarchy of the next section.
 Asking "why" moves you toward broader goals; asking "how" moves you toward narrower ones.
 Do this systematically and goals organize into a **goal hierarchy** (or goal tree): a
 high-level goal at the top, refined downward into sub-goals, and finally into concrete
-features and stories at the leaves.[^14] The tree makes the *rationale* of your backlog visible
+features and stories at the leaves.[^15] The tree makes the *rationale* of your backlog visible
 — every leaf traces up to a goal someone owns, and every goal traces down to work that
 serves it.
 
@@ -868,7 +901,7 @@ flowchart LR
     G --> G2[Speed up patient<br/>throughput]
     G --> G3[Protect patient<br/>privacy]
     G1 --> S1[Send appointment<br/>reminders]
-    G1 --> S2[Maintain a waitlist<br/>to fill gaps]
+    G1 -->|or soften<br/>their impact| S2[Maintain a waitlist<br/>to fill gaps]
     G2 --> S3[One-tap<br/>check-in]
     G2 --> S4[Pre-visit insurance<br/>verification]
     G3 --> S5[Role-based<br/>access control]
@@ -892,7 +925,7 @@ hard decisions live. Two relationships matter most:
 
 - **Contribution.** One goal *helps* another. A waitlist both reduces no-shows' impact
   (empty slots get filled) *and* speeds throughput. Features that serve multiple goals are
-  high-value and should rise in priority — you get more for the same cost.
+  high-value and should usually rise in priority — you get more for the same cost.
 - **Conflict.** One goal *works against* another. "Speed up check-in" pushes toward fewer
   confirmation steps; "protect patient privacy" and "avoid mis-identification" push toward
   *more* verification. You cannot maximize both. The tension is real — the stakeholders
@@ -902,7 +935,7 @@ hard decisions live. Two relationships matter most:
 flowchart LR
     A[Speed up check-in] -. conflicts .-> B[Verify patient identity]
     A -. conflicts .-> D[Protect patient privacy]
-    E[Maintain waitlist] == contributes ==> F[Reduce no-shows]
+    E[Maintain waitlist] == "contributes<br/>(softens their impact)" ==> F[Reduce no-shows]
     E == contributes ==> G[Speed up throughput]
     linkStyle 0,1 stroke:#c33,stroke-width:2px;
     linkStyle 2,3 stroke:#3a3,stroke-width:2px;
@@ -930,12 +963,12 @@ trying to break your system.
 
 ### 3.7.1 Attack Trees: Think Like an Attacker
 
-An **attack tree** is a goal hierarchy for the enemy.[^15] The root is the attacker's goal —
+An **attack tree** is a goal hierarchy for the enemy.[^16] The root is the attacker's goal —
 "read a patient's medical record without authorization." The branches are the ways to
 achieve it, refined downward into ever more concrete attacks, exactly as a goal tree refines
 a user goal into stories. The power of the technique is that it forces *systematic*
 thinking: instead of imagining a random hack, you decompose the attacker's goal and make
-sure every branch is defended.
+sure every branch is either defended or knowingly accepted.
 
 ```mermaid
 flowchart LR
@@ -954,10 +987,12 @@ flowchart LR
 ```
 
 Read the leaves as a to-do list of defenses. Each one becomes a security requirement:
-enforce multi-factor auth (defeats B1/B2), expire and bind session tokens (B3), check
-authorization on *every* record access server-side (C1/C2), encrypt backups (D1), and keep
+enforce multi-factor auth (mitigates B1/B2; phishing-resistant **passkeys** resist B1 far
+better than one-time codes a clerk can be tricked into typing), expire and bind session
+tokens (B3), check authorization on *every* record access server-side (C1/C2), encrypt
+backups (D1), and keep
 identifiers out of logs (D2 — which you may recognize as a quality requirement from §3.1.3,
-now justified by a concrete threat). The tree connects each defense to the attack it stops,
+now justified by a concrete threat). The tree connects each defense to the attack it counters,
 which is exactly the justification a skeptical sponsor asks for when you request time to
 build security.
 
@@ -974,7 +1009,7 @@ otherwise miss:
 - **Use a threat checklist.** A common one groups threats as **STRIDE**: *Spoofing*
   (pretending to be someone), *Tampering* (altering data), *Repudiation* (denying an
   action), *Information disclosure* (leaking data), *Denial of service* (blocking access),
-  and *Elevation of privilege* (gaining rights you shouldn't have).[^16] Walking each category
+  and *Elevation of privilege* (gaining rights you shouldn't have).[^17] Walking each category
   against each asset surfaces branches brainstorming misses.
 - **Include social and procedural weaknesses, not only flaws in code.** The cheapest attack is often a
   convincing phone call to the front desk. Social engineering, weak password-reset flows,
@@ -1035,9 +1070,9 @@ build here.
 
 [^5]: Ryan Singer, *Shape Up*, ch. "Set Boundaries" (Basecamp, 2019). [basecamp.com/shapeup](https://basecamp.com/shapeup/1.2-chapter-03).
 
-[^6]: Noriaki Kano, Nobuhiku Seraku, Fumio Takahashi & Shin-ichi Tsuji, "Attractive Quality and Must-Be Quality," *Journal of the Japanese Society for Quality Control* 14(2) (1984). [jstage.jst.go.jp](https://www.jstage.jst.go.jp/article/quality/14/2/14_KJ00002952366/_article/-char/en).
+[^6]: Noriaki Kano, Nobuhiko Seraku, Fumio Takahashi & Shin-ichi Tsuji, "Attractive Quality and Must-Be Quality," *Journal of the Japanese Society for Quality Control* 14(2) (1984). [jstage.jst.go.jp](https://www.jstage.jst.go.jp/article/quality/14/2/14_KJ00002952366/_article/-char/en).
 
-[^7]: Mike Cohn, *Why the Three-Part User Story Template Works So Well* (Mountain Goat Software; credits the template to Rachel Davies and the Connextra team, early 2000s). [mountaingoatsoftware.com](https://www.mountaingoatsoftware.com/blog/why-the-three-part-user-story-template-works-so-well).
+[^7]: Mike Cohn, *Why the Three-Part User Story Template Works So Well* (Mountain Goat Software; credits the template to Rachel Davies and the Connextra team, early 2000s). [mountaingoatsoftware.com](https://www.mountaingoatsoftware.com/agile/why-the-three-part-user-story-template-works-so-well).
 
 [^8]: Bill Wake, *INVEST in Good Stories, and SMART Tasks* (2003). [xp123.com](https://xp123.com/invest-in-good-stories-and-smart-tasks/).
 
@@ -1047,15 +1082,17 @@ build here.
 
 [^11]: Cucumber, *Behaviour-Driven Development* (documentation). [cucumber.io](https://cucumber.io/docs/bdd/).
 
-[^12]: Orlena C. Z. Gotel and Anthony C. W. Finkelstein, "An Analysis of the Requirements Traceability Problem," *Proceedings of the First International Conference on Requirements Engineering* (IEEE, 1994), pp. 94–101. [doi.org](https://doi.org/10.1109/ICRE.1994.292398).
+[^12]: W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, W3C Recommendation (2023; updated December 2024). [w3.org](https://www.w3.org/TR/WCAG22/).
 
-[^13]: Interaction Design Foundation, *What are Storyboards?* (traces storyboarding to Walt Disney Studios in the 1930s). [interaction-design.org](https://www.interaction-design.org/literature/topics/storyboards).
+[^13]: Orlena C. Z. Gotel and Anthony C. W. Finkelstein, "An Analysis of the Requirements Traceability Problem," *Proceedings of the First International Conference on Requirements Engineering* (IEEE, 1994), pp. 94–101. [doi.org](https://doi.org/10.1109/ICRE.1994.292398).
 
-[^14]: Axel van Lamsweerde, "Goal-Oriented Requirements Engineering: A Guided Tour," *Proceedings of RE'01* (IEEE, 2001). [author PDF](https://webperso.info.ucl.ac.be/~avl/files/RE01.pdf).
+[^14]: Interaction Design Foundation, *What are Storyboards?* (traces storyboarding to Walt Disney Studios in the 1930s). [ixdf.org](https://ixdf.org/literature/topics/storyboards).
 
-[^15]: Bruce Schneier, "Attack Trees," *Dr. Dobb's Journal* (1999). [schneier.com](https://www.schneier.com/academic/archives/1999/12/attack_trees.html).
+[^15]: Axel van Lamsweerde, "Goal-Oriented Requirements Engineering: A Guided Tour," *Proceedings of RE'01* (IEEE, 2001). [author PDF](https://webperso.info.ucl.ac.be/~avl/files/RE01.pdf).
 
-[^16]: Microsoft, *The STRIDE model* (Microsoft Threat Modeling Tool documentation). [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats).
+[^16]: Bruce Schneier, "Attack Trees," *Dr. Dobb's Journal* (1999). [schneier.com](https://www.schneier.com/academic/archives/1999/12/attack_trees.html).
+
+[^17]: Microsoft, *The STRIDE model* (Microsoft Threat Modeling Tool documentation). [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats).
 
 ---
 

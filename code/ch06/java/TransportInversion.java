@@ -7,13 +7,16 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public class TransportInversion {
   public static void main(String[] args) {
     var fake = new FakeTransport();
     new MessageRouter(fake).route(Map.of("to", "eloise", "body", "you are on call"));
-    System.out.println(fake); // [eloise:you are on call]
+    System.out.println(fake.sent); // [[eloise, you are on call]]
+    if (!fake.sent.equals(List.of(List.of("eloise", "you are on call"))))
+      throw new AssertionError("fake should record one delivery");
 
     // The real implementation conforms too — fed a stand-in stream here so the
     // file runs without a network.
@@ -21,6 +24,7 @@ public class TransportInversion {
     new MessageRouter(new WebSocketTransport(sock))
         .route(Map.of("to", "eloise", "body", "hi"));
     System.out.println(sock); // eloise:hi
+    if (!sock.toString().equals("eloise:hi")) throw new AssertionError("socket write");
   }
 }
 
@@ -38,6 +42,7 @@ record WebSocketTransport(OutputStream socket) implements Transport { // infrast
     catch (IOException e) { throw new UncheckedIOException(e); }
   }
 }
-class FakeTransport extends ArrayList<String> implements Transport { // a two-line double
-  public void deliver(String to, String body) { add(to + ":" + body); }
+class FakeTransport implements Transport {   // a tiny test double
+  final List<List<String>> sent = new ArrayList<>();
+  public void deliver(String to, String body) { sent.add(List.of(to, body)); }
 }

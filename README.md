@@ -19,7 +19,8 @@ software‑engineering course.
 > **An independent open educational resource.** This is a complete, standalone book.
 > Except for clearly attributed quotations and linked external resources, its explanatory
 > prose, examples, diagrams, and exercises are original, and the book is released under
-> Creative Commons. See [`curriculum/open-resources-map.md`](curriculum/open-resources-map.md)
+> CC BY‑SA 4.0 (text and figures) and the MIT License (code examples). See
+> [`curriculum/open-resources-map.md`](curriculum/open-resources-map.md)
 > for the mapping from each chapter to complementary open materials. The prose was
 > drafted with AI assistance under the author's direction, review, and fact-checking —
 > see [How this book was made](#how-this-book-was-made-ai-assistance) below.
@@ -49,7 +50,7 @@ emphasizes enduring principles over proficiency in any single programming langua
 3. **Defects are inevitable** → we use reviews, static checking, and testing to catch them.
 4. **Teams need coordination** → we use processes, and a healthy balance of structure and flexibility.
 
-These four foundational concepts are integrated throughout every chapter.
+These four foundational concepts are integrated throughout the book.
 
 ## How the book is organized
 
@@ -91,12 +92,17 @@ The chapters are organized into thematic arcs:
 
 ## Code examples in six languages
 
-Every code example in the book is provided in **Python, Java, JavaScript, Go, Ruby,
+The book's programming examples are provided in **Python, Java, JavaScript, Go, Ruby,
 and TypeScript**, plus a language-agnostic **Generic** tab written in pseudocode, behind
 language tabs — pick your language once and the whole site follows
-(or open any page with [`?lang=go`](?lang=go) to pre-select one). Each snippet also lives in
-[`code/`](code/) as a runnable file with a test, executed by continuous integration on
-every change.
+(or open any page with [`?lang=go`](?lang=go) to pre-select one; the single-page print view
+always shows every language). Nearly every snippet also
+lives in the repository's [`code/`](https://github.com/tghastings/open-swe-book/tree/main/code)
+directory as a runnable file with a test, executed by continuous integration whenever a file
+under `code/` changes.
+The page and the file are kept in step by hand, and a few files substitute small stand-ins
+for third-party libraries (Chapter 3's Cucumber step definitions, for instance), so CI
+catches a broken file but not a page that has drifted from it.
 
 The book is also available as an **EPUB and a PDF**, one edition per language plus a
 **Generic (pseudocode)** edition — identical prose, published with each tagged release:
@@ -168,17 +174,20 @@ The sidebar provides a complete, linked table of contents, including chapters an
   and the classroom workflow is in
   [Appendix A](chapters/appendix-a-team-project/) §A.6. Students can track progress across
   sprints; practitioners can switch scoring to a `practitioner` profile that weights
-  quality, security, and delivery more heavily. It is plain Python, runs offline, and
-  uploads nothing.
+  quality, security, and delivery more heavily. Its scripts are plain Python, run offline,
+  and upload nothing; the AI agent that runs them sends whatever it reads to its own model
+  provider, as any coding agent does.
 
 ## Building the book
 
 The chapters are plain Markdown and render on GitHub as‑is. To build a browsable
-website with [`mdBook`](https://rust-lang.github.io/mdBook/) (for a PDF, print the
-site's built-in print page from your browser):
+website with [`mdBook`](https://rust-lang.github.io/mdBook/), run the commands below. The
+release PDFs and EPUBs listed above come from a separate per-language build
+(`tools/build-epubs.sh`); the site's own print page shows every language at once.
 
 ```bash
-cargo install mdbook mdbook-mermaid   # one-time
+cargo install mdbook --version 0.4.40 --locked            # one-time; 0.5.x breaks this build
+cargo install mdbook-mermaid --version 0.14.0 --locked    # one-time
 mdbook serve                          # live preview at http://localhost:3000
 mdbook build                          # outputs static site to ./book-output
 ```
@@ -244,6 +253,7 @@ Whole book:
   title     = {Software Engineering: Standing on the Shoulders of Giants},
   year      = {2026},
   publisher = {Self-published},
+  isbn      = {979-8186535249},
   url       = {https://www.swebook.org/},
   note      = {Open textbook, licensed CC BY-SA 4.0. Source:
                \url{https://github.com/tghastings/open-swe-book}}
@@ -264,6 +274,8 @@ A single chapter (adjust `title`, `chapter`, and `url`):
 }
 ```
 
+The `isbn` is the print paperback's; the hardcover's is 979-8185897058.
+
 The `\url` in `note` needs `\usepackage{url}` (or `hyperref`) in your LaTeX preamble;
 with `biblatex` you can move it to a `urldate`/`addendum` field instead. If you use a
 classic BibTeX style (`plain`, `plainnat`), swap `@inbook` for `@incollection` — those
@@ -277,7 +289,7 @@ share and adapt with attribution. All trademarks, product names, and company nam
 property of their respective owners and are used for identification and educational
 purposes only. See also the [`LICENSE`](LICENSE) file.
 
-[^1]: ACM/IEEE‑CS Joint Task Force on Computing Curricula, *Software Engineering 2014:
-Curriculum Guidelines for Undergraduate Degree Programs in Software Engineering*
-(SE2014), which defines the SEEK body of knowledge.
-[acm.org/education/curricula-recommendations](https://www.acm.org/education/curricula-recommendations).
+The print edition is independently published: ISBN 979-8186535249 (paperback) and
+ISBN 979-8185897058 (hardcover).
+
+[^1]: ACM/IEEE‑CS Joint Task Force on Computing Curricula, *Software Engineering 2014: Curriculum Guidelines for Undergraduate Degree Programs in Software Engineering* (SE2014), which defines the SEEK body of knowledge. [acm.org/education/curricula-recommendations](https://www.acm.org/education/curricula-recommendations).

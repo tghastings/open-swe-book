@@ -25,23 +25,25 @@ class WebSocketTransport:                  # infrastructure, conforming from bel
     self._socket.send(f"{to}:{body}".encode())
 
 
-class FakeTransport(list):                 # a two-line test double
-  def deliver(self, to, body): self.append((to, body))
+class FakeTransport:                       # a tiny test double
+  def __init__(self): self.sent = []
+  def deliver(self, to, body): self.sent.append((to, body))
 
 
 fake = FakeTransport()
 MessageRouter(fake).route({"to": "eloise", "body": "you are on call"})
-assert fake == [("eloise", "you are on call")]
+assert fake.sent == [("eloise", "you are on call")]
 
 
 # The real implementation conforms too — fed a stand-in socket here so the
 # file runs without a network.
-class RecordingSocket(list):
-  def send(self, data): self.append(data)
+class RecordingSocket:
+  def __init__(self): self.sent = []
+  def send(self, data): self.sent.append(data)
 
 
 sock = RecordingSocket()
 MessageRouter(WebSocketTransport(sock)).route({"to": "eloise", "body": "hi"})
-assert sock == [b"eloise:hi"]
+assert sock.sent == [b"eloise:hi"]
 
 print("fake and websocket transports both satisfy MessageRouter: OK")

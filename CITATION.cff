@@ -26,6 +26,13 @@ keywords:
   - CI/CD
 version: "1.0b16"
 date-released: "2026-07-27"
+identifiers:
+  - type: other
+    value: "urn:isbn:9798186535249"
+    description: "Print edition, paperback (ISBN-13 979-8186535249)"
+  - type: other
+    value: "urn:isbn:9798185897058"
+    description: "Print edition, hardcover (ISBN-13 979-8185897058)"
 preferred-citation:
   type: book
   title: "Software Engineering: Standing on the Shoulders of Giants"
@@ -37,3 +44,4 @@ preferred-citation:
   edition: "First Edition, 1.0b16"
   url: "https://www.swebook.org/"
   license: CC-BY-SA-4.0
+  isbn: "979-8186535249"

@@ -1,4 +1,4 @@
-# Team & Customer Review <#0–4> — <Team Name>
+# Team & Customer Review [#0–4] — [Team Name]
 
 > **How to use this template.** Copy this file into your repository (for example,
 > `docs/review-2.md`), delete these instruction blockquotes, and fill in every _italic

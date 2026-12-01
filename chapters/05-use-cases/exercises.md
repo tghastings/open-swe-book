@@ -24,9 +24,9 @@ you to reason.
    with the Bank Authorization System."* Rewrite it once *too abstractly* and once *too
    concretely* (leaking design), then explain in a sentence what each version costs you.
 6. **[analysis]** A teammate's use case has a success postcondition but no failure
-   postcondition. Using the ATM's "no money out without a matching debit" guarantee as a
-   model, explain why the missing failure postcondition is a real defect, and write a
-   failure postcondition for a use case *Transfer Funds Between Accounts*.
+   postcondition. Using the ATM's failure postcondition (§5.3.1) as a model, explain why the
+   missing failure postcondition is a real defect, and write a failure postcondition for
+   a use case *Transfer Funds Between Accounts*.
 7. **[analysis]** You are told to model a shared *login* step used by five different use
    cases, and an optional *apply loyalty discount* step that only applies to members
    during a sale. Decide whether each should be an `«include»` or an `«extend»`, and

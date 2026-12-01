@@ -35,7 +35,7 @@ Four facts about software shape everything in these pages:
 4. **Teams need coordination**, so we adopt processes that balance structure with the
    freedom to respond.
 
-These four pressures recur in every chapter. Watch for them, and much of the field stops
+These four pressures recur throughout the book. Watch for them, and much of the field stops
 looking like a grab-bag of tools and starts looking like a small set of responses to the
 same handful of forces.
 

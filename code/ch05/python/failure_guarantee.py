@@ -1,20 +1,27 @@
 # Chapter 5, §5.3.1 — the failure postcondition of "Withdraw Cash from ATM" as a test:
-# no money out without a matching debit, even when the authorization link drops (B1).
-class LostLinkBank:                         # the fake — the link drops at step 8
-  debits = []
-  def authorize(self, amount): raise ConnectionError("link lost")
+# when the authorization reply is lost (B1), no cash leaves the machine and any debit the
+# bank may have recorded is queued for reversal.
+class LostReplyBank:                        # the fake — records a debit, then the reply is lost
+  def __init__(self): self.debits = []
+  def authorize(self, amount):
+    self.debits.append(amount)
+    raise ConnectionError("link lost")
 
 class Atm:
-  dispensed = 0
+  def __init__(self):
+    self.dispensed = 0                      # cash actually dispensed
+    self.reversals = []                     # unconfirmed authorizations to reverse
   def dispense(self, amount): self.dispensed += amount
 
 def withdraw(atm, bank, amount):            # steps 8–11 of the basic flow
   try: bank.authorize(amount)
-  except ConnectionError: return          # B1 — cancel, return the card
+  except ConnectionError:                   # B1 — outcome unknown: queue a reversal,
+    atm.reversals.append(amount)            #      dispense nothing, return the card
+    return
   atm.dispense(amount)
-  bank.debits.append(amount)
 
-atm, bank = Atm(), LostLinkBank()
+atm, bank = Atm(), LostReplyBank()
 withdraw(atm, bank, 200)
-assert atm.dispensed == 0 and bank.debits == []  # the failure postcondition, verbatim
-print("failure guarantee holds: no cash dispensed, no debit recorded")
+# the failure postcondition: no cash out, and every possible debit is queued for reversal
+assert atm.dispensed == 0 and atm.reversals == bank.debits
+print("failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal")

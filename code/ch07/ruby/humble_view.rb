@@ -8,7 +8,7 @@ Invoice = Struct.new(:patient_name, :sent_on, :paid)
 class InvoiceWidget
   def render(invoice, today)
     text = invoice.patient_name
-    if !invoice.paid && (today - invoice.sent_on) > 30
+    if !invoice.paid && (today - invoice.sent_on).to_i > 30
       text += " — OVERDUE"             # a business rule, trapped on screen
     end
     text
@@ -22,7 +22,7 @@ raise unless fat == "Adilyn — OVERDUE"
 
 # --- After: humble view -------------------------------------------------------
 def overdue?(invoice, today)             # the rule, extracted where tests reach it
-  !invoice.paid && (today - invoice.sent_on) > 30
+  !invoice.paid && (today - invoice.sent_on).to_i > 30
 end
 
 def invoice_view_model(invoice, today)

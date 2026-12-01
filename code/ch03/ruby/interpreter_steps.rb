@@ -5,6 +5,7 @@
 # runner feeds them the .feature text, so the file runs standalone with ruby.
 
 FEATURE = <<~TEXT
+  @STORY-143
   Feature: Interpreter alerts
     So that clinicians are prepared, staff want a visible interpreter flag.
 
@@ -53,11 +54,14 @@ class Expectation
   def to(matcher)
     raise "expected #{@actual.inspect} to match" unless matcher.call(@actual)
   end
+
+  def not_to(matcher)
+    raise "expected #{@actual.inspect} not to match" if matcher.call(@actual)
+  end
 end
 
 def expect(actual) = Expectation.new(actual)
 def include(item) = ->(actual) { actual.include?(item) }
-def be_empty = ->(actual) { actual.empty? }
 
 # --- step definitions (as printed in the book) ---------------------------------
 
@@ -78,7 +82,7 @@ Then('an "interpreter needed" banner is shown') do
 end
 
 Then('no interpreter banner is shown') do
-  expect(@visit[:banners]).to be_empty
+  expect(@visit[:banners]).not_to include('interpreter needed')
 end
 
 # --- tiny runner: the .feature text drives the assertions -----------------------

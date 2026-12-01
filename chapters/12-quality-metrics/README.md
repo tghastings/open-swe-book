@@ -3,8 +3,9 @@
 > **Where we are.** Every earlier chapter asked you to *do* something well: elicit
 > requirements, design for change, review code, test thoroughly, secure it. This chapter asks a
 > different question: *how do you know whether it worked?* Opinions about quality are
-> cheap and contradictory. Measurement replaces "I think the build got better" with "the
-> defect-removal efficiency rose from 84% to 91%, and here is the confidence interval."
+> cheap and contradictory. Measurement replaces "I think the build got better" with
+> "customer-found defects per release fell from 9 to 4.5, and here is the confidence
+> interval on that drop."
 > This is the most quantitative chapter in the book. We build the statistical toolkit —
 > scales of measurement, boxplots, variance, distributions, confidence intervals, and
 > linear regression — and we ground every formula in a small dataset we carry from start
@@ -32,7 +33,7 @@ paired dataset — fit a regression line. Keep these numbers in view; they ancho
 everything abstract that follows.
 
 > **Two paths through this chapter.** For a first pass, §12.1–§12.5 stand alone:
-> meaningful metrics, software quality, charts, defect measurement, and a real
+> meaningful metrics, software quality, charts, defect measurement, and an illustrative
 > improvement case study — nothing beyond arithmetic. §12.6–§12.9 (dispersion,
 > probability distributions, confidence intervals, and regression) are the quantitative
 > backbone for courses that want students to *defend* a metric claim statistically;
@@ -51,7 +52,7 @@ that last clause. If module A really is more complex than module B, then a valid
 complexity metric must assign A a larger number than B. When the numbers stop tracking
 the reality, the metric has failed, no matter how carefully it is computed.
 
-Measurement theory names three entities you should keep distinct:
+Measurement theory names three concepts you should keep distinct:
 
 - The **entity** — the thing being measured (a file, a release, a review session).
 - The **attribute** — the specific property of interest (its size, its defect count).
@@ -195,6 +196,19 @@ This is why support metrics travel in packs: you interpret any one of them only 
 the others, and against the underlying goal of *keeping customers successful.* We will
 return to support-driven quality improvement as a full case study in §12.5.
 
+### 12.2.3 Flow and Delivery Metrics
+
+Two metric families taught elsewhere in this book measure the *process* rather than the
+product, and both apply this chapter's tests. Kanban's **flow metrics** — WIP, throughput,
+cycle time, and work-item age, tied together by Little's Law — show how predictably work
+moves across the board
+([§2.9](../02-software-development-processes/#29-kanban-managing-the-flow-of-work)). The
+**DORA metrics** pair delivery throughput (lead time, deployment frequency, recovery time)
+against instability (change fail rate, rework rate), so a team that games one group tends
+to expose itself in the other ([§14.7](../14-delivery/#147-dora-delivery-metrics)). Pairing
+makes them harder to game, not immune: DORA's own guidance warns against turning the
+metrics into targets or comparing unlike teams, citing Goodhart's Law by name.[^5]
+
 ## 12.3 Graphical Displays of Data Sets
 
 ### 12.3.1 Data Sets
@@ -260,7 +274,7 @@ encodes the value, so a truncated axis exaggerates differences. Second, keep the
 categorical: a bar chart's horizontal axis has no continuous meaning, and reordering the
 categories changes nothing about the data (unlike a histogram, §12.6.3, whose bins *are*
 ordered and continuous). Confusing the two is a common error: bar charts are for
-*categories*, histograms are for *ranges of a continuous variable*.
+*categories*, histograms are for *ranges of a numeric variable*.
 
 ### 12.3.4 Gantt Charts Display Schedules
 
@@ -285,16 +299,16 @@ gantt
     Add integration tests     :        i1, after a2, 20d
     Strengthen code review    :        i2, after a2, 15d
     section Verify
-    Re-measure DRE & CFDs      :        v1, after i1, 14d
+    Re-measure DRE & CFDs      :        v1, after i1 i2, 14d
     Report to stakeholders    :        v2, after v1, 5d
 ```
 
 Read it the way a manager does: the *Measure* tasks run in parallel at the start; nothing
 in *Improve* can begin until *Set target DRE* finishes; and *Re-measure* cannot start
-until *Add integration tests* is done, making the analyze-test-remeasure chain the
-critical path. If any task on that chain slips, the whole quarter slips. Gantt charts are
-about *time and dependency*, not quantity — which is what distinguishes them from bar
-charts.
+until both *Improve* tasks are done. *Add integration tests* is the longer of the two,
+making the analyze-test-remeasure chain the critical path. If any task on that chain
+slips, the whole quarter slips. Gantt charts are about *time and dependency*, not
+quantity — which is what distinguishes them from bar charts.
 
 ### 12.3.5 Hill Charts: Displaying Uncertainty, Not Just Quantity
 
@@ -306,7 +320,7 @@ burndown that ticks down looks reassuring right up until the unknown you never l
 blows up the schedule.
 
 The **hill chart**, popularized by Basecamp's *Shape Up*, adds information that a burndown
-omits: *how much uncertainty remains* in each piece of work.[^5] Represent each item as a
+omits: *how much uncertainty remains* in each piece of work.[^6] Represent each item as a
 dot moving over a hill:
 
 ```text
@@ -325,13 +339,14 @@ dot moving over a hill:
 - **Downhill** means *just execution* — the unknowns are resolved and only the known,
   routine work remains.
 
-Two properties make it a better *management* signal than a burndown. First, **a dot that
-stops moving is a raised hand**: it flags a stuck piece before a missed deadline announces
-it, and without interrogating anyone. Second, its language is about the work, not the
-person — "what would get this scope *over the hill*?" depersonalizes a status conversation
-that "why isn't this done?" would sour. Used well, teams push the *novel, risky* work
-uphill first and leave routine "screw-tightening" for last, so uncertainty falls fastest
-early — the same risk-first instinct behind the spiral model
+Two properties make it a better *management* signal than a burndown. First, in Shape Up's
+words, "A dot that doesn't move is effectively a raised hand":[^6] it flags a stuck piece
+before a missed deadline announces it, and without interrogating anyone. Second, its
+language is about the work, not the person — Shape Up's question "What can we solve to get
+that over the hill?"[^6] depersonalizes a status conversation that "why isn't this done?"
+would sour. Used well, teams push the *novel, risky* work uphill first and leave routine
+"screw-tightening" for last, so uncertainty falls fastest early — the same risk-first
+instinct behind the spiral model
 ([§2.7](../02-software-development-processes/#27-risk-reduction-the-spiral-framework))
 and Shape Up's building phase
 ([§2.8](../02-software-development-processes/#28-shape-up-fixed-time-variable-scope)).
@@ -366,7 +381,7 @@ has more total defects; the severity distribution captures what the count destro
 ### 12.4.2 Defect-Removal Efficiency
 
 The central product-quality metric is **defect-removal efficiency (DRE)**: of all the
-defects that existed, what fraction did you catch *before* they reached the customer?
+defects found in a release, what fraction did you catch *before* they reached the customer?
 
 $$
 \text{DRE} = \frac{D_{\text{before}}}{D_{\text{before}} + D_{\text{after}}} \times 100\%
@@ -374,8 +389,9 @@ $$
 
 where $D_{\text{before}}$ is the number of defects found and removed before release (by
 reviews, static analysis, and testing) and $D_{\text{after}}$ is the number the customer
-finds after release. The denominator is the *total* defects that were ever present; DRE
-is the share your internal nets caught.
+finds after release. The denominator is the *total* defects found so far, before release
+and after; DRE is the share your internal nets caught. Defects nobody has found yet are in
+neither count.
 
 > **Worked example.** During development of a release, code review, static analysis, and
 > testing together found and removed **720** defects. In the first six months of
@@ -383,9 +399,11 @@ is the share your internal nets caught.
 > $$
 > \text{DRE} = \frac{720}{720 + 80} \times 100\% = \frac{720}{800} \times 100\% = 90\%.
 > $$
-> The team caught nine of every ten defects before shipping. Some organizations use 95%
-> DRE as an aspirational target; much lower values suggest that too many defects are
-> escaping to users.[^6]
+> The team caught nine of every ten defects before shipping. Capers Jones argues that DRE
+> above 95%, measured 90 days after release, "should be a minimum professional
+> requirement";[^7] much lower values suggest that too many defects are escaping to users.
+> A six-month window like this one collects more customer reports than his 90 days, so the
+> same release reads lower here than it would by his measure.
 
 DRE can also be computed *per phase* to show where defects leak through. If a phase
 receives defects, removes some, and passes the rest downstream, its **phase DRE** is
@@ -393,9 +411,11 @@ defects removed in the phase divided by defects present when the phase began. Lo
 DRE for, say, code review tells you *where* to invest. Two cautions keep DRE trustworthy.
 First, you only know $D_{\text{after}}$ after enough time has passed — DRE for a release
 is provisional until its defects have had time to surface (often you fix a measurement
-window, like six months). Second, DRE rewards finding your own bugs, so it resists the
-gaming that raw "bugs found" invites: inflating $D_{\text{before}}$ with trivial finds
-barely moves the ratio unless real escapes drop too.
+window, like six months). Second, DRE can be gamed through its numerator. Log every
+trivial nit as a defect and $D_{\text{before}}$ swells: double the worked example's 720 to
+1,440 with the same 80 escapes and DRE climbs from 90% to about 94.7%, though no customer
+sees one fewer bug. Read DRE beside the raw escape count and its severity mix (§12.4.3),
+which padding cannot improve.
 
 ### 12.4.3 Customer-Found Defects
 
@@ -418,15 +438,15 @@ falling CFD count might mean the code got better — or that adoption cratered. 
 count might mean the code got worse — or that a hit feature tripled your install base.
 
 The fix is **normalization**: divide by exposure. Report CFDs per 1,000 active installs,
-or per million transactions, or per user-month. Only then does the metric track *quality*
-rather than *popularity*. If the release with 23 raw CFDs had ten times the installs of
+or per million transactions, or per user-month. Only then does the metric begin to track
+*quality* rather than *popularity*. If the release with 23 raw CFDs had ten times the installs of
 the release with 5, it is actually the *cleaner* release per user.
 
 > **Principle.** Any count of production events — defects, crashes, support tickets — must
 > be normalized by exposure before you compare across releases or over time. An unnormalized
 > production count measures how many people used the software at least as much as it
-> measures how good the software is. Raw CFDs measure installs; CFDs-per-install measure
-> quality.
+> measures how good the software is. Raw CFDs measure installs; CFDs-per-install come much
+> closer to measuring quality.
 
 ## 12.5 Ops Quality Improvement: A Case Study
 
@@ -439,9 +459,10 @@ because it forces you to state a hypothesis ("more integration tests will cut es
 defects") and then *check* it against data rather than declaring victory by feeling.
 
 Concretely, a hosting company we will follow — call it Northwind — ships a document
-service and is alarmed by rising support load. Leadership wants "better quality," which
-means nothing until it is operationalized. The team applies GQM (§12.1.3) to turn the
-wish into a measurable program.
+service and is alarmed by rising support load. (Northwind and its numbers are
+illustrative.) Leadership wants "better quality," which means nothing until it is
+operationalized. The team applies GQM (§12.1.3) to turn the wish into a measurable
+program.
 
 ### 12.5.2 The Customer Quality Metric
 
@@ -456,8 +477,11 @@ $$
 Weighting by severity keeps the metric from treating a cosmetic typo like an outage
 (Critical = 10, High = 5, Medium = 2, Low = 1, say), and normalizing by installs obeys
 the principle of §12.4.4. Leadership tracks this single value because it reflects customer
-impact. Since it measures *outcomes* instead of engineering *activity*, a team cannot
-improve it simply by doing more of the wrong work.
+impact. Because it measures *outcomes* instead of engineering *activity*, it is harder to
+improve by doing more of the wrong work — harder, not impossible. Downgrading severities,
+making defects tedious to report, or counting dormant installs as active would all lower
+it, so Goodhart's Law (§12.1.2) still applies: Northwind audits a sample of severity
+ratings each quarter as a counter-metric.
 
 ### 12.5.3 Subgoals: Product and Process Improvement
 
@@ -465,20 +489,25 @@ A top-line outcome metric tells you *whether* you are winning but not *how* to w
 Northwind decomposes the goal into two subgoals, each with its own metric:
 
 - **Product improvement** — make each release intrinsically cleaner. Metric: **DRE**
-  (§12.4.2). Raising DRE means fewer defects escape per release regardless of usage.
+  (§12.4.2). Raising DRE means a larger share of each release's defects is caught before
+  it ships. As a ratio it is less sensitive to usage than a raw count, though not immune:
+  heavier use surfaces more escapes within the measurement window, so compare DRE across
+  releases with similar exposure.
 - **Process improvement** — make the *way* releases are built more effective, so that high
   DRE is repeatable rather than lucky. Metrics: **defect-injection rate** (defects
   introduced per KLOC), **review coverage** (fraction of changes reviewed), and
   **escaped-defect root-cause mix** (which lifecycle phase each escaped defect came from).
 
-The relationship is a small hierarchy: process improvements *cause* product improvements
-(better reviews inject and escape fewer defects), and product improvements *cause* the
-top-line customer metric to fall.
+The relationship is a small hierarchy of *hypotheses*: Northwind expects process
+improvements to drive product improvements (better reviews inject and escape fewer
+defects), and expects those to lower the top-line customer metric. Each arrow is a claim to
+check against data rather than a law. DRE can rise while $Q_{\text{cust}}$ worsens if, say,
+a release lets fewer defects escape but more of the escapees are Critical.
 
 ```mermaid
 flowchart TD
-    P["Process improvement"] -- causes --> D["Product improvement"]
-    D -- causes --> Q["Customer quality metric falls<br/>severity-weighted CFDs<br/>per 1k installs"]
+    P["Process improvement"] -- expected to drive --> D["Product improvement"]
+    D -- expected to lower --> Q["Customer quality metric falls<br/>severity-weighted CFDs<br/>per 1k installs"]
     P -. measured by .- PM["defect-injection rate,<br/>review coverage,<br/>escaped-defect<br/>root-cause mix"]
     D -. measured by .- DM["DRE"]
     classDef sub fill:#eef,stroke:#66a,color:#000;
@@ -500,7 +529,7 @@ before/after pair cannot answer that. You need the *dispersion* of the metric (h
 bounces release to release even with no real change) and a *confidence interval* around
 the improvement. That is precisely why the second half of this chapter builds the
 statistical machinery: without it, "quality improved" is a hope, not a finding. We now
-develop that machinery on our running CFD dataset and return to the verdict in §12.8.
+develop that machinery on our running CFD dataset and return to the verdict in §12.8.3.
 
 ## 12.6 Data Dispersion: Boxplots and Histograms
 
@@ -534,6 +563,12 @@ $$
 \text{IQR} = Q3 - Q1 = 12 - 5 = 7.
 $$
 
+This median-of-halves rule, with the overall median excluded from both halves, is one of
+several quartile conventions, and software disagrees. NumPy's default `np.percentile` interpolates between ranks and reports
+Q1 = 5 but Q3 = 11 for these same eleven values, giving IQR = 6. Neither is wrong; when you
+report quartiles, say which method produced them so a reader can reproduce your numbers.
+This chapter uses the median-of-halves rule throughout.
+
 ### 12.6.2 Box Plots Summarize Data by Quartile
 
 A **boxplot** (box-and-whisker plot) draws the five-number summary — minimum, Q1, median,
@@ -555,25 +590,21 @@ $$
 
 Nothing falls below $-5.5$, but **23 exceeds 22.5, so 23 is an outlier.** The upper
 whisker therefore stops at the largest value *within* the fence, which is 14. Here is the
-boxplot described numerically, drawn to scale on a 0–24 axis:
+boxplot, drawn to scale:
 
-```text
-   0    2    4    5    7    8   10   12   14        23
-   |----[========|=========]----------------------o
-        Q1=5    med=8    Q3=12   whisker→14      outlier
-   min=2                 |<--- IQR = 7 --->|
-```
+![Boxplot of the CFD dataset: box from 5 to 12, median 8, whiskers at 2 and 14, outlier 23 beyond the upper fence at 22.5.](cfd-boxplot.png)
 
 Read at a glance: the box (5 to 12) holds the middle 50% of releases; the median sits at
 8, a little left of the box's center, so the data are mildly **right-skewed** (a longer
 tail toward high defect counts); and one release (23) is a genuine outlier worth
 investigating on its own — maybe a spike in installs (§12.4.4) or a botched release.
-Placed side by side, Northwind's before-and-after boxplots show whether the entire
-distribution moved downward and how its spread changed. The mean alone cannot show either.
+Placed side by side, before-and-after boxplots show whether the entire distribution moved
+downward and how its spread changed (§12.8.3 supplies Northwind's "after" sample to draw
+beside this one). The mean alone cannot show either.
 
 ### 12.6.3 Histograms of Data Spread
 
-A **histogram** shows the *shape* of a single continuous variable by dividing its range
+A **histogram** shows the *shape* of a single numeric variable by dividing its range
 into equal **bins** and drawing a bar whose height is the count of values in each bin.
 Unlike a bar chart (§12.3.3), the horizontal axis is continuous and ordered, and bin width
 is a real choice: too wide hides structure, too narrow turns the picture into noise. With
@@ -831,8 +862,10 @@ mean $\mu$ and standard deviation $\sigma$, written $N(\mu, \sigma^2)$. It matte
 reasons. First, many natural measurements are approximately normal. Second, and far more
 important, the **Central Limit Theorem** says that the *average* of many independent
 measurements is approximately normal *regardless of the shape of the original data* — which
-is why the normal shows up whenever you reason about sample means, even for lopsided data
-like our right-skewed defect counts.
+is why the normal shows up whenever you reason about sample means. The word *many* carries
+the weight. Mildly skewed data may need only a few dozen observations; eleven right-skewed
+counts with an outlier, like ours, leave the sample mean only roughly normal, a limit
+§12.8.3 takes seriously.
 
 The **empirical rule** (68–95–99.7) captures its spread: about 68% of values lie within
 $1\sigma$ of the mean, about 95% within $2\sigma$, and about 99.7% within $3\sigma$. Any
@@ -869,17 +902,18 @@ practical rule follows directly:
 - Population $\sigma$ known (rare): use the **normal** and its critical value (1.96 for
   95%).
 - Population $\sigma$ unknown, estimated by $s$ (usual): use the **t-distribution** with
-  $n-1$ degrees of freedom, whose critical value is a bit larger than 1.96 to pay for the
-  extra uncertainty.
+  $n-1$ degrees of freedom, whose critical value is larger than 1.96 to pay for the extra
+  uncertainty, and noticeably larger for small samples (2.776 at $df = 4$, 2.228 at
+  $df = 10$).
 
 ## 12.8 Confidence Intervals
 
 ### 12.8.1 Definition of Confidence Interval
 
 A sample mean is a single guess; a **confidence interval** is a guess *with error
-bars*. It is a range, computed from your sample, that is likely to contain the true
-population mean. A **95% confidence interval** is built by a procedure that, over many
-repeated samples, brackets the true mean 95% of the time.
+bars*. It is a range computed from your sample by a procedure with a known long-run hit
+rate. A **95% confidence interval** comes from a procedure that, over many repeated
+samples, brackets the true population mean 95% of the time.
 
 > **Pitfall.** A 95% confidence interval does *not* mean "there is a 95% probability the
 > true mean is in *this particular* interval." The true mean is a fixed (unknown) number;
@@ -887,7 +921,7 @@ repeated samples, brackets the true mean 95% of the time.
 > method*, not the odds for one interval. Speak of confidence in the procedure, not
 > probability of the parameter.
 
-Every confidence interval for a mean has the same shape:
+The z-interval and the t-interval for a mean, both built below, have the same shape:
 
 $$
 \bar{x} \pm (\text{critical value}) \times (\text{standard error}),
@@ -902,11 +936,11 @@ whether you know the population standard deviation.
 
 When $\sigma$ is known (for instance, from long historical records of a stable process),
 use the normal distribution's critical value. For 95% confidence that value is
-$z^\* = 1.96$ (from the empirical rule; more precisely, 95% of a normal lies within 1.96
-standard deviations). The interval is:
+$z^* = 1.96$, because 95% of a normal lies within 1.96 standard deviations of its mean
+(the empirical rule rounds this to 2). The interval is:
 
 $$
-\bar{x} \pm z^\* \cdot \frac{\sigma}{\sqrt{n}}.
+\bar{x} \pm z^* \cdot \frac{\sigma}{\sqrt{n}}.
 $$
 
 > **Worked example.** You time $n = 36$ code reviews and get a sample mean of
@@ -916,9 +950,9 @@ $$
 > 45 \pm 1.96 \cdot \frac{12}{\sqrt{36}} = 45 \pm 1.96 \cdot \frac{12}{6}
 > = 45 \pm 1.96(2) = 45 \pm 3.92.
 > $$
-> The 95% confidence interval is $(41.08,\ 48.92)$ minutes. You are confident the *true
-> average* review time lies in that band. (Note $\sqrt{36}=6$ made this clean; real
-> samples rarely do.)
+> The 95% confidence interval is $(41.08,\ 48.92)$ minutes. The 95% belongs to the
+> method: intervals built this way capture the true average review time in 95% of samples.
+> (Note $\sqrt{36}=6$ made this clean; real samples rarely do.)
 
 ### 12.8.3 If the Population Standard Deviation Is Unknown: t-interval
 
@@ -926,13 +960,21 @@ Usually you do *not* know $\sigma$ and must estimate it with the sample standard
 $s$. Then use the t-distribution with $df = n-1$:
 
 $$
-\bar{x} \pm t^\*_{n-1} \cdot \frac{s}{\sqrt{n}}.
+\bar{x} \pm t^*_{n-1} \cdot \frac{s}{\sqrt{n}}.
 $$
 
-Let us finish the story from §12.5.4 using our running CFD dataset. We have $n = 11$,
-$\bar{x} = 9$, and $s \approx 5.848$ (from §12.7.1). For 95% confidence with
-$df = 11 - 1 = 10$, the critical value is $t^\*_{10} = 2.228$ (larger than 1.96, paying for
-the estimated spread and small sample). Then:
+Let us finish the story from §12.5.4. Northwind's DRE and $Q_{\text{cust}}$ arrive one
+value per quarter, too few points to wrap an interval around, so the team turns to a number
+it records for every release: CFDs in the first six months. Our running dataset is its
+"before" sample. One check comes first, because §12.4.4 warned that raw CFDs track
+installs. Northwind's active install base stayed within about 5% across every release in
+this comparison, so per-release counts move with the per-install rate (and the 23 was a
+bad release, not a usage spike). Had installs drifted, you would divide each release's
+count by its installs in thousands and run the identical calculation on those rates.
+
+We have $n = 11$, $\bar{x} = 9$, and $s \approx 5.848$ (from §12.7.1). For 95% confidence
+with $df = 11 - 1 = 10$, the critical value is $t^*_{10} = 2.228$ (larger than 1.96, paying
+for the estimated spread and small sample). Then:
 
 $$
 \text{standard error} = \frac{s}{\sqrt{n}} = \frac{5.848}{\sqrt{11}} = \frac{5.848}{3.317}
@@ -940,34 +982,79 @@ $$
 $$
 
 $$
-\text{margin} = t^\*_{10}\cdot\frac{s}{\sqrt{n}} = 2.228 \times 1.763 \approx 3.93,
+\text{margin} = t^*_{10}\cdot\frac{s}{\sqrt{n}} = 2.228 \times 1.763 \approx 3.93,
 $$
 
 $$
 \text{95\% CI} = 9 \pm 3.93 = (5.07,\ 12.93)\ \text{customer-found defects}.
 $$
 
+Before you lean on that interval, check what it assumes. The t-interval treats the
+releases as **independent** observations (no release inherits another's defects) and
+assumes the sample mean is close to normally distributed, which holds when the data are
+near-normal or $n$ is large. Eleven right-skewed counts with an outlier meet the second
+condition only loosely, so read $(5.07,\ 12.93)$ as an approximate, illustrative interval.
+Two common alternatives lean less on normality. A **bootstrap** interval resamples the
+eleven values with replacement thousands of times and keeps the middle 95% of the
+resampled means; here it comes out near $(6.0,\ 12.5)$, shifted right and lopsided the way
+the data are. Or take logarithms first, which pulls in the long right tail, and build the
+interval on the log scale.
+
 Now interpret Northwind's result — and resist a tempting shortcut. The "before" interval
 says the true mean CFD rate plausibly lies anywhere from about 5 to 13 defects per
 release. It does *not* follow that you can judge the improvement by computing a second
-interval for the "after" quarter and eyeballing whether the two overlap: overlap of two
+interval for the "after" releases and eyeballing whether the two overlap: overlap of two
 separate intervals is not a reliable test of whether two means differ. What §12.5.4 asked
 for was a confidence interval around the *improvement itself* — one interval for the
 **difference** between the means. Build it from paired differences when the observations
 are naturally paired (the same release measured under both processes); for two independent
-samples like Northwind's before and after quarters, it is
+samples like Northwind's before and after releases, it is
 
 $$
-(\bar{x}_{\text{before}} - \bar{x}_{\text{after}})
-\pm t^\* \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}},
+(\bar{x}_1 - \bar{x}_2)
+\pm t^* \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}},
 $$
 
+where subscript 1 marks the before sample and 2 the after sample,
 with degrees of freedom from your statistics package (or, conservatively, the smaller
 $n - 1$). If that interval excludes zero, the improvement is unlikely to be noise, and you
 can report it with quantified confidence. If it includes zero, the right conclusion is "we
 cannot yet distinguish the improvement from ordinary release-to-release variation; collect
 more data." Either way, a confidence interval turns "quality improved" from a hope into a
 defensible finding — or an honest *not yet*.
+
+Here is that calculation for Northwind. Its next ten releases, built with the new
+integration tests and stronger reviews and measured over the same six-month window,
+produced these CFD counts (illustrative, like the rest of Northwind's numbers):
+
+$$
+1,\ 2,\ 3,\ 3,\ 4,\ 4,\ 5,\ 6,\ 7,\ 10
+$$
+
+So $n_2 = 10$, $\bar{x}_2 = 4.5$, and $s_2^2 = 62.5/9 \approx 6.94$; the before sample has
+$n_1 = 11$, $\bar{x}_1 = 9$, and $s_1^2 = 34.2$. Using the conservative $df = 10 - 1 = 9$,
+where $t^*_{9} = 2.262$:
+
+$$
+\begin{aligned}
+\text{standard error} &= \sqrt{\frac{34.2}{11} + \frac{6.94}{10}}
+  = \sqrt{3.109 + 0.694} \approx 1.950, \\
+\text{95\% CI} &= (9 - 4.5) \pm 2.262 \times 1.950 = 4.5 \pm 4.41 = (0.09,\ 8.91).
+\end{aligned}
+$$
+
+Read the effect size and the uncertainty together. The point estimate says CFDs per
+release halved, from 9 to 4.5. The interval excludes zero, so ordinary release-to-release
+variation is an unlikely explanation, but only just: the data are consistent with a drop
+anywhere from a trivial 0.1 to nearly 9 defects per release. Welch's degrees of freedom
+(about 14.2, what most statistics packages compute) give a slightly narrower
+$(0.32,\ 8.68)$, and a bootstrap of the two samples gives roughly $(1.1,\ 8.4)$, so the
+verdict survives a change of method. The assumptions above still apply, with two small
+skewed samples instead of one. And the interval speaks only to noise. It cannot tell you
+*why* the count fell: if Northwind also shipped fewer risky features or picked up calmer
+customers in the same months, those explain the drop as well as the new tests do. An
+honest report reads "CFDs per release fell by about half (95% CI roughly 0.1 to 8.9) after
+the review and testing changes; we are still measuring."
 
 > **Principle.** As a default, never report a before/after change without a confidence
 > interval or an equivalent test: metrics vary release to release even when nothing
@@ -982,7 +1069,7 @@ defensible finding — or an honest *not yet*.
 Confidence intervals summarize *one* variable. **Regression** models how one variable
 depends on another — for example, how the number of defects in a module depends on its
 size. It lets you *predict* (estimate defects for a new module from its size) and
-*understand* (quantify how much each extra KLOC costs you in defects).
+*understand* (quantify how many more defects come with each extra KLOC).
 
 Our second, bivariate dataset pairs each module's size $x$ (in KLOC) with its
 customer-found defects $y$:
@@ -1051,8 +1138,9 @@ $$
 \hat{y} = 2 + 1.5\,x.
 $$
 
-Interpret both coefficients. The slope $b_1 = 1.5$ says each additional KLOC brings about
-1.5 more customer-found defects — a *rate*, the actionable number. The intercept
+Interpret both coefficients. The slope $b_1 = 1.5$ says the fitted line predicts about 1.5
+more customer-found defects per additional KLOC within the sample's size range — a *rate*,
+the actionable number. The intercept
 $b_0 = 2$ is the model's prediction at zero size; here it is a mathematical artifact (a
 zero-size module cannot have 2 defects), a reminder not to extrapolate a regression outside
 the range of your data. Check the fit by residuals:
@@ -1091,7 +1179,7 @@ Metrics are how software engineering earns the word *engineering*: they replace 
 with evidence. But the chapter's two halves carry one shared lesson. The measurement half
 (§§12.1–12.5) insists that a number is only as good as the goal behind it — choose metrics
 from goals (GQM), state *which* form of quality you mean, normalize production counts by
-exposure so you measure quality and not popularity, and expect any metric tied to an
+exposure so they say more about quality than about popularity, and expect any metric tied to an
 incentive to be gamed. The statistical half (§§12.6–12.9) insists that a number is only as
 good as its uncertainty — a mean without a spread misleads, a boxplot and histogram reveal
 shape and outliers a mean hides, and a before/after comparison without a confidence
@@ -1099,7 +1187,9 @@ interval cannot tell a real improvement from a lucky quarter.
 
 We carried one dataset through the whole apparatus: eleven customer-found-defect counts
 with mean 9, median 8, IQR 7, variance 34.2, standard deviation 5.85, one outlier at 23,
-and a 95% t-interval of $(5.07, 12.93)$; and a paired dataset whose least-squares fit
+and a 95% t-interval of $(5.07, 12.93)$; a second sample of ten later releases with
+mean 4.5, a drop of 4.5 defects per release with a 95% interval of $(0.09, 8.91)$; and a
+paired dataset whose least-squares fit
 $\hat y = 2 + 1.5x$ explains 96% of the variation in defects by size. Every one of those
 numbers began as an invisible attribute and ended as something you can compare, defend,
 and act on.
@@ -1109,13 +1199,13 @@ rather than opinion, whether your requirements, design, reviews, and tests are a
 producing software that works — and whether it is getting better. Used badly, they become
 theater: dashboards no one reads, targets everyone games, averages that hide the story.
 The difference is discipline, not statistical sophistication: start from a goal, say
-what you mean by quality, and never report a change without its error bars.
+what you mean by quality, and, as a default, never report a change without its error bars.
 
 ---
 
 ### Sources
 
-[^1]: C. A. E. Goodhart, *Problems of Monetary Management: The U.K. Experience* (1975; reprinted in *Monetary Theory and Practice*, Palgrave, 1984). [link.springer.com](https://link.springer.com/chapter/10.1007/978-1-349-17295-5_4). The popular phrasing — "when a measure becomes a target, it ceases to be a good measure" — is Marilyn Strathern's, from "'Improving Ratings': Audit in the British University System," *European Review* 5(3) (1997).
+[^1]: C. A. E. Goodhart, *Problems of Monetary Management: The U.K. Experience* (Reserve Bank of Australia, *Papers in Monetary Economics*, 1975; reprinted in *Monetary Theory and Practice*, Macmillan, 1984, pp. 91–121). [link.springer.com](https://link.springer.com/chapter/10.1007/978-1-349-17295-5_4). The popular phrasing — "when a measure becomes a target, it ceases to be a good measure" — is Marilyn Strathern's, from "'Improving Ratings': Audit in the British University System," *European Review* 5(3) (1997).
 
 [^2]: Victor R. Basili, Gianluigi Caldiera & H. Dieter Rombach, "The Goal Question Metric Approach," *Encyclopedia of Software Engineering* (Wiley, 1994). [cs.umd.edu](https://www.cs.umd.edu/users/mvz/handouts/gqm.pdf).
 
@@ -1123,9 +1213,11 @@ what you mean by quality, and never report a change without its error bars.
 
 [^4]: Frederick F. Reichheld, "The One Number You Need to Grow," *Harvard Business Review* (December 2003). [hbr.org](https://hbr.org/2003/12/the-one-number-you-need-to-grow).
 
-[^5]: Ryan Singer, *Shape Up: Stop Running in Circles and Ship Work that Matters*, ch. 13 "Show Progress" (Basecamp, 2019). [basecamp.com](https://basecamp.com/shapeup/3.4-chapter-13).
+[^5]: DORA, *DORA's software delivery performance metrics* — "Common pitfalls" (setting metrics as goals, disparate comparisons, competing). [dora.dev](https://dora.dev/guides/dora-metrics/).
 
-[^6]: Capers Jones, *Software Defect Removal Efficiency* (Capers Jones & Associates, 2011) — reports a U.S. average DRE near 85% and that combining inspections, static analysis, and testing is how projects top 95%. [ppi-int.com](https://www.ppi-int.com/wp-content/uploads/2021/01/Software-Defect-Removal-Efficiency.pdf).
+[^6]: Ryan Singer, *Shape Up: Stop Running in Circles and Ship Work that Matters*, ch. 13 "Show Progress" (Basecamp, 2019). [basecamp.com](https://basecamp.com/shapeup/3.4-chapter-13).
+
+[^7]: Capers Jones, *Software Defect Removal Efficiency* (Capers Jones & Associates, 2011) — reports a U.S. average DRE near 85% and that combining inspections, static analysis, and testing is how projects top 95%. [ppi-int.com](https://www.ppi-int.com/wp-content/uploads/2021/01/Software-Defect-Removal-Efficiency.pdf).
 
 ---
 

@@ -3,17 +3,21 @@
 
     python3 adopt-principles.py /path/to/project           # merge into AGENTS.md
     python3 adopt-principles.py . --file CLAUDE.md         # any other target
-    python3 adopt-principles.py . --pointer CLAUDE.md      # + a stub redirecting there
+    python3 adopt-principles.py . --pointer CLAUDE.md      # + a one-line import of it
     python3 adopt-principles.py . --dry-run                # show what would change
     python3 adopt-principles.py . --print                  # just print the block
 
-Writes **AGENTS.md** by default — the open, tool-neutral convention (<https://agents.md/>)
-that Claude Code, Cursor, Copilot, Codex, Gemini CLI, Aider and others read. Nothing here
-is specific to one vendor: the principles are the book's, and the output is Markdown.
+Writes **AGENTS.md** by default — the open, tool-neutral convention (<https://agents.md/>).
+As of November 2026, Codex, Cursor (now Grok Build), and Copilot's agent features read it
+directly, Claude Code reads it when the project has no CLAUDE.md, and Gemini CLI and Aider
+read it once a setting names it. Nothing here is specific to one vendor: the principles
+are the book's, and the output is Markdown.
 
 For a tool that only reads its own filename, either target it directly with `--file`, or
-keep AGENTS.md as the single source and add a one-line stub with `--pointer` so the two
-can never drift apart.
+keep AGENTS.md as the single source and add a one-line import with `--pointer` so the two
+can never drift apart. The pointer file holds `@AGENTS.md`, which Claude Code (CLAUDE.md)
+and Gemini CLI (GEMINI.md) expand into the real instructions. A prose link would load
+nothing.
 
 Works on a brand-new empty directory and on a mature codebase. The generated text is
 tailored to whatever stack is detected — test command, lint tooling, and a hedged note on
@@ -28,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import os
 import pathlib
 import re
 import sys
@@ -181,22 +186,36 @@ def merge(existing: str | None, block: str, project_name: str) -> tuple[str, str
     return existing + sep + "\n" + block, "appended"
 
 
-def write_pointer(path: pathlib.Path, target_name: str) -> None:
-    """One line redirecting a tool-specific file at the real instructions.
+def write_pointer(project: pathlib.Path, pointer_name: str, target_name: str) -> None:
+    """One import line that makes a tool-specific file load the real instructions.
 
-    Keeps a single source of truth: two full copies drift, a pointer cannot."""
-    line = (f"See [{target_name}]({target_name}) — this project keeps its agent "
-            f"instructions there, in the tool-neutral AGENTS.md convention.\n")
+    Keeps a single source of truth: two full copies drift, an import cannot. Claude Code
+    (CLAUDE.md) and Gemini CLI (GEMINI.md) expand a line reading `@path` into the file it
+    names. A sentence that only links to the target loads nothing, so the prose pointer
+    that earlier versions of this script wrote is replaced by the import."""
+    path, target = project / pointer_name, project / target_name
+    if path.resolve() == target.resolve():
+        print(f"pointer skipped: {path} is the target itself")
+        return
+    # Both tools resolve a relative import from the directory of the importing file.
+    rel = os.path.relpath(target, path.parent).replace(os.sep, "/")
+    line = "@" + rel
+    legacy = (f"See [{target_name}]({target_name}) — this project keeps its agent "
+              f"instructions there, in the tool-neutral AGENTS.md convention.")
     if path.exists():
         text = path.read_text(encoding="utf-8")
-        if target_name in text:
+        if any(ln.strip() in (line, "@./" + rel) for ln in text.splitlines()):
             print(f"pointer already present: {path}")
-            return
-        path.write_text(text.rstrip() + "\n\n" + line, encoding="utf-8")
-        print(f"pointer appended: {path}")
+        elif legacy in text:
+            path.write_text(text.replace(legacy, line), encoding="utf-8")
+            print(f"pointer upgraded to an import: {path}")
+        else:
+            body = text.rstrip()
+            path.write_text((body + "\n\n" if body else "") + line + "\n", encoding="utf-8")
+            print(f"pointer appended: {path}")
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(line, encoding="utf-8")
+    path.write_text(line + "\n", encoding="utf-8")
     print(f"pointer written: {path}")
 
 
@@ -209,8 +228,9 @@ def main() -> int:
                          "convention). Use e.g. CLAUDE.md, GEMINI.md, .cursorrules, "
                          "or .github/copilot-instructions.md for a specific tool.")
     ap.add_argument("--pointer", metavar="FILE",
-                    help="also write a one-line stub at FILE redirecting to the target, "
-                         "for tools that only read their own filename")
+                    help="also write a one-line file at FILE that imports the target "
+                         "(@AGENTS.md), for tools whose own file expands @-imports: "
+                         "CLAUDE.md (Claude Code) or GEMINI.md (Gemini CLI)")
     ap.add_argument("--dry-run", action="store_true", help="report, write nothing")
     ap.add_argument("--print", dest="print_only", action="store_true",
                     help="print the block to stdout and exit")
@@ -253,7 +273,7 @@ def main() -> int:
         print("  re-run any time to refresh; edits outside the markers are kept")
 
     if args.pointer:
-        write_pointer(project / args.pointer, args.file)
+        write_pointer(project, args.pointer, args.file)
     return 0
 
 

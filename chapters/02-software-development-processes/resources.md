@@ -1,8 +1,9 @@
 # Chapter 2 — Open Resources
 
-Free, open-licensed, or freely accessible material for going deeper on software
-development processes. Legend: 📘 book/book chapter · 🎓 course/courseware · 📄 paper or
-standard · 🎥 video/talk. Licenses vary and are noted where known.
+Free or openly accessible material for going deeper on software
+development processes, plus two commercial books that are marked as such. Legend: 📘 book/book
+chapter · 🎓 course/courseware · 📄 paper or standard · 🎥 video/talk. Licenses vary and are
+noted where known.
 
 ## Foundational values
 
@@ -43,7 +44,7 @@ standard · 🎥 video/talk. Licenses vary and are noted where known.
 
 - 📄 **"INVEST in Good Stories, and SMART Tasks"**, Bill Wake (2003) — the article that coined
   the INVEST checklist for user stories used in §2.3.1 and Chapter 3.
-  <https://xp123.com/articles/invest-in-good-stories-and-smart-tasks/> · Free to read.
+  <https://xp123.com/invest-in-good-stories-and-smart-tasks/> · Free to read.
 
 - 📄 **"Continuous Integration"**, Martin Fowler (2024 revision) — the standard description of
   CI as an XP-born practice: integrate at least daily, verify every merge with an automated
@@ -75,14 +76,16 @@ standard · 🎥 video/talk. Licenses vary and are noted where known.
   (university course mirror).
 
 - 📄 **"Software Defect Reduction Top 10 List"**, Barry Boehm and Victor R. Basili (2001) — the
-  concise empirical backing for the cost-of-change curve: finding and fixing a problem after
-  delivery is often 100 times more expensive than during requirements and design, from IEEE
-  *Computer* 34(1). <https://www.cs.umd.edu/projects/SoftEng/ESEG/papers/82.78.pdf> · Free to
-  read (author-affiliated university copy).
+  source §2.4.2 cites for the cost-of-change curve, which that section treats as contested:
+  finding and fixing a problem after delivery is often 100 times more expensive than during
+  requirements and design, though the authors put the factor for small, noncritical systems
+  closer to 5:1, from IEEE *Computer* 34(1).
+  <https://www.cs.umd.edu/projects/SoftEng/ESEG/papers/82.78.pdf> · Free to read
+  (author-affiliated university copy).
 
 - 📄 **"Things You Should Never Do, Part I"**, Joel Spolsky (2000) — the widely cited essay on
-  the mid-1990s browser rewrite behind §2.6.3, and why rewriting working software from scratch
-  concentrates risk.
+  Netscape's rewrite of its browser between versions 4.0 and 6.0, the case behind §2.6.3, and
+  why rewriting working software from scratch throws away the knowledge built into it.
   <https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/> · Free to
   read.
 
@@ -107,6 +110,19 @@ standard · 🎥 video/talk. Licenses vary and are noted where known.
 - 📘 **"Shape Up," Ryan Singer (Basecamp)** — the free online book behind §2.8: shaping,
   six-week cycles plus a two-week cool-down, betting instead of backlogs, the circuit
   breaker, and hill charts. <https://basecamp.com/shapeup> · Free to read online.
+
+## Flow and Kanban
+
+- 📄 **The Kanban Guide**, Kanban Guides (v2025.5) — a short definition of the Kanban practices
+  behind §2.9 (visualize the workflow, manage items actively, improve) and of the four flow
+  measures: WIP, throughput, cycle time, and work item age.
+  <https://kanbanguides.org/the-kanban-guide/> · Free to read.
+
+- 📄 **"Little's Law as Viewed on Its 50th Anniversary"**, John D. C. Little (2011) — the
+  originator's own retrospective, including when the law holds over a finite
+  period and how practitioners use it, from *Operations Research* 59(3).
+  <https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf>
+  · Free to read (university course mirror).
 
 ## License note
 

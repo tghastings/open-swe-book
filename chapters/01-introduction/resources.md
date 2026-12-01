@@ -1,13 +1,16 @@
 # Chapter 1 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types:
-📘 book/book chapter · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are noted
-where known.
+Free or openly accessible materials that reinforce this chapter, plus one commercial book
+that is marked as such. Types: 📘 book/book chapter · 🎓 course · 📄 primary source · 🎥 video.
+Licenses vary and are noted where known.
 
 ## What software engineering is
 
 - 🎓 **UC Berkeley — Engineering Software as a Service (ESaaS), ch. 1** —
   [saasbook.info](https://saasbook.info/). Motivates SE and agile from first principles.
+  Not openly licensed: the site links a free PDF (a 2021 beta of the second edition,
+  copyright the authors, personal use only); the print and Kindle editions are sold, and
+  the lecture videos and slides are free.
 - 📘 **MIT 6.031 Software Construction, "Reading 1"** —
   [web.mit.edu/6.031](http://web.mit.edu/6.031/www/sp21/classes/01-static-checking/).
   Frames all of SE around three goals: *safe from bugs, easy to understand, ready for
@@ -43,7 +46,7 @@ where known.
   [doi.org](https://doi.org/10.1109/MC.1987.1663532) (official abstract page); also widely
   available as a PDF via library and university course pages.
 - 📄 E. W. Dijkstra, **"Notes on Structured Programming"** (EWD249, 1970) —
-  [cs.utexas.edu EWD archive](https://www.cs.utexas.edu/users/EWD/ewd02xx/EWD249.PDF).
+  [cs.utexas.edu EWD archive](https://www.cs.utexas.edu/~EWD/ewd02xx/EWD249.PDF).
   Source of "testing shows the presence of bugs, never their absence" (p. 7). Free to read.
 - 📘 **MIT 6.031** readings on *static checking* and *testing* develop the
   fault-vs-failure and black-box-vs-white-box distinctions used here.

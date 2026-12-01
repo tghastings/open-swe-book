@@ -2,8 +2,8 @@
 
 Exercises are graded by depth: **[warm‑up]** checks understanding, **[analysis]** asks
 you to reason. Several exercises require *actual work* — computing metrics
-from a log, designing a rollout, writing a real test — not just prose. Show the work, not
-only the answer.
+from a log, designing a rollout, writing an SLO and its alert — not just prose. Show the
+work, not only the answer.
 
 ## Concepts
 
@@ -36,8 +36,10 @@ only the answer.
 
 6. **[analysis]** *Compute the DORA metrics.* A student team's combined git and deploy log
    for two weeks is below. A deploy is "failed" if it required a revert or hotfix;
-   recovery time is from deploy to restored service. Note that the revert and the hotfix
-   are themselves deployments — unplanned ones, shipped because production broke.
+   recovery time runs from the failed deploy to restored service (§14.7.1), and service was
+   restored at the revert or hotfix time shown. Note that the revert and the hotfix are
+   themselves deployments — unplanned ones, shipped because production broke — so the log
+   holds ten deployments, eight of them with a commit time.
 
    | Change | Commit time | Deployed | Outcome |
    |--------|-------------|----------|---------|
@@ -50,12 +52,16 @@ only the answer.
    | C7 | Wed 10:00 (wk 2) | Wed 17:00 (wk 2) | ok |
    | C8 | Thu 09:00 (wk 2) | Fri 11:00 (wk 2) | ok |
 
-   Compute (a) deployment frequency (deploys per week), (b) median change lead time,
-   (c) change fail rate, (d) mean failed-deployment recovery time, and (e) deployment
+   Compute (a) deployment frequency (deploys per week, counting all ten), (b) median change
+   lead time over the eight listed changes, (c) change fail rate (failed deployments as a
+   share of all ten), (d) mean failed-deployment recovery time, and (e) deployment
    rework rate — counting the revert and the hotfix as deployments, what share of *all*
-   deployments were unplanned (§14.7.1)? Then (f) using the 2019 elite bands quoted in
-   §14.7.3, identify which metric is furthest from elite and propose the single pipeline
-   change most likely to improve it.
+   deployments were unplanned (§14.7.1)? Then (f) compare the team with the 2019 elite bands
+   quoted in §14.7.3, which cover deployment frequency, lead time, and recovery time, and
+   say whether it meets each one. For the two bands stated as time limits (lead time and
+   recovery time), divide the team's figure by the limit; the larger ratio marks the metric
+   furthest from elite. Name that metric and propose the single pipeline change most likely
+   to improve it.
 
 7. **[analysis]** *Design a canary rollout.* Your team is shipping a rewritten
    session-handling module to a service with 200,000 daily users. Design a staged rollout
@@ -69,9 +75,10 @@ only the answer.
    structured comparison of the two incidents: for each, identify (a) the latent defect
    and how long it lay dormant, (b) the deployment-process failure that activated or
    spread it, (c) the missing safeguard that would have bounded the damage, and (d) the
-   time from trigger to full impact. Then answer the pairing question directly: why does
-   Knight argue *for* deployment automation while CrowdStrike shows automation is not
-   sufficient — and what one practice, common to both post-mortems, addresses each?
+   time from trigger until the faulty source was stopped, and what harm continued after
+   that point. Then answer the pairing question directly: why does Knight argue *for*
+   deployment automation while CrowdStrike shows automation is not sufficient — and what
+   one practice, common to both post-mortems, addresses each?
 
 9. **[analysis]** The CrowdStrike case says "config and content are code." A teammate
    objects: "running our full test suite on every config change would be absurd — it's
@@ -92,4 +99,31 @@ only the answer.
     and what each points to; (b) how the service obtains a valid HTTPS certificate; (c)
     what placing the domain behind Cloudflare would add, and one risk it introduces; and
     (d) one thing that could still be broken for users after all of the above is correct,
-    and how you would detect it — connecting your answer to the DORA signals of §14.7.
+    and how you would detect it — connecting your answer to the SLIs of §14.8.1.
+
+12. **[analysis]** *Write an SLO and its alert.* For the clinic stack of §14.5.4, choose
+    one user journey other than booking (for example, a patient viewing upcoming
+    appointments). Using §14.8.1–14.8.2: (a) define an SLI precisely — what counts as a
+    good event, what counts as a bad one, which status codes fall in each, and where it is
+    measured; (b) set an SLO and window, and compute the error budget in bad events for a
+    month with 30,000 requests; (c) write one symptom-based alert (condition and duration)
+    and explain why "Postgres connections above 80% of the pool" should not page anyone;
+    and (d) outline the runbook the alert links to in no more than six steps, including
+    the evidence that shows recovery.
+
+13. **[analysis]** *Recovery objectives versus a backup plan.* A team runs the Compose
+    stack of §14.4.2 and says it is "backed up" because the database is on the named
+    volume `db-data`. (a) Using §14.8.3, list three events the volume does not protect
+    against. (b) The clinic decides it can lose at most 15 minutes of bookings and be down
+    at most one hour. Explain why a nightly `pg_dump` cannot meet that RPO, and what would.
+    (c) Design a monthly restore drill: what you restore into, which checks prove the
+    restored data is complete and recent, and what you record. (d) Your first drill takes
+    95 minutes. What has the drill told you, and what are your two options?
+
+14. **[analysis]** *Expand–contract.* Your API returns appointments with a `time` field
+    holding a local time string such as `"2026-10-12 09:30"`, and you must replace it with
+    an unambiguous `start` instant plus a `clinic_zone` field. Older mobile clients will
+    keep calling the API for months. Using §14.3.4, write the sequence of deployments
+    (expand, migrate, contract) for both the database column and the API response, say
+    which steps can be rolled back, and state what evidence you would require before the
+    contract step.

@@ -6,8 +6,6 @@
 // print.html (and therefore in the EPUB pipeline, which renders that page) the
 // blocks stay stacked in order, so every language remains visible in print.
 (() => {
-    if (/print[^/]*\.html$/.test(window.location.pathname)) return;
-
     const LANGS = ['generic', 'go', 'java', 'javascript', 'python', 'ruby', 'typescript'];
     const NAME = {
         python: 'Python', java: 'Java', javascript: 'JavaScript',
@@ -16,11 +14,16 @@
     const KEY = 'swebook-lang';
 
     // Persist ?lang= immediately — even on pages with no tab groups (front
-    // page, curriculum) — so a ?lang= link works from anywhere on the site.
+    // page, curriculum, print.html) — so the choice carries to the next
+    // chapter page a reader opens.
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
     if (LANGS.includes(fromUrl)) {
         try { localStorage.setItem(KEY, fromUrl); } catch (e) { /* private mode */ }
     }
+
+    // print.html keeps every language stacked (it feeds print and the EPUB
+    // pipeline), so it stops here and ignores the selection for display.
+    if (/print[^/]*\.html$/.test(window.location.pathname)) return;
 
     const langOf = (pre) => {
         const code = pre.querySelector(':scope > code');
@@ -68,7 +71,11 @@
         });
     };
 
-    groups.forEach((group) => {
+    // WAI-ARIA APG tabs pattern: tablist > tab (aria-controls, roving
+    // tabindex, arrow/Home/End keys) and tabpanel (aria-labelledby,
+    // tabindex=0 so keyboard users can reach a panel that has no focusable
+    // content of its own before the copy button).
+    groups.forEach((group, gi) => {
         const wrap = document.createElement('div');
         wrap.className = 'lang-tabs';
         const bar = document.createElement('div');
@@ -82,11 +89,18 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.textContent = NAME[l] || l;
+            const tabId = `lang-tab-${gi}-${l}`;
+            const panelId = `lang-panel-${gi}-${l}`;
+            b.id = tabId;
             b.setAttribute('role', 'tab');
+            b.setAttribute('aria-controls', panelId);
             b.addEventListener('click', () => select(l));
             bar.appendChild(b);
             tabs.push([l, b]);
+            p.id = panelId;
             p.setAttribute('role', 'tabpanel');
+            p.setAttribute('aria-labelledby', tabId);
+            p.tabIndex = 0;
             wrap.appendChild(p);
         });
         bar.addEventListener('keydown', (e) => {
@@ -98,7 +112,10 @@
             else if (e.key === 'Home') j = 0;
             else if (e.key === 'End') j = tabs.length - 1;
             if (j !== null) {
+                // mdBook's document-level keydown handler turns Left/Right
+                // into previous/next chapter and ignores preventDefault().
                 e.preventDefault();
+                e.stopPropagation();
                 tabs[j][1].focus();
                 select(tabs[j][0]);
             }

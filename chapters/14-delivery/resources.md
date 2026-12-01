@@ -1,6 +1,6 @@
 # Chapter 14 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types: 📘 open
+Free or openly accessible materials that reinforce this chapter. Types: 📘 open
 text · 🎓 course · 📄 primary source / standard · 🎥 video · 🛠 tool. Licenses vary and are noted
 where known. Each entry notes its license or access terms; when in doubt, check the linked page.
 
@@ -9,9 +9,9 @@ where known. Each entry notes its license or access terms; when in doubt, check 
 - 📄 **SEC Release No. 34-70694 — In the Matter of Knight Capital Americas LLC** (October
   2013) — [sec.gov](https://www.sec.gov/litigation/admin/2013/34-70694.pdf). The
   enforcement order behind §14.3.5's first case study: the reused flag, the eighth server,
-  the 97 unheeded alerts, and the rollback that made things worse are all findings in this
-  document. Read it — it is short, plainly written, and the definitive corrective to the
-  folklore versions. *License: U.S. government work, public domain.*
+  the 97 unheeded warning emails, and the rollback that made things worse are all findings
+  in this document. Read it — it is short, plainly written, and the primary-source
+  corrective to the folklore versions. *License: U.S. government work, public domain.*
 - 📄 **CrowdStrike — External Technical Root Cause Analysis, Channel File 291** (August
   2024) — [crowdstrike.com](https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf).
   The vendor's own account of the 21-versus-20 field mismatch, the validator bug, and the
@@ -121,8 +121,8 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   code and features independently (§14.3.3). *Access: free to read.*
 - 🛠 **OpenFeature** — [openfeature.dev](https://openfeature.dev/). The CNCF-incubating,
   vendor-neutral feature-flag API (§14.3.3); pairs with open-source flag backends such as
-  [Unleash](https://docs.getunleash.io/guides/feature-flag-best-practices) and GitHub's
-  [Flipper](https://github.com/flippercloud/flipper) for Ruby. *License: Apache-2.0
+  [Unleash](https://docs.getunleash.io/guides/feature-flag-best-practices) and John
+  Nunemaker's [Flipper](https://github.com/flippercloud/flipper) for Ruby. *License: Apache-2.0
   (OpenFeature); vendor docs free to read.*
 - 📄 **Minimum CD** — [minimumcd.org](https://minimumcd.org/). A community-maintained,
   vendor-neutral statement of the *minimum* practices that constitute continuous delivery
@@ -136,7 +136,7 @@ where known. Each entry notes its license or access terms; when in doubt, check 
 - 📘 **Google — Site Reliability Engineering (the SRE book and workbook)** —
   [sre.google/books](https://sre.google/books/). Free online editions covering release
   engineering, canarying, error budgets, and postmortem culture — the operations side of
-  §14.3 and §14.7 at planetary scale. *License: CC BY-NC-ND 4.0 (free to read).*
+  §14.3 and §14.7 at Google's scale. *License: CC BY-NC-ND 4.0 (free to read).*
 
 ## Deployment mechanics: containers, DNS, and TLS
 
@@ -186,22 +186,38 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   licensed — listed here as the standard citation; the dora.dev material above covers the
   findings freely.
 
+## Operating the service
+
+- 📘 **Google — *Site Reliability Engineering*** (O'Reilly, 2016) —
+  [sre.google/sre-book](https://sre.google/sre-book/table-of-contents/). The chapters
+  behind §14.8: "Embracing Risk" and "Service Level Objectives" (SLIs, SLOs, error
+  budgets), "Monitoring Distributed Systems" (symptom versus cause alerting), and "Data
+  Integrity" (restores, not backups). The companion *SRE Workbook* is free on the same
+  site. *Access: free to read online; not openly licensed.*
+- 📄 **PostgreSQL — Backup and Restore** —
+  [postgresql.org/docs/current/backup.html](https://www.postgresql.org/docs/current/backup.html).
+  The three backup approaches for the database of §14.4.3, including point-in-time
+  recovery (§14.8.3). *License: PostgreSQL License (permissive).*
+- 📄 **Danilo Sato — "ParallelChange"** (2014) —
+  [martinfowler.com/bliki/ParallelChange.html](https://martinfowler.com/bliki/ParallelChange.html).
+  The expand–migrate–contract pattern of §14.3.4 in one page. *Access: free to read.*
+
 ## Continuous security and the supply chain
 
 - 📄 **OWASP — scanner-family references** —
-  [Source Code Analysis Tools (SAST)](https://owasp.org/www-community/Source_Code_Analysis_Tools) ·
-  [Vulnerability Scanning Tools (DAST)](https://owasp.org/www-community/Vulnerability_Scanning_Tools) ·
-  [Component Analysis (SCA)](https://owasp.org/www-community/Component_Analysis). The
+  [Source Code Analysis Tools (SAST)](https://community.owasp.org/Source_Code_Analysis_Tools) ·
+  [Vulnerability Scanning Tools (DAST)](https://community.owasp.org/Vulnerability_Scanning_Tools) ·
+  [Component Analysis (SCA)](https://community.owasp.org/Component_Analysis). The
   community definitions behind §14.6.1's three scanner families, with maintained tool
   lists. *Free to read; OWASP content is CC BY-SA.*
-- 📄 **CISA — Software Bill of Materials (SBOM)** — [cisa.gov/sbom](https://www.cisa.gov/sbom).
+- 📄 **CISA — Software Bill of Materials (SBOM)** — [cisa.gov/sbom](https://www.cisa.gov/topics/information-communications-technology-supply-chain-security/sbom).
   The U.S. government's SBOM resource hub referenced in §14.6.2. *License: U.S.
   government work, public domain.*
 - 📄 **GitHub Docs — Dependabot** —
   [docs.github.com/en/code-security/dependabot](https://docs.github.com/en/code-security/dependabot).
   Reference for the update-bot workflow of §14.6.2. *License: GitHub docs are CC BY 4.0.*
 - 🛠 **OWASP Dependency-Check and Dependency-Track** —
-  [owasp.org/www-project-dependency-check](https://owasp.org/www-project-dependency-check/)
+  [owasp.org/www-project-dependency-check](https://owasp.org/projects/dependency-check)
   and [dependencytrack.org](https://dependencytrack.org/). Open-source SCA: the first
   scans a build for known-vulnerable components; the second tracks SBOMs across an
   organization. *License: Apache-2.0.*
@@ -218,7 +234,7 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   [blog.npmjs.org](https://blog.npmjs.org/post/141577284765/kik-left-pad-and-npm). The
   registry's own account of §14.6.2's left-pad unpublication and the breakage that
   followed; The Register's contemporaneous report prints the eleven-line package in
-  full — [theregister.com](https://www.theregister.com/2016/03/23/npm_left_pad_chaos/).
+  full — [theregister.com](https://www.theregister.com/software/2016/03/23/how-one-developer-just-broke-node-babel-and-thousands-of-projects-in-11-lines-of-javascript/1274719).
   *Access: both free to read.*
 
 ## License note

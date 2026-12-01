@@ -12,8 +12,12 @@ import (
 func alwaysFail(w http.ResponseWriter, _ *http.Request) { http.Error(w, "boom", 500) }
 func fetchAppointments(baseURL string) []byte {
 	resp, err := http.Get(baseURL + "/appointments")
-	if err != nil || resp.StatusCode >= 400 {
-		return nil // fallback: empty schedule, not a crash
+	if err != nil {
+		return nil // no connection: empty schedule, not a crash
+	}
+	defer resp.Body.Close() // release the connection on every path
+	if resp.StatusCode >= 400 {
+		return nil // error status: same fallback
 	}
 	body, _ := io.ReadAll(resp.Body)
 	return body

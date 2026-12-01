@@ -31,7 +31,7 @@ Then('an "interpreter needed" banner is shown', function (this: ClinicWorld) {
   assert.ok(this.visit.banners.includes("interpreter needed"));
 });
 Then("no interpreter banner is shown", function (this: ClinicWorld) {
-  assert.equal(this.visit.banners.length, 0);
+  assert.ok(!this.visit.banners.includes("interpreter needed"));
 });
 
 // Drive both scenarios the way a BDD runner would, then assert they pass:

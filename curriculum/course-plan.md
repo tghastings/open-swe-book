@@ -2,8 +2,8 @@
 
 Two ready-to-use schedules for a junior/senior software-engineering course built on this
 book — **Variant A**, a 15-week milestone track, and **Variant B**, a 16-week semester run
-on two-week sprints. Both run **two parallel tracks** (as the ACM/IEEE guidelines
-recommend[^1]):
+on two-week sprints. Both run **two parallel tracks**, one of them the kind of significant
+team project the ACM/IEEE guidelines recommend:[^1]
 
 - **Concepts track** — the fifteen chapters, one theme at a time.
 - **Project track** — a real team project (Appendix A), started early and iterated.
@@ -17,29 +17,30 @@ pace.
 | Week | Concepts (chapter) | Project milestone | Key open resources |
 |------|--------------------|-------------------|--------------------|
 | 1 | Ch. 1 — Introduction | Form teams; brainstorm ideas | ACM Code of Ethics; Therac-25 |
-| 2 | Ch. 2 — Processes (Scrum/XP); Ch. 8 — Version Control (Git); CI basics (§14.2.1–14.2.2) | Pick a process; set up repo & board with a protected `main`, plus a hello-world CI pipeline (§14.2) so every later commit lands on green | Scrum Guide; Pro Git; Fowler CI |
+| 2 | Ch. 2 — Processes (Scrum/XP/Kanban); Ch. 8 — Version Control (Git); CI basics (§14.2.1–14.2.2) | Pick a process; set up repo & board with a protected `main`, plus a hello-world CI pipeline (§14.2) so every later commit lands on green | Scrum Guide; Pro Git; Fowler CI |
 | 3 | Ch. 3 — User Requirements | **Project Proposal** (App. A.2) | ESaaS ch.7; Volere; INVEST |
 | 4 | Ch. 4 — Requirements Analysis | Backlog + estimates (Planning Poker) | Planning Poker; MoSCoW; Kano |
 | 5 | Ch. 5 — Use Cases | Use cases / stories for iteration 1 | Cockburn use cases |
 | 6 | Ch. 6 — Design & Architecture | Architecture sketch; class diagram | MIT 6.031; 4+1 views |
 | 7 | Ch. 7 — Architectural Patterns | **Status Report 1** (skeletal system) | Fowler PoEAA; MS patterns |
 | 8 | *Midterm / catch-up* | Sprint review + retrospective | — |
-| 9 | Ch. 9 — Static Checking; pipeline stages & gates (§§14.1–14.2) | Harden CI: linters, code review as a gate | Google eng-practices; Fagan |
-| 10 | Ch. 10 — Testing (coverage); progressive deployment (§14.3) | Test plan; coverage targets; staged rollout for the project | MIT 6.031 testing; Ammann/Offutt; SEC 34-70694 |
+| 9 | Ch. 9 — Static Checking; pipeline stages & gates (§14.2) | Harden CI: linters, code review as a gate | Google eng-practices; Fagan |
+| 10 | Ch. 10 — Testing (coverage); progressive deployment (§14.3) | Test plan; coverage targets; staged rollout for the project | MIT 6.031 testing; SEC 34-70694 |
 | 11 | Ch. 10 — Testing (MC/DC, combinatorial) | **Status Report 2** (viable system) | NIST combinatorial |
 | 12 | Ch. 11 — Software Security (OWASP Top 10, SAST/DAST/SCA, supply chain) | Threat-model the project; add dependency scanning | OWASP Top 10; PortSwigger; OpenSSF Scorecard |
-| 13 | Ch. 12 — Metrics (quality, defects, statistics); DORA (§14.7) | Defect tracking; measure & analyze project data | OpenIntro Stats; DORA |
-| 14 | Ch. 15 — Maintenance & evolution (legacy code, refactoring, technical debt); synthesis + o16g manifesto discussion (§13.8) | **Comprehensive Final Report** (A.5) | o16g manifesto; Fowler refactoring catalog |
+| 13 | Ch. 12 — Metrics (quality, defects, statistics); DORA and SLOs (§§14.7–14.8) | Defect tracking; measure & analyze project data | OpenIntro Stats; DORA; Google SRE books |
+| 14 | Ch. 15 — Maintenance & evolution (legacy code, refactoring, technical debt); synthesis + o16g manifesto discussion (§13.4) | **Comprehensive Final Report** (A.5) | o16g manifesto; Fowler refactoring catalog |
 | 15 | Final presentations / demos | Ship & retrospective | — |
 
 > **Chapter 13 (AI) is read alongside, not as its own week.** Its per-stage sections map
 > onto the concept weeks — assign each §13.2.x with its matching chapter (requirements
-> weeks get §13.2.2, testing weeks §13.2.5, and so on), the evidence sections §13.1 and
-> §13.3 (including the METR study) with week 9 or 10, and the o16g manifesto (§13.8) as
-> the week-14 synthesis discussion. Chapter 14's delivery material is likewise
-> distributed where the project needs it: CI basics in week 2, pipeline hardening in
-> week 9, progressive deployment in week 10, DORA in week 13 — so week 14 belongs to
-> Chapter 15 and to pulling the course together.
+> weeks get §13.2.2, testing weeks §13.2.7, and so on), the evidence sections §13.1 and
+> §13.3 (including the METR study) with week 9 or 10, prompt injection (§13.7.4) with the
+> security week, and the o16g manifesto (§13.4) as the week-14 synthesis discussion.
+> Chapter 14's delivery material is likewise distributed where the project needs it: CI
+> basics in week 2, pipeline hardening in week 9, progressive deployment in week 10, DORA
+> and service operation in week 13 — so week 14 belongs to Chapter 15 and to pulling the
+> course together.
 
 > **Flexibility on Chapter 11 (Software Security).** Week 12 gives security its own
 > session, but the material also pairs naturally with the CI and static-analysis week
@@ -63,10 +64,10 @@ progressive engineering-hardening arc (CI → CD → lint/dependency scans → d
 |------|--------------------|------------------------------|
 | 1 | Ch. 1 — Introduction; SaaS & the cloud (§14.1) | Think about project ideas |
 | 2 | Ch. 3 — User Requirements; Shape Up (§2.8, §4.2.4) | — |
-| 3 | Ch. 2 — Processes & types of agile; Ch. 8 — Version Control (Git) | Teams form; **Sprint 0-0**: idea pitches; set up repo with protected `main` |
+| 3 | Ch. 2 — Processes & types of agile (incl. Kanban, §2.9); Ch. 8 — Version Control (Git) | Teams form; **Sprint 0-0**: idea pitches; set up repo with protected `main` |
 | 4 | Ch. 6 — Design principles | **Sprint 0-1**: pitch swap + proposal with customer |
 | 5 | Ch. 7 — Architectures + REST (§7.5.4); idea presentations | **Sprint 0-2**: user stories + lo-fi UI/storyboards (§§3.4–3.5) |
-| 6 | Ch. 10 — Testing; CI pipelines (§14.2); DORA (§14.7) | **Sprint 0-3**: initial view, deployed |
+| 6 | Ch. 10 — Testing; CI pipelines (§14.2); DORA (§14.7) | **Sprint 0-3**: initial view, deployed; grad research topic + thesis |
 | 7 | Demo Day; sprints & iterations (§2.2) | **Sprint 1** begins; team review #0 |
 | 8 | *Test 1* | — |
 | 9 | Continuous deployment (§14.3: Knight Capital, CrowdStrike) | Sprint 1 due → Demo Day; **Sprint 2**; review #1 |
@@ -75,8 +76,8 @@ progressive engineering-hardening arc (CI → CD → lint/dependency scans → d
 | 12 | Ch. 11 — Software Security (OWASP Top 10, SAST/DAST/SCA, supply chain); security pipelines (§14.6) | Sprint 2 due → Demo Day; **Sprint 3**; review #2 |
 | 13 | Legacy code & refactoring (Ch. 15); Ch. 13 AI readings | Sprint 3 continues |
 | 14 | Work days; Ch. 12 metrics in practice | Sprint 3 due → Demo Day; **Sprint 4**; review #3 |
-| 15 | *Test 2* | Sprint 4 due |
-| 16 | Final presentations | Individual write-ups; review #4 |
+| 15 | *Test 2* | Sprint 4 continues |
+| 16 | Final presentations | Sprint 4 due; individual write-ups; review #4; grad research paper due |
 
 Chapters 4–5 (estimation, use cases) are woven into the sprint work as read-before
 material (see the sprint table in the appendix page) rather than given lecture weeks.
@@ -93,7 +94,9 @@ reports, and two in-term tests replace the midterm/final split.
 | Test 2 / final exam (concepts, whole book) | 20% |
 
 The progress artifacts differ by variant: Variant A uses the two **status reports**,
-Variant B uses **sprint reports and team reviews** — same weight either way.
+Variant B uses **sprint reports and team reviews** — same weight either way. Graduate
+sections that add a research paper (topic and thesis with Sprint 0-3, paper in the final
+week) can weight it at about 15% and scale the other components down proportionally.
 
 ## Learning outcomes
 
@@ -122,9 +125,11 @@ By the end, a student can:
 
 ## Adapting the plan
 
-- **10-week quarter:** merge weeks 4↔5, fold Chapter 11 (security) into week 9's
-  CI/static-analysis session, and teach Chapter 12 on its minimum path (§12.1–§12.5);
-  move MC/DC to optional reading. (See the one-quarter path on the front page.)
+- **10-week quarter:** follow the one-quarter path on the front page — Chapters 1–2 in
+  week 1, 3–5 in weeks 2–3, 6–8 in weeks 4–5, 9–10 in weeks 6–7 (MC/DC and combinatorial
+  testing as optional reading), 11–12 together in week 8 (Chapter 12 on its minimum path,
+  §12.1–§12.5), 14–15 in week 9, and demos in week 10. Run a scoped-down project: proposal,
+  two sprints, final demo.
 - **Bootcamp / self-study:** follow the four anchor courses in
   [`open-resources-map.md`](open-resources-map.md) alongside the chapters; do the
   project solo or in a pair.
@@ -132,7 +137,4 @@ By the end, a student can:
   [Appendix A's project exercises](../chapters/appendix-a-team-project/exercises.md) as
   larger individual assignments.
 
-[^1]: ACM/IEEE-CS Joint Task Force on Computing Curricula, *Software Engineering 2014:
-Curriculum Guidelines for Undergraduate Degree Programs in Software Engineering*
-(SE2014), which recommends a substantial team project alongside the concepts.
-[acm.org/education/curricula-recommendations](https://www.acm.org/education/curricula-recommendations).
+[^1]: ACM/IEEE-CS Joint Task Force on Computing Curricula, *Software Engineering 2014: Curriculum Guidelines for Undergraduate Degree Programs in Software Engineering* (SE2014), which recommends a significant capstone project, preferably done as a team. [acm.org/education/curricula-recommendations](https://www.acm.org/education/curricula-recommendations).

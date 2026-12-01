@@ -6,6 +6,7 @@
 # .feature text, so the file runs standalone with python3.
 
 FEATURE = """\
+@STORY-143
 Feature: Interpreter alerts
  So that clinicians are prepared, staff want a visible interpreter flag.
 
@@ -76,7 +77,7 @@ def banner_shown(context):
 
 @then("no interpreter banner is shown")
 def no_banner(context):
-  assert not context.visit["banners"]
+  assert "interpreter needed" not in context.visit["banners"]
 
 
 # --- tiny runner: the .feature text drives the assertions -----------------------

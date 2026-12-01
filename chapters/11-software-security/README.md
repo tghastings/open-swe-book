@@ -42,7 +42,9 @@ every system holds in some measure:
   changes are detectable. An attacker who cannot read a record may still do real harm by
   silently *changing* it — a dosage, a balance, a build artifact.
 - **Availability** — the system is up and responsive when legitimate users need it. This is
-  the same availability Chapter 14 will trade against consistency in the CAP theorem; a
+  related to the availability Chapter 14 will trade against consistency in the CAP theorem,
+  where the word takes a precise formal meaning (every request receives a response,
+  [§14.1.6](../14-delivery/#1416-distributed-trade-offs-the-cap-theorem)); a
   denial-of-service attack is an availability attack, and downtime you did not choose is a
   security failure as much as a reliability one.
 
@@ -110,8 +112,9 @@ toolbox as the other quality attributes. Chapter 6 taught you to make a vague qu
 testable by writing a **quality-attribute scenario**
 ([§6.1.4](../06-design-and-architecture/#614-quality-attribute-scenarios-making-good-testable)):
 a source, a stimulus, and a measurable response. Security scenarios read the same way —
-"an unauthenticated attacker submits ten thousand login attempts; the system locks the
-account and alerts an operator within one minute" — and they turn "be secure" into
+"an unauthenticated attacker submits ten thousand login attempts; the system slows further
+attempts with growing delays, requires a second factor for the account, and alerts an
+operator within one minute" — and they turn "be secure" into
 something a design can be checked against. Chapter 3's **attack trees**
 ([§3.7.1](../03-user-requirements/#371-attack-trees-think-like-an-attacker)) are the
 adversary's half of the same practice: model the attacker's goal as a tree of sub-goals,
@@ -129,11 +132,8 @@ hundreds of thousands of real reported vulnerabilities — combined with a surve
 practitioners. It is revised roughly every four years, and each revision is itself a
 snapshot of how the industry's risk profile has moved.
 
-The current edition is the **OWASP Top 10:2025**. It was first announced as a release
-candidate at the OWASP Global AppSec conference in Washington, D.C., in November 2025[^2]
-and finalized shortly afterward; as of this writing the canonical `owasp.org/Top10/` URL
-points to the 2025 edition and OWASP lists it as the current released version.[^1] The ten
-categories, in rank order, are:[^3]
+As of November 2026, the current edition is the **OWASP Top 10:2025**.[^1] The ten
+categories, in rank order, are:[^2]
 
 - **A01:2025 — Broken Access Control**
 - **A02:2025 — Security Misconfiguration**
@@ -146,7 +146,7 @@ categories, in rank order, are:[^3]
 - **A09:2025 — Security Logging and Alerting Failures**
 - **A10:2025 — Mishandling of Exceptional Conditions**
 
-Compared with the previous **OWASP Top 10:2021**,[^4] the changes tell a story.[^5] Two
+Compared with the previous **OWASP Top 10:2021**,[^3] the changes tell a story.[^4] Two
 categories are new. **A03:2025 Software Supply Chain Failures** is a broadened successor to
 2021's "Vulnerable and Outdated Components" — the scope now covers breakdowns anywhere in
 building, distributing, or updating software, not only components with a published CVE — and
@@ -164,8 +164,9 @@ Control. A handful of categories were renamed for emphasis ("Identification and
 Authentication Failures" became simply "Authentication Failures"; "Security Logging and
 Monitoring Failures" became "…and Alerting Failures," to stress that a log nobody acts on is
 worthless). And the ranks shifted: Security Misconfiguration rose to #2, while Injection —
-long the archetypal web vulnerability — fell to #5, a sign of how much modern frameworks now
-prevent it by default.
+long the archetypal web vulnerability — fell to #5. OWASP does not give a cause for the
+drop, and #5 is still near the top, so read it as a change in relative prevalence rather
+than a sign that injection is handled.
 
 > **Pitfall.** Treating the Top 10 as a checklist to tick off. OWASP built it as an
 > *awareness* document — the categories are broad groupings of many underlying weaknesses,
@@ -180,13 +181,13 @@ prevent it by default.
 
 **Access control** enforces the policy that users can only act within their intended
 permissions. When it breaks, users read, modify, or destroy data that should be beyond
-their reach — which is why OWASP ranks it #1.[^6] The failures are often mundane: an API
+their reach — which is why OWASP ranks it #1.[^5] The failures are often mundane: an API
 that returns another patient's record because it trusts an ID in the URL without checking
 who is asking (an *insecure direct object reference*); an admin page reachable by anyone who
 guesses its path; a permission check performed in the browser, where the attacker controls
-everything, instead of on the server. The 2025 edition folds both Server-Side Request
-Forgery and Cross-Site Request Forgery into this category, on the reasoning that both are
-ultimately the system being tricked into acting outside its intended authority.
+everything, instead of on the server. Cross-Site Request Forgery already belonged to this
+category in 2021, and the 2025 edition folds Server-Side Request Forgery in beside it: both
+come down to the system being tricked into acting outside its intended authority.
 
 The defense is a design stance, not a patch: **deny by default**, decide authorization on
 the server for *every* request, and derive the acting user's identity from an authenticated
@@ -198,9 +199,9 @@ review and dedicated scenarios such as those in §11.1.4.
 ### 11.2.2 A05: Injection
 
 **Injection** is what happens when untrusted input is handed to an interpreter and part of
-that input gets executed as a command rather than treated as data.[^7] SQL injection is the
+that input gets executed as a command rather than treated as data.[^6] SQL injection is the
 canonical case, and it remains the standard teaching example because it is easy to
-demonstrate, historically devastating, and completely preventable. Cross-site scripting —
+demonstrate, historically devastating, and preventable with well-known techniques. Cross-site scripting —
 injecting attacker-controlled script into a page other users load — is classified here too:
 same mechanism, a different interpreter (the browser).
 
@@ -208,45 +209,46 @@ Picture the clinic scheduler looking up a patient's appointments by name. The na
 disastrous way to build the query is to paste the name straight into the SQL text:
 
 ```generic
-// UNSAFE: the name is concatenated into the SQL text, so an input like
-//   Robert'); DROP TABLE appointments; --  is parsed as SQL, not as a name.
+// UNSAFE: the name is concatenated into the SQL text. The input  ' OR '1'='1
+// closes the quote and adds a condition that is true for every row.
 function find_unsafe(db, name)
   query <- "SELECT * FROM appointments WHERE patient_name = '" + name + "'"
   return db.execute(query)  // A05:2025 Injection
 end function
 
-// SAFE: the ? placeholder binds the name as a parameter; the database never
-// parses it as SQL, so the same malicious input is just an unmatched name.
+// SAFE: the ? placeholder binds the name as a value, so the same input is
+// just a strange name that matches no patient.
 function find_safe(db, name)
   return db.execute("SELECT * FROM appointments WHERE patient_name = ?", name)
 end function
 ```
 
 ```go
-// UNSAFE: the name is concatenated into the SQL text, so an input like
-//   Robert'); DROP TABLE appointments; --  is parsed as SQL, not as a name.
+// UNSAFE: the name is concatenated into the SQL text. The input  ' OR '1'='1
+// closes the quote and adds a condition that is true for every row.
 func findUnsafe(db *sql.DB, name string) (*sql.Rows, error) {
 	q := fmt.Sprintf("SELECT * FROM appointments WHERE patient_name = '%s'", name)
 	return db.Query(q) // A05:2025 Injection
 }
 
-// SAFE: the ? placeholder binds the name as a parameter; the database never
-// parses it as SQL, so the same malicious input is just an unmatched name.
+// SAFE: the ? placeholder binds the name as a value, so the same input is
+// just a strange name that matches no patient.
 func findSafe(db *sql.DB, name string) (*sql.Rows, error) {
+	// ? is the SQLite/MySQL placeholder; PostgreSQL drivers spell it $1.
 	return db.Query("SELECT * FROM appointments WHERE patient_name = ?", name)
 }
 ```
 
 ```java
-// UNSAFE: the name is concatenated into the SQL text, so an input like
-//   Robert'); DROP TABLE appointments; --  is parsed as SQL, not as a name.
+// UNSAFE: the name is concatenated into the SQL text. The input  ' OR '1'='1
+// closes the quote and adds a condition that is true for every row.
 static ResultSet findUnsafe(Connection db, String name) throws SQLException {
   String q = "SELECT * FROM appointments WHERE patient_name = '" + name + "'";
   return db.createStatement().executeQuery(q); // A05:2025 Injection
 }
 
-// SAFE: the ? placeholder binds the name as a parameter; the database never
-// parses it as SQL, so the same malicious input is just an unmatched name.
+// SAFE: the ? placeholder binds the name as a value, so the same input is
+// just a strange name that matches no patient.
 static ResultSet findSafe(Connection db, String name) throws SQLException {
   PreparedStatement ps =
       db.prepareStatement("SELECT * FROM appointments WHERE patient_name = ?");
@@ -256,16 +258,16 @@ static ResultSet findSafe(Connection db, String name) throws SQLException {
 ```
 
 ```javascript
-// UNSAFE: the name is concatenated into the SQL text, so an input like
-//   Robert'); DROP TABLE appointments; --  is parsed as SQL, not as a name.
+// UNSAFE: the name is concatenated into the SQL text. The input  ' OR '1'='1
+// closes the quote and adds a condition that is true for every row.
 function findUnsafe(db, name) {
   const query =
     "SELECT * FROM appointments WHERE patient_name = '" + name + "'";
   return db.all(query); // A05:2025 Injection
 }
 
-// SAFE: the ? placeholder binds the name as a parameter; the database never
-// parses it as SQL, so the same malicious input is just an unmatched name.
+// SAFE: the ? placeholder binds the name as a value, so the same input is
+// just a strange name that matches no patient.
 function findSafe(db, name) {
   const query = "SELECT * FROM appointments WHERE patient_name = ?";
   return db.all(query, [name]);
@@ -273,37 +275,37 @@ function findSafe(db, name) {
 ```
 
 ```python
-# UNSAFE: the name is concatenated into the SQL text, so an input like
-#   Robert'); DROP TABLE appointments; --  is parsed as SQL, not as a name.
+# UNSAFE: the name is concatenated into the SQL text. The input  ' OR '1'='1
+# closes the quote and adds a condition that is true for every row.
 def find_unsafe(db, name):
     query = "SELECT * FROM appointments WHERE patient_name = '" + name + "'"
     return db.execute(query).fetchall()  # A05:2025 Injection
 
-# SAFE: the ? placeholder binds the name as a parameter; the database never
-# parses it as SQL, so the same malicious input is just an unmatched name.
+# SAFE: the ? placeholder binds the name as a value, so the same input is
+# just a strange name that matches no patient.
 def find_safe(db, name):
     query = "SELECT * FROM appointments WHERE patient_name = ?"
     return db.execute(query, (name,)).fetchall()
 ```
 
 ```ruby
-# UNSAFE: the name is concatenated into the SQL text, so an input like
-#   Robert'); DROP TABLE appointments; --  is parsed as SQL, not as a name.
+# UNSAFE: the name is concatenated into the SQL text. The input  ' OR '1'='1
+# closes the quote and adds a condition that is true for every row.
 def find_unsafe(db, name)
   query = "SELECT * FROM appointments WHERE patient_name = '#{name}'"
   db.execute(query) # A05:2025 Injection
 end
 
-# SAFE: the ? placeholder binds the name as a parameter; the database never
-# parses it as SQL, so the same malicious input is just an unmatched name.
+# SAFE: the ? placeholder binds the name as a value, so the same input is
+# just a strange name that matches no patient.
 def find_safe(db, name)
   db.execute("SELECT * FROM appointments WHERE patient_name = ?", name)
 end
 ```
 
 ```typescript
-// UNSAFE: the name is concatenated into the SQL text, so an input like
-//   Robert'); DROP TABLE appointments; --  is parsed as SQL, not as a name.
+// UNSAFE: the name is concatenated into the SQL text. The input  ' OR '1'='1
+// closes the quote and adds a condition that is true for every row.
 interface Database {
   all(query: string, params?: unknown[]): Promise<unknown[]>;
 }
@@ -314,8 +316,8 @@ function findUnsafe(db: Database, name: string): Promise<unknown[]> {
   return db.all(query); // A05:2025 Injection
 }
 
-// SAFE: the ? placeholder binds the name as a parameter; the database never
-// parses it as SQL, so the same malicious input is just an unmatched name.
+// SAFE: the ? placeholder binds the name as a value, so the same input is
+// just a strange name that matches no patient.
 function findSafe(db: Database, name: string): Promise<unknown[]> {
   const query = "SELECT * FROM appointments WHERE patient_name = ?";
   return db.all(query, [name]);
@@ -323,26 +325,56 @@ function findSafe(db: Database, name: string): Promise<unknown[]> {
 ```
 
 The functions look nearly identical, but only the parameterized version keeps user input
-separate from the SQL command. In the first, the boundary
-between *code* (the query) and *data* (the name) is a string the attacker can rewrite; a
-crafted name like `Robert'); DROP TABLE appointments; --` closes the quote, ends the
-statement, and appends one of their own. In the second, the `?` placeholder is a
-**parameterized query**: the SQL text is fixed and compiled first, and the name is bound in
-afterward as pure data that can never change the query's structure. This is the mechanism
-Chapter 9's data-flow analyzers hunt for — tainted input flowing into a query — and the fix
-is the same everywhere, in every language and every interpreter.
+separate from the SQL command. In the first, the boundary between *code* (the query) and
+*data* (the name) is a string the attacker can rewrite. Type `' OR '1'='1` into the name
+field and the database receives
 
-> **Principle.** Never build a command by concatenating untrusted input into it. Keep code
-> and data separate by construction — parameterized queries for databases, safe templating
-> with output encoding for HTML, argument arrays rather than shell strings for
-> subprocesses. Injection is a solved problem; it survives only where someone reached for
-> string concatenation instead.
+```sql
+SELECT * FROM appointments WHERE patient_name = '' OR '1'='1'
+```
+
+The quote in the input ended the string early, and the rest became a condition that is true
+for every row, so a receptionist's search box now returns every patient's appointments. The
+same function also breaks for an ordinary patient named O'Brien, whose apostrophe ends the
+string just as early and turns the lookup into a syntax error. (You may know the
+`Robert'); DROP TABLE` joke. Whether a second, stacked statement like that actually runs
+depends on the database driver; Python's `sqlite3`, for one, refuses to execute two
+statements in one call. The data leak above works almost everywhere.) In the second
+version, the `?` placeholder (some drivers spell it `$1` or `%s`) makes a
+**parameterized query**: the driver keeps the SQL text and the name apart, so the name is
+bound in as a value that can never change the query's structure, and the same input simply
+matches no patient. This is the mechanism Chapter 9's data-flow analyzers hunt for — tainted
+input flowing into a query.
+
+Parameters protect *values*. A placeholder cannot stand in for a table name, a column to
+sort by, or `ASC` versus `DESC`, so when users choose those, map the choice through a fixed
+list you wrote (`"date"` → `starts_at`, `"name"` → `patient_name`) instead of pasting it in.
+Other interpreters need their own defense. Text headed for a browser needs encoding that
+fits where it lands — HTML body, attribute, URL, or script — and launching a program with an
+argument array instead of a shell string still lets that program read a user-supplied
+`--delete` as an option.
+
+> **Principle.** Never build a command by concatenating untrusted input into it. Use the
+> mechanism each interpreter provides — parameterized queries for database values, a fixed
+> allowlist for identifiers and sort orders, context-aware output encoding for HTML,
+> argument arrays rather than shell strings for subprocesses — and trace each input all the
+> way to the interpreter that finally reads it. Used correctly, these mechanisms close the
+> common injection paths, and the injection bugs that survive are usually places where
+> someone reached for string concatenation anyway. Prompt injection against AI agents is a
+> different problem with no equivalent of a parameterized query.
+
+That last sentence matters as soon as your team runs a coding agent over issues, pull
+requests, or web pages. A language model reads instructions and data as one stream of text,
+so the defense moves from the input to the agent's privileges: scoped tools, no secrets in
+its environment, a sandbox, and human approval for actions that leave the machine.
+[§13.7.4](../13-ai-across-the-lifecycle/#1374-prompt-injection-when-the-loop-reads-hostile-text)
+works through the attack and those controls.
 
 ### 11.2.3 A06: Insecure Design
 
 Some vulnerabilities cannot be coded away, because the flaw is in the design itself. OWASP
 defines **Insecure Design** as "missing or ineffective control design" — a category for
-weaknesses that a perfect implementation would faithfully preserve.[^8] A password-reset
+weaknesses that a perfect implementation would faithfully preserve.[^7] A password-reset
 flow that lets anyone reset an account by answering a question whose answer is public is not
 a coding bug; every line may be correct, and the system is still insecure because the design
 never included the control it needed. No amount of static analysis or line-by-line code
@@ -360,17 +392,17 @@ Reading about vulnerabilities builds recognition; exploiting and then fixing the
 understanding, and the best resources for that cost nothing. **OWASP Juice Shop** is a
 deliberately insecure single-page web application, free and open source, with more than a
 hundred hacking challenges spanning the whole Top 10 — you attack a realistic app in a safe
-sandbox.[^9] **OWASP WebGoat** is a free, deliberately insecure application built around
+sandbox.[^8] **OWASP WebGoat** is a free, deliberately insecure application built around
 *guided* lessons, walking you step by step through vulnerabilities like SQL injection in an
-offline environment.[^10] And the **PortSwigger Web Security Academy** offers a large body
+offline environment.[^9] And the **PortSwigger Web Security Academy** offers a large body
 of free training material plus interactive labs, written by the team behind the Burp Suite
-testing proxy.[^11]
+testing proxy.[^10]
 
 These combine into a complete loop that costs a student nothing: read a category on the
 OWASP site, exploit it in Juice Shop or WebGoat, fix it using the matching page from the
-free **OWASP Cheat Sheet Series**,[^12] and confirm your fix against a requirement from the
+free **OWASP Cheat Sheet Series**,[^11] and confirm your fix against a requirement from the
 **OWASP Application Security Verification Standard (ASVS)**, a free checklist of testable
-security controls.[^13] Learn, attack, defend, verify — the same red-to-green rhythm
+security controls.[^12] Learn, attack, defend, verify — the same red-to-green rhythm
 Chapter 10 taught, aimed at security.
 
 ## 11.3 Finding Vulnerabilities, from Manual to Autonomous
@@ -390,7 +422,8 @@ running it, hunting vulnerable *patterns* — injection sinks, unsafe deserializ
 hard-coded secrets. **Dynamic application security testing (DAST)** attacks the *running*
 application from the outside, the way an adversary would, probing endpoints with hostile
 inputs and knowing nothing of the source. **Software composition analysis (SCA)** examines
-neither your code nor your running app but your *dependency manifest*, checking every
+neither your code nor your running app but your *resolved dependencies* — everything the
+build actually pulls in, including the dependencies of your dependencies — checking every
 third-party package against databases of known vulnerabilities.
 
 The three are complementary because each sees what the others cannot, and all three carry
@@ -416,45 +449,50 @@ TypeScript, Java, and Python, and that during the beta developers using it remed
 vulnerabilities roughly three times faster overall — about seven times faster for cross-site
 scripting and twelve times faster for SQL injection — than by hand. It runs on all public
 repositories on GitHub.com without a separate subscription; private repositories need a
-code-security license.[^14] Autofix does not *find* new classes of bug; it shortens the distance
+code-security license.[^13] Autofix does not *find* new classes of bug; it shortens the distance
 from a known alert to a merged fix.
 
 The second *hunts* for unknown bugs. **Big Sleep**, a collaboration between Google Project
 Zero and Google DeepMind that grew out of the earlier "Project Naptime" framework, is an AI
 agent that searches real code for vulnerabilities. In late 2024 Google described it finding
 an exploitable stack buffer underflow in the widely used **SQLite** database engine — a flaw
-Google characterized as the first real-world vulnerability discovered by an AI agent, caught
-in a development branch and fixed before it reached a release.[^15] In 2025 Google reported
-that Big Sleep, combined with threat intelligence, helped identify and pre-empt in-the-wild
-exploitation of a separate critical SQLite vulnerability, CVE-2025-6965, that had been known
-only to attackers.[^16] These are early results, but they show AI moving from fixing
-flagged bugs to discovering unknown ones.
+Google called the first *public* example of an AI agent finding a previously unknown
+exploitable memory-safety bug in widely used real-world software; it was caught in a
+development branch and fixed before it reached a release.[^14] In 2025 Google reported that
+Big Sleep, combined with its threat-intelligence work, found a separate SQLite flaw,
+CVE-2025-6965, that Google says was known only to attackers, and that the fix shipped before
+the flaw could be exploited.[^15] These are company-reported early results that outsiders
+cannot fully check, but they show AI moving from fixing flagged bugs toward discovering
+unknown ones.
 
 The third *validates* by attacking. **Strix** is an open-source project (from the developer
 UseStrix) that describes itself as "autonomous AI penetration testing agents that act just
 like real hackers — they run your code dynamically, find vulnerabilities, and validate them
-through actual proofs-of-concept."[^17] Its design is what makes it interesting for a
+through actual proofs-of-concept."[^16] Its design is what makes it interesting for a
 software-engineering course. Strix runs a *multi-agent* architecture — specialized agents
 work different targets in parallel and share what they find — and it arms those agents with
 real tooling: an HTTP interception proxy, browser automation for client-side attacks, shell
 and Python environments for building exploits, plus static and dynamic analysis. It is
 *model-agnostic*, driving whichever LLM provider you configure, and it ships as a
-pip-installable command-line tool that sandboxes agent execution in Docker containers, with a
-mode that scopes a scan to the diff in a pull request so it can run inside CI.[^17] Help Net
+command-line tool that sandboxes agent execution in Docker containers, with a mode that
+scopes a scan to the diff in a pull request so it can run inside CI.[^16] Help Net
 Security's coverage corroborated the graph-based multi-agent design when the project drew
-attention in late 2025.[^18]
+attention in late 2025.[^17]
 
 The critical design difference from a static linter is *validation*. A SAST tool reports a
 "possible SQL injection"; Strix tries to actually exploit it and reports a working
-proof-of-concept or nothing. That closes the false-positive gap from the other side — a confirmed
-exploit is evidence, not a guess. It also opens a different set of hazards that a first
-course must name plainly.
+proof-of-concept or nothing. That attacks the false-positive problem from the other side —
+a confirmed exploit is evidence, not a guess — though a human still has to reproduce and
+judge it, as the pitfall below insists. It does nothing for false negatives: an agent that
+finds no exploit has not shown that none exists. And it opens a different set of hazards
+that a first course must name plainly.
 
 > **Pitfall.** *Autonomous attack tools are power tools, and they cut both ways.* Three
-> rules are non-negotiable. **First, authorization.** Strix's own documentation is blunt:
-> "Only test apps you own or have permission to test. You are responsible for using Strix
-> ethically and legally." Running an autonomous exploit agent against a system you are not
-> authorized to test can be a crime; scope, written permission, and rules of engagement come
+> rules are non-negotiable. **First, authorization.** Strix's own documentation is blunt.
+> As of November 2026 its README says to "only run it against systems you own or have
+> explicit, written permission to test, and stay within the agreed scope."[^16] Running an
+> autonomous exploit agent against a system you are not authorized to test can be a
+> crime; scope, written permission, and rules of engagement come
 > *before* any scan. **Second, validation is still yours.** A finding — even one with a
 > proof-of-concept — is the start of triage, not the end: reproduce it, judge its real
 > business impact, and remember that these agents can over-report, miss logic flaws, and
@@ -481,15 +519,19 @@ the package you named but everything *it* depends on, and everything those depen
 through a tree most developers never inspect. The numbers are stark. Hastings' 2024
 dissertation on supply-chain attacks reports that open-source software is used in 99% of
 software applications, that a simple "hello-world" Ruby on Rails application requires 966
-packages across three package managers, and that a React project pulls in 1,213 — the vast
-majority of them transitive dependencies nobody on the team ever chose.[^19] Black Duck's
+packages across three package managers, and that a React project pulls in 1,213 — before
+counting the packages those dependencies themselves depend on.[^18] Black Duck's
 2026 Open Source Security and Risk Analysis report, based on audits of hundreds of
 commercial codebases, puts hard current figures on the same picture: as of the 2026 report,
 open source appears in 98% of codebases, **64% of the components in a typical codebase are
 transitive** — pulled in indirectly, selected by no one on the team — and 93% of codebases
-contain components with no development activity in over two years.[^20] The same report found
-an average of 581 known vulnerabilities per codebase, with 78% of codebases carrying at
-least one high-risk vulnerability and 44% carrying a critical one.[^20]
+contain components with no development activity in over two years.[^19] The same report found
+a *mean* of 581 known vulnerabilities per codebase but a *median* of 78: a long tail (one
+codebase had nearly 39,000) drags the mean far above the typical case, the skew that
+Chapter 12's advice to report medians guards against
+([§12.6.1](../12-quality-metrics/#1261-medians-and-quartiles)). More telling than either
+figure, 78% of codebases carried at least one high-risk vulnerability and 44% a critical
+one.[^19]
 
 The reframe for a student is immediate: the package manifest at the root of your sprint
 project is a *trust decision*, not a convenience. Most of the code you ship is other
@@ -500,7 +542,7 @@ people's, and its vulnerabilities are your vulnerabilities.
 > release — can also create supply-chain risk: your build may automatically accept a
 > malicious patch or minor release as soon as an attacker publishes one. As Hastings' dissertation puts the inversion:
 > "It used to be patch on a Friday to prevent a breach on Monday. Now, it is patch on Friday
-> and a breach on Monday."[^19] The defenses are cultural before they are technical: pin
+> and a breach on Monday."[^18] The defenses are cultural before they are technical: pin
 > exact versions with a lockfile, review dependency-update pull requests like any other
 > change, and treat a new dependency as an engineering decision with a threat model attached.
 
@@ -509,14 +551,15 @@ people's, and its vulnerabilities are your vulnerabilities.
 Why is the open-source supply chain so exposed? Because trust in it flows through people, and
 people are the weakest link. The dissertation adopts the term **weak links** from research
 by Zahan and colleagues, who studied the npm ecosystem and identified structural weaknesses
-in how packages are maintained — including maintainers whose account-recovery email ran
-through *expired domains* anyone could re-register — and found, strikingly, that compromising
-about twenty high-profile developer accounts could poison roughly half of the npm
-ecosystem.[^21] A tiny number of overextended, under-supported maintainers hold up an
+in how packages are maintained — including 2,818 maintainer email addresses on *expired
+domains* anyone could re-register, enough to take over 8,494 packages.[^20] An earlier study
+by Zimmermann and colleagues measured how concentrated that trust is: in npm as of 2018,
+about twenty maintainer accounts, compromised or acting together, could reach more than half
+of the ecosystem.[^21] A tiny number of overextended, under-supported maintainers hold up an
 enormous amount of the world's software.
 
 The dissertation's blunt summary of the adoption mindset is worth keeping: open-source
-components "might be free, but they are free as in puppy."[^19] A package is an ongoing responsibility to vet, monitor, and patch — a living thing you
+components "might be free, but they are free as in puppy."[^18] A package is an ongoing responsibility to vet, monitor, and patch — a living thing you
 have taken into your home. OWASP recognized the whole problem in 2025 by promoting it to a
 dedicated Top 10 category, **A03:2025 Software Supply Chain Failures**, whose scope
 deliberately spans dependencies, build systems, and distribution infrastructure — the entire
@@ -579,22 +622,25 @@ verifying. That sustainability is a supply-chain security concern too.
 > Collin, candidly, wrote that "I haven't lost interest but my ability to care has been fairly
 > limited mostly due to longterm mental health issues."[^26] Jia Tan was gradually granted
 > trust, became a co-maintainer, and in February and March 2024 released versions 5.6.0 and
-> 5.6.1 whose *release tarballs* — the packaged downloads, signed by Jia Tan, but not the
-> plain git repository — contained an obfuscated backdoor hidden inside files disguised as
-> compression test data.[^27] Assembled at build time, it modified `liblzma` so that a
-> compromised sshd would run attacker commands, before authentication.[^28]
+> 5.6.1. The obfuscated payload was committed to the git repository, hidden inside binary
+> files disguised as compression test data. The *release tarballs* — the packaged
+> downloads, signed by Jia Tan — carried the one piece that never appeared in git: a
+> modified build script that pulled the payload into the build.[^26] [^27] Assembled at
+> build time, the backdoor modified `liblzma` so that a compromised sshd would run attacker
+> commands, before authentication.[^28]
 >
 > It was caught almost by accident. Andres Freund, a PostgreSQL developer at Microsoft,
 > noticed that SSH logins on a test system were about half a second slower than they should be
 > and that a memory-analysis tool was flagging errors in `liblzma`. He refused to shrug it off,
 > traced the anomaly, and disclosed the backdoor on a public security mailing list on March
-> 29, 2024.[^29] The world's most sophisticated known supply-chain attack was undone by one
-> engineer who would not ignore half a second of unexplained latency.
+> 29, 2024.[^29] One of the most sophisticated supply-chain attacks yet made public was undone
+> by one engineer who would not ignore half a second of unexplained latency, before the
+> backdoored versions reached most stable Linux releases.
 >
 > Read as a pair, the cases bracket the problem. Log4Shell is an *accidental* vulnerability in
 > a ubiquitous dependency — a design failure. xz is a *deliberate* backdoor inserted through a
-> trust-and-process failure aimed squarely at a burned-out solo maintainer. Same blast radius,
-> opposite root causes — which is why the defenses must include both scanners that find
+> trust-and-process failure aimed squarely at a burned-out solo maintainer. Comparable
+> potential reach, opposite root causes — which is why the defenses must include both scanners that find
 > known-bad code *and* controls that constrain how you extend trust in the first place. It also ties
 > supply-chain security straight to this book's themes of sustainable teamwork: bus factor,
 > code review as a security control, and observability curiosity are not soft skills here —
@@ -607,7 +653,7 @@ it, rather than trusting it and hoping. Hastings' dissertation — the relevant 
 which was published with Walcott as "Continuous Verification of Open Source Components in a
 World of Weak Links" — proposes exactly that: a framework of six controls, C1 through C6,
 organized across **Day 0**, **Day 1**, and **Day 2** operations and mapped to the familiar
-progression of *known knowns*, *known unknowns*, and *unknown unknowns*.[^19] [^30]
+progression of *known knowns*, *known unknowns*, and *unknown unknowns*.[^18] [^30]
 
 ```mermaid
 flowchart TD
@@ -638,7 +684,7 @@ commits, signed releases, branch protection, the absence of dangerous build work
 the dissertation these are computed from a subset of OpenSSF Scorecard heuristics plus a
 custom dependents metric, and the combined score maps to a risk level — and, importantly, to
 an expected *time to repair*: a low-risk component's community tends to fix problems in
-hours, a high-risk one's in weeks or never.[^19]
+hours, a high-risk one's in weeks or never.[^18]
 
 The **Day 1** control, **C5**, is a policy for what you let into your build: no artifact you
 did not build from reviewed source is included — the component is forked, code-reviewed, and
@@ -649,7 +695,7 @@ applied these controls in tabletop exercises against five real compromised packa
 found the framework flagged the appropriate risk level in four of five cases, versus one of
 five for OpenSSF Scorecard alone — while candidly noting that the controls "excel at vetting
 single components" but grow costly for whole frameworks with deep recursive dependencies, and
-that the Day 1 and Day 2 controls offer the most protection at the highest cost.[^19] The
+that the Day 1 and Day 2 controls offer the most protection at the highest cost.[^18] The
 mental model is what to carry away: **vet before you adopt (Day 0), control what you ingest
 (Day 1), monitor in production (Day 2)** — a lifecycle arc that lines up with this book's own
 progression from design through delivery to operations.
@@ -670,8 +716,9 @@ tool that scans a project's dependencies for publicly disclosed vulnerabilities 
 CI; **OWASP Dependency-Track** is its organization-scale companion, continuously monitoring
 supply-chain risk across a whole portfolio by analyzing bills of materials.[^32] [^33]
 
-*What is actually inside the artifact?* A **software bill of materials (SBOM)** is a complete
-inventory of every component in a release — the answer to "do we even have Log4j?" Two open
+*What is actually inside the artifact?* A **software bill of materials (SBOM)** is an
+inventory of the components in a release, as complete as its producer could make it — the
+answer to "do we even have Log4j?" Two open
 standards dominate: **CycloneDX**, an OWASP-originated format now standardized as ECMA-424,[^34]
 and **SPDX**, a Linux Foundation format that is an ISO/IEC international standard (ISO/IEC
 5962).[^35] An SBOM is what turns "patch the dependency you did not know you had" from
@@ -683,8 +730,8 @@ Artifacts) is a framework of build-integrity levels — from **L0** (no guarante
 to **L3** (a hardened build platform with strong tamper resistance) — that grades how
 trustworthy an artifact's origin story is.[^36] And **Sigstore** makes signing that artifact
 practical by replacing long-lived signing keys with "keyless," identity-based signing:
-ephemeral keys are bound to an identity, and every signing event is recorded in an immutable
-public transparency log, sidestepping the key-theft and key-management problems that made
+ephemeral keys are bound to an identity, and every signing event is recorded in an append-only,
+tamper-evident public transparency log (Rekor), sidestepping the key-theft and key-management problems that made
 traditional artifact signing so rare.[^37]
 
 Mapped onto the attack surface, the tools stop being a list and become a system: SBOMs answer
@@ -755,54 +802,54 @@ an adversary only has to find the one weak link you forgot to check.**
 
 ### Sources
 
-[^1]: OWASP Foundation, *OWASP Top Ten* project page (nonprofit stewardship; current released edition is 2025) and the canonical redirect. [owasp.org/www-project-top-ten](https://owasp.org/www-project-top-ten/), [owasp.org/Top10](https://owasp.org/Top10/).
+[^1]: OWASP Foundation, *OWASP Top Ten* project page (nonprofit stewardship; current released edition is 2025) and the canonical redirect. [owasp.org/www-project-top-ten](https://owasp.org/projects/top-ten), [owasp.org/Top10](https://top10.owasp.org/).
 
-[^2]: OWASP, *OWASP Top 10* supplemental site (release-candidate announcement, OWASP Global AppSec, Washington, D.C., November 2025). [owasptopten.org](https://www.owasptopten.org/).
+[^2]: OWASP, *OWASP Top 10:2025* (category list). [owasp.org/Top10/2025](https://top10.owasp.org/2025/).
 
-[^3]: OWASP, *OWASP Top 10:2025* (category list). [owasp.org/Top10/2025](https://owasp.org/Top10/2025/).
+[^3]: OWASP, *OWASP Top 10:2021* (category list). [owasp.org/Top10/2021](https://top10.owasp.org/2021/).
 
-[^4]: OWASP, *OWASP Top 10:2021* (category list). [owasp.org/Top10/2021](https://owasp.org/Top10/2021/).
+[^4]: OWASP, *OWASP Top 10:2025 — Introduction* (summary of changes from 2021). [owasp.org/Top10/2025/0x00_2025-Introduction](https://top10.owasp.org/2025/0x00_2025-Introduction/).
 
-[^5]: OWASP, *OWASP Top 10:2025 — Introduction* (summary of changes from 2021). [owasp.org/Top10/2025/0x00_2025-Introduction](https://owasp.org/Top10/2025/0x00_2025-Introduction/).
+[^5]: OWASP, *A01:2025 — Broken Access Control*. [top10.owasp.org](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/).
 
-[^6]: OWASP, *A01:2025 — Broken Access Control*. [owasp.org](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/).
+[^6]: OWASP, *A05:2025 — Injection*. [top10.owasp.org](https://top10.owasp.org/2025/A05_2025-Injection/).
 
-[^7]: OWASP, *A05:2025 — Injection*. [owasp.org](https://owasp.org/Top10/2025/A05_2025-Injection/).
+[^7]: OWASP, *A06:2025 — Insecure Design*. [top10.owasp.org](https://top10.owasp.org/2025/A06_2025-Insecure_Design/).
 
-[^8]: OWASP, *A06:2025 — Insecure Design*. [owasp.org](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/).
+[^8]: OWASP, *OWASP Juice Shop* project page. [owasp.org/www-project-juice-shop](https://owasp.org/projects/juice-shop).
 
-[^9]: OWASP, *OWASP Juice Shop* project page. [owasp.org/www-project-juice-shop](https://owasp.org/www-project-juice-shop/).
+[^9]: OWASP, *OWASP WebGoat* project page. [owasp.org/www-project-webgoat](https://owasp.org/projects/webgoat).
 
-[^10]: OWASP, *OWASP WebGoat* project page. [owasp.org/www-project-webgoat](https://owasp.org/www-project-webgoat/).
+[^10]: PortSwigger, *Web Security Academy*. [portswigger.net/web-security](https://portswigger.net/web-security).
 
-[^11]: PortSwigger, *Web Security Academy*. [portswigger.net/web-security](https://portswigger.net/web-security).
+[^11]: OWASP, *OWASP Cheat Sheet Series*. [cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/).
 
-[^12]: OWASP, *OWASP Cheat Sheet Series*. [cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/).
+[^12]: OWASP, *Application Security Verification Standard (ASVS)*. [owasp.org](https://owasp.org/projects/asvs).
 
-[^13]: OWASP, *Application Security Verification Standard (ASVS)*. [owasp.org](https://owasp.org/www-project-application-security-verification-standard/).
+[^13]: GitHub, *Copilot Autofix for CodeQL code scanning alerts is now generally available* (changelog, August 14, 2024) and *Found means fixed* (GitHub Blog). [github.blog](https://github.blog/changelog/2024-08-14-copilot-autofix-for-codeql-code-scanning-alerts-is-now-generally-available/).
 
-[^14]: GitHub, *Copilot Autofix for CodeQL code scanning alerts is now generally available* (changelog, August 14, 2024) and *Found means fixed* (GitHub Blog). [github.blog](https://github.blog/changelog/2024-08-14-copilot-autofix-for-codeql-code-scanning-alerts-is-now-generally-available/).
+[^14]: Google Project Zero, *From Naptime to Big Sleep: Using Large Language Models to Catch Vulnerabilities in Real-World Code* (November 1, 2024). [projectzero.google](https://projectzero.google/2024/10/from-naptime-to-big-sleep.html).
 
-[^15]: Google Project Zero, *From Naptime to Big Sleep: Using Large Language Models to Catch Vulnerabilities in Real-World Code* (October 2024). [projectzero.google](https://projectzero.google/2024/10/from-naptime-to-big-sleep.html).
-
-[^16]: Google, *Google's latest AI security announcements* (July 2025) — the originating
+[^15]: Google, *Google's latest AI security announcements* (July 2025) — the originating
     announcement that Big Sleep, working from Google Threat Intelligence, identified
     CVE-2025-6965 (SQLite, CVSS 7.2) before in-the-wild exploitation; Google characterizes
     it as the first time an AI agent directly foiled an imminent exploit.
     [blog.google](https://blog.google/innovation-and-ai/technology/safety-security/cybersecurity-updates-summer-2025/).
     CVE record: [nvd.nist.gov](https://nvd.nist.gov/vuln/detail/CVE-2025-6965).
 
-[^17]: usestrix/strix — GitHub repository and README (Apache-2.0; autonomous AI penetration-testing agents; self-description and ethics statement). [github.com/usestrix/strix](https://github.com/usestrix/strix).
+[^16]: usestrix/strix — GitHub repository and README (Apache-2.0; autonomous AI penetration-testing agents; self-description and ethics statement). [github.com/usestrix/strix](https://github.com/usestrix/strix).
 
-[^18]: Help Net Security, *Strix: Open-source AI agents for penetration testing* (November 17, 2025). [helpnetsecurity.com](https://www.helpnetsecurity.com/2025/11/17/strix-open-source-ai-agents-penetration-testing/).
+[^17]: Help Net Security, *Strix: Open-source AI agents for penetration testing* (November 17, 2025). [helpnetsecurity.com](https://www.helpnetsecurity.com/2025/11/17/strix-open-source-ai-agents-penetration-testing/).
 
-[^19]: Thomas G. Hastings, *Combating Source Poisoning and Next-Generation Software Supply Chain Attacks Using Education, Tools, and Techniques*, Ph.D. dissertation, University of Colorado Colorado Springs (2024). [archives.mountainscholar.org](https://archives.mountainscholar.org/digital/api/collection/p17393coll24/id/52273/download).
+[^18]: Thomas G. Hastings, *Combating Source Poisoning and Next-Generation Software Supply Chain Attacks Using Education, Tools, and Techniques*, Ph.D. dissertation, University of Colorado Colorado Springs (2024).
 
-[^20]: Black Duck, *2026 Open Source Security and Risk Analysis (OSSRA) Report* (February 2026). [blackduck.com](https://www.blackduck.com/content/dam/black-duck/en-us/reports/rep-ossra.pdf).
+[^19]: Black Duck, *2026 Open Source Security and Risk Analysis (OSSRA) Report* (February 2026). [blackduck.com](https://www.blackduck.com/content/dam/black-duck/en-us/reports/rep-ossra.pdf).
 
-[^21]: Nusrat Zahan et al., *What Are Weak Links in the npm Supply Chain?*, arXiv:2112.10165 (2022; ICSE-SEIP 2022). [arxiv.org/abs/2112.10165](https://arxiv.org/abs/2112.10165).
+[^20]: Nusrat Zahan et al., *What Are Weak Links in the npm Supply Chain?*, arXiv:2112.10165 (2022; ICSE-SEIP 2022). [arxiv.org/abs/2112.10165](https://arxiv.org/abs/2112.10165).
 
-[^22]: OWASP, *A03:2025 — Software Supply Chain Failures*. [owasp.org](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/).
+[^21]: Markus Zimmermann, Cristian-Alexandru Staicu, Cam Tenny, and Michael Pradel, *Small World with High Risks: A Study of Security Threats in the npm Ecosystem*, 28th USENIX Security Symposium (2019). [usenix.org](https://www.usenix.org/conference/usenixsecurity19/presentation/zimmerman).
+
+[^22]: OWASP, *A03:2025 — Software Supply Chain Failures*. [top10.owasp.org](https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/).
 
 [^23]: MALUS — *"Finally, liberation from open source license obligations"* (satirical site). [malus.sh](https://malus.sh/). A parody of AI "clean-room" services claiming to launder open-source licensing obligations; accessed 2026.
 
@@ -822,9 +869,9 @@ an adversary only has to find the one weak link you forgot to check.**
 
 [^31]: OpenSSF, *Scorecard* (eighteen automated security checks for open-source projects). [scorecard.dev](https://scorecard.dev/).
 
-[^32]: OWASP, *Dependency-Check* (free SCA tool). [owasp.org](https://owasp.org/www-project-dependency-check/).
+[^32]: OWASP, *Dependency-Check* (free SCA tool). [owasp.org](https://owasp.org/projects/dependency-check).
 
-[^33]: OWASP, *Dependency-Track* (continuous SBOM-based component-analysis platform). [owasp.org](https://owasp.org/www-project-dependency-track/).
+[^33]: OWASP, *Dependency-Track* (continuous SBOM-based component-analysis platform). [owasp.org](https://owasp.org/projects/dependency-track).
 
 [^34]: CycloneDX, OWASP/Ecma International Bill of Materials standard (ECMA-424). [cyclonedx.org](https://cyclonedx.org/).
 
@@ -834,15 +881,15 @@ an adversary only has to find the one weak link you forgot to check.**
 
 [^37]: Sigstore, documentation on keyless, identity-based signing (cosign, Fulcio, Rekor). [docs.sigstore.dev](https://docs.sigstore.dev/).
 
-[^38]: Google Cloud, *Software supply chain threats* (attack vectors mapped across source, build, dependency, and deployment). [cloud.google.com](https://cloud.google.com/software-supply-chain-security/docs/attack-vectors).
+[^38]: Google Cloud, *Software supply chain threats* (attack vectors mapped across source, build, dependency, and deployment). [docs.cloud.google.com](https://docs.cloud.google.com/software-supply-chain-security/docs/attack-vectors).
 
 [^39]: OpenSSF, *Developing Secure Software* (LFD121), free online course with certificate. [openssf.org/training/courses](https://openssf.org/training/courses/).
 
 [^40]: NIST, *Secure Software Development Framework (SSDF) Version 1.1*, Special Publication 800-218 (February 2022). [csrc.nist.gov](https://csrc.nist.gov/pubs/sp/800/218/final).
 
-[^41]: OWASP, *A09:2025 — Security Logging and Alerting Failures*. [owasp.org](https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/).
+[^41]: OWASP, *A09:2025 — Security Logging and Alerting Failures*. [top10.owasp.org](https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/).
 
-[^42]: OWASP, *A10:2025 — Mishandling of Exceptional Conditions*. [owasp.org](https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/).
+[^42]: OWASP, *A10:2025 — Mishandling of Exceptional Conditions*. [top10.owasp.org](https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/).
 
 ---
 

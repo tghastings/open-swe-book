@@ -1,4 +1,4 @@
-# Sprint Report <1–4> — <Team / Project Name>
+# Sprint Report [1–4] — [Team / Project Name]
 
 > **How to use this template.** Copy this file into your repository (for example,
 > `docs/sprint-2.md`), delete these instruction blockquotes, and fill in every _italic
@@ -43,7 +43,7 @@ completed per sprint — track it, don't spin it._
 
 ## 4. Quality
 
-_See Chapters 9–10._
+_See Chapters 9–10; for dependency scans, Chapter 11 and §14.6._
 
 - **CI status:** _passing? link to the pipeline_
 - **Coverage:** _target and current number_
@@ -56,7 +56,7 @@ _See Chapters 9–10._
 
 - **Sprint tag pushed:** _e.g. `sprint2` — verify it is checkout-able on the remote_
 - **Acceptance criteria on cards:** _Gherkin scenarios present and demoable? (yes/no)_
-- **AI use documented:** _README section current, with transcript links for each assist_
+- **AI use documented:** _README section current: where AI assisted and how each result was verified_
 - **Customer touchpoints this sprint:** _planning meeting date + channel posts (URL)_
 
 ## 5. Scopes and hill chart

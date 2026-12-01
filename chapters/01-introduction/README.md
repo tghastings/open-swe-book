@@ -57,7 +57,7 @@ weight of the system's own complexity.
 
 **Company B** spends the first two weeks talking to clinic staff, writing a handful of
 user stories, sketching a modular architecture, and setting up automated tests and code
-review. Their first demo comes a week later than Company A's. But by the third month
+review. Their first demo comes a week later than Company A's. But after the third month
 the two teams look nothing alike: new engineers are productive in days, changes are
 localized, and a failing test usually catches a regression before it reaches a user.
 
@@ -81,9 +81,10 @@ Her team's discipline paid off in the most public way imaginable. Minutes before
 Apollo 11 lunar landing, the guidance computer was flooded with unexpected input and
 began running out of capacity, throwing alarms. Because the software had been engineered
 with **priority scheduling** — the ability to shed low-priority work and keep the tasks
-that mattered most for landing — it recovered instead of crashing, and the landing
+that mattered most for landing — each overload triggered a software restart that rebuilt
+only the restart-protected guidance jobs and dropped the rest. The landing
 proceeded.[^3] A design decision made long before launch, against a failure no one could
-fully predict, saved the mission. It remains one of the clearest early demonstrations of
+fully predict, helped save the mission. It remains one of the clearest early demonstrations of
 what disciplined software design can do for a project.
 
 The rest of the industry was learning similar lessons. Through the 1960s,
@@ -97,12 +98,12 @@ developed like an engineering discipline, with deliberate methods, rather than b
 programming and heroics.[^5]
 
 What ultimately answered the crisis, though, was not a fixed body of rules like a
-building code. Software turned out to be too changeable for that. The discipline
-eventually adopted an **empirical** approach modeled on experimental science. Iterate in small
+building code. Software turned out to be too changeable for that. Dave Farley argues that
+what works is an **empirical** approach modeled on experimental science: iterate in small
 steps, seek fast **feedback**, prefer **incremental** progress you can evaluate, run
 **experiments** when you are unsure, and let measured evidence — not opinion or
-authority — settle the argument. Modern writers such as Dave Farley frame the effective
-software engineer as this kind of scientist.[^6] Keep that framing in mind
+authority — settle the argument. In his framing, the effective software engineer is this
+kind of scientist.[^6] Keep that framing in mind
 in Chapter 2: every process you will learn about there — Scrum's sprints, XP's tests, the
 spiral's risk-driven loops — is an institutionalized version of the same iterate,
 measure, and adjust cycle.
@@ -171,8 +172,8 @@ Software is also unusually complex among engineered artifacts for structural rea
 - It is **invisible** — you cannot see its shape, so you rely on models and diagrams.[^7]
 - It is **discrete** — a one-character change can flip behavior completely; there is no
   "small error → small effect" safety net that continuous physical systems enjoy.
-- It is **changed constantly** — a bridge is designed once; software is redesigned every
-  sprint.
+- It is **changed constantly** — a bridge is mostly designed once; software can be
+  redesigned every sprint.
 
 ### 1.3.2 Architecture: Dealing with Program Complexity
 
@@ -227,8 +228,9 @@ do. No single technique suffices, which is why Chapters 9 and 10 are complementa
 expect. It cannot prove the absence of defects — as Dijkstra, a pioneer in computing
 and mathematics, observed, testing shows the *presence* of bugs, never their absence[^8] —
 but a well-designed test suite makes it *unlikely* that a serious fault survives, and
-it makes change safe by catching regressions. Testing is important enough that Chapter 10
-is devoted to it, including how to decide when you have tested *enough* (coverage).
+it makes change safer by catching regressions in the behavior it exercises. Testing is
+important enough that Chapter 10 is devoted to it, including how to decide when you have
+tested *enough* (coverage).
 
 ### 1.4.3 Black-Box and White-Box Testing
 
@@ -285,14 +287,16 @@ decision instead of a once-a-year event.
 
 Software runs medical devices, cars, elections, and financial systems. Engineering
 decisions are therefore **ethical** decisions, and "I was just implementing the spec" is
-not a defense. This section grounds that claim in three cases.
+not a defense. This section grounds that claim in two cases.
 
 ### 1.6.1 Case Study: The Volkswagen Emissions Scandal
 
-In 2015, regulators discovered that Volkswagen diesel vehicles contained a **defeat
+In 2015, regulators determined that Volkswagen diesel vehicles contained a **defeat
 device**: software that detected when the car was being emissions-tested (from steering,
 speed, and time patterns) and switched to a cleaner, lower-performance mode *only during
-the test*. On the road, the cars emitted many times the legal limit of nitrogen oxides.[^9]
+the test*. On the road, the cars emitted many times the legal limit of nitrogen oxides.
+That gap came to regulators' attention in 2014, when independent university researchers
+measured emissions from two of the cars in use on the road and published the results.[^9]
 
 The software worked *exactly as designed* — and that is the problem. This was no mere testing failure — it was a *requirement* that should never have
 been implemented. Engineers wrote that code. **A system can satisfy its specification
@@ -375,9 +379,13 @@ The others are worth your attention even so, because some lessons only appear in
 contrast: information hiding looks different as a Java interface, a Go implicit
 interface, Ruby duck typing, and a TypeScript `interface`; the same unit tests read
 differently in pytest, JUnit, `node:test`, `go test`, and Minitest — and each difference says something about
-the language's design. Every snippet is a real program, kept as a runnable file with a
-test in the book's repository and exercised by continuous integration, so the examples
-cannot silently rot. And when an example is *supposed* to fail — a type fault the
+the language's design. Nearly every snippet is also a runnable file with a test in the
+book's [`code/` directory](https://github.com/tghastings/open-swe-book/tree/main/code), and
+continuous integration runs those files whenever that directory changes, so an example that
+breaks gets noticed. The copy on the page is synced to its file by hand, though, some tabs
+print an excerpt and leave the imports and the entry point to the file, and a few files swap
+in small stand-ins for third-party libraries, so treat the `code/` file as the tested
+version. And when an example is *supposed* to fail — a type fault the
 compiler rejects in Chapter 9 — the error message printed beside it is the compiler's
 actual output, not a paraphrase.
 
@@ -403,7 +411,7 @@ technique in this book earns its place by answering one of them.
 
 [^7]: Frederick P. Brooks, Jr., *No Silver Bullet: Essence and Accidents of Software Engineering*, Computer 20(4), pp. 10–19 (1987). [doi.org](https://doi.org/10.1109/MC.1987.1663532).
 
-[^8]: Edsger W. Dijkstra, *Notes on Structured Programming*, EWD249, p. 7 (1970). [cs.utexas.edu](https://www.cs.utexas.edu/users/EWD/ewd02xx/EWD249.PDF).
+[^8]: Edsger W. Dijkstra, *Notes on Structured Programming*, EWD249, p. 7 (1970). [cs.utexas.edu](https://www.cs.utexas.edu/~EWD/ewd02xx/EWD249.PDF).
 
 [^9]: U.S. Environmental Protection Agency, *Notice of Violation to Volkswagen AG* (Sept. 18, 2015). [epa.gov](https://www.epa.gov/vw).
 

@@ -1,4 +1,4 @@
-# Idea Pitch — <Working Title>
+# Idea Pitch — [Working Title]
 
 > **How to use this template.** Copy this file into your team's repository (for example,
 > `docs/pitches/pitch-court-scheduler.md`), delete these instruction blockquotes, and

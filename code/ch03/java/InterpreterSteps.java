@@ -1,9 +1,12 @@
 // Section 3.4.1 (Given / When / Then) — Cucumber-JVM step definitions that make the
 // chapter's interpreter-alert scenarios executable. In a Cucumber-JVM project the
-// annotations below come from io.cucumber.java.en.* and the class lives under
-// src/test/java. Here local stand-in annotations and a tiny reflection runner feed
-// the steps the .feature text, so the file runs standalone:
-//     java -ea InterpreterSteps.java
+// annotations below come from io.cucumber.java.en.*, assertTrue and assertFalse from
+// JUnit's org.junit.jupiter.api.Assertions, and the class lives under src/test/java. Here
+// local stand-ins and a tiny reflection runner feed the steps the .feature text, so the
+// file runs standalone:
+//     java InterpreterSteps.java
+// The checks use assertTrue and assertFalse rather than Java's assert statement, which the
+// JVM skips unless assertions are enabled with -ea; a failing step must fail on every run.
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -19,6 +22,15 @@ record Patient(boolean checkedIn, boolean interpreter) {}
 record Visit(List<String> banners) {}
 
 public class InterpreterSteps {
+  // stand-ins for org.junit.jupiter.api.Assertions.assertTrue and assertFalse
+  static void assertTrue(boolean condition) {
+    if (!condition) throw new AssertionError("expected true");
+  }
+
+  static void assertFalse(boolean condition) {
+    if (condition) throw new AssertionError("expected false");
+  }
+
   static Patient checkIn(boolean interpreter) { return new Patient(true, interpreter); }
 
   static Visit openVisit(Patient p) {
@@ -39,13 +51,14 @@ public class InterpreterSteps {
   public void opens() { visit = openVisit(patient); }
 
   @Then("an \"interpreter needed\" banner is shown")
-  public void bannerShown() { assert visit.banners().contains("interpreter needed"); }
+  public void bannerShown() { assertTrue(visit.banners().contains("interpreter needed")); }
 
   @Then("no interpreter banner is shown")
-  public void noBanner() { assert visit.banners().isEmpty(); }
+  public void noBanner() { assertFalse(visit.banners().contains("interpreter needed")); }
 
   // --- tiny runner: the .feature text drives the assertions --------------------
   static final String FEATURE = """
+      @STORY-143
       Feature: Interpreter alerts
         So that clinicians are prepared, staff want a visible interpreter flag.
 

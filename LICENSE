@@ -1,4 +1,4 @@
-Copyright (c) 2026 The open contributors of this repository.
+Copyright (c) 2026 Thomas Hastings.
 
 ================================================================================
 DUAL LICENSE
@@ -35,8 +35,8 @@ A human-readable summary (not a substitute for the license) is at:
   https://creativecommons.org/licenses/by-sa/4.0/
 
 Suggested attribution:
-  "Software Engineering — Principles & Practices", by the open contributors of
-  this repository, licensed under CC BY-SA 4.0.
+  "Software Engineering: Standing on the Shoulders of Giants", by Thomas
+  Hastings, licensed under CC BY-SA 4.0.
 
 ================================================================================
 MIT License (code snippets and example programs)
@@ -68,7 +68,7 @@ This is an independent open educational resource. It follows the topic
 progression of the ACM/IEEE software-engineering curriculum guidelines. Except for
 clearly attributed quotations and the linked external resources, the explanatory
 text, examples, and figures in this repository are original works of its
-contributors and are not reproduced from any copyrighted textbook. Any quoted
-material (for example, the briefly quoted o16g manifesto in Chapter 11) is
+author and contributors and are not reproduced from any copyrighted textbook. Any quoted
+material (for example, the briefly quoted o16g manifesto in Chapter 13) is
 attributed to its source, and third-party resources linked from the `resources.md`
 files and the curriculum map remain under their own licenses.

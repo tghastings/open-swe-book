@@ -14,21 +14,23 @@ class WebSocketTransport {             // infrastructure, conforming from below.
   deliver(to, body) { this.socket.send(`${to}:${body}`); } // any deliver()-shaped
 }                                                          // object will do.
 
-class FakeTransport extends Array {    // a two-line test double
-  deliver(to, body) { this.push([to, body]); }
+class FakeTransport {                  // a tiny test double
+  sent = [];
+  deliver(to, body) { this.sent.push([to, body]); }
 }
 
 const fake = new FakeTransport();
 new MessageRouter(fake).route({ to: "eloise", body: "you are on call" });
-assert.deepStrictEqual([...fake], [["eloise", "you are on call"]]);
+assert.deepStrictEqual(fake.sent, [["eloise", "you are on call"]]);
 
 // The real implementation conforms too — fed a stand-in socket here so the
 // file runs without a network.
-class RecordingSocket extends Array {
-  send(data) { this.push(data); }
+class RecordingSocket {
+  sent = [];
+  send(data) { this.sent.push(data); }
 }
 const sock = new RecordingSocket();
 new MessageRouter(new WebSocketTransport(sock)).route({ to: "eloise", body: "hi" });
-assert.deepStrictEqual([...sock], ["eloise:hi"]);
+assert.deepStrictEqual(sock.sent, ["eloise:hi"]);
 
 console.log("fake and websocket transports both satisfy MessageRouter: OK");

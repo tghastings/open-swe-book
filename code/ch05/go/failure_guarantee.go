@@ -1,31 +1,41 @@
 // Chapter 5, §5.3.1 — the failure postcondition of "Withdraw Cash from ATM" as a test:
-// no money out without a matching debit, even when the authorization link drops (B1).
+// when the authorization reply is lost (B1), no cash leaves the machine and any debit the
+// bank may have recorded is queued for reversal.
 package main
 
 import (
 	"errors"
 	"fmt"
+	"slices"
 )
 
-type LostLinkBank struct{ debits []int }           // the fake — the link drops at step 8
-func (b *LostLinkBank) authorize(amount int) error { return errors.New("link lost") }
+type LostReplyBank struct{ debits []int } // the fake — records a debit, then the reply is lost
+func (b *LostReplyBank) authorize(amount int) error {
+	b.debits = append(b.debits, amount)
+	return errors.New("link lost")
+}
 
-type Atm struct{ dispensed int }   // cash actually dispensed
+type Atm struct {
+	dispensed int   // cash actually dispensed
+	reversals []int // unconfirmed authorizations queued for reversal
+}
+
 func (a *Atm) dispense(amount int) { a.dispensed += amount }
 
-func withdraw(atm *Atm, bank *LostLinkBank, amount int) { // steps 8–11 of the basic flow
+func withdraw(atm *Atm, bank *LostReplyBank, amount int) { // steps 8–11 of the basic flow
 	if err := bank.authorize(amount); err != nil {
-		return // B1 — cancel, return the card
+		atm.reversals = append(atm.reversals, amount) // B1 — outcome unknown: queue a reversal,
+		return                                        // dispense nothing, return the card
 	}
 	atm.dispense(amount)
-	bank.debits = append(bank.debits, amount)
 }
 
 func main() {
-	atm, bank := &Atm{}, &LostLinkBank{}
+	atm, bank := &Atm{}, &LostReplyBank{}
 	withdraw(atm, bank, 200)
-	if atm.dispensed != 0 || len(bank.debits) != 0 { // the failure postcondition, verbatim
+	// the failure postcondition: no cash out, and every possible debit is queued for reversal
+	if atm.dispensed != 0 || !slices.Equal(atm.reversals, bank.debits) {
 		panic("failure postcondition violated")
 	}
-	fmt.Println("failure guarantee holds: no cash dispensed, no debit recorded")
+	fmt.Println("failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal")
 }

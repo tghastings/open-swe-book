@@ -13,7 +13,8 @@ them with your team, in order, across the term. Each maps to a deliverable in th
    falls behind. Commit it to your repository's README.
 2. **[team]** Brainstorm five project ideas. For each, note the primary user and the one
    problem it solves. Pick one and write two sentences on why it is *feasible in a term*
-   and *worth doing*.
+   and *worth doing*. (Under the [two-week-sprint variant](two-week-sprints.md), the idea
+   you pick becomes your pitch, and another team builds it.)
 
 ## Weeks 3–4 — Proposal
 

@@ -16,6 +16,8 @@ end
 def fetch_appointments(base_url)
   resp = Net::HTTP.get_response(URI(base_url + "/appointments"))
   resp.is_a?(Net::HTTPSuccess) ? resp.body : []  # fallback: empty schedule
+rescue SocketError, SystemCallError    # no connection: same fallback
+  []
 end
 
 port = stub.addr[1]

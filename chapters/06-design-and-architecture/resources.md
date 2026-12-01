@@ -1,6 +1,6 @@
 # Chapter 6 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types: 📘 open
+Free or openly accessible materials that reinforce this chapter. Types: 📘 open
 text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are noted where known; when a
 resource is free to read but not openly relicensable, it is marked *free to read*.
 
@@ -8,13 +8,14 @@ resource is free to read but not openly relicensable, it is marked *free to read
 
 - 🎓 **MIT 6.031 — Software Construction (specs, ADTs, abstraction functions)** —
   [web.mit.edu/6.031](http://web.mit.edu/6.031/). The readings on *specifications*,
-  *abstract data types*, and *abstraction functions & rep invariants* are the best free
-  treatment of information hiding and interface design anywhere. *License:* course
-  materials under **CC BY-SA** (see the site footer).
+  *abstract data types*, and *abstraction functions & rep invariants* are a thorough free
+  treatment of information hiding and interface design, and they cover coupling
+  and cohesion implicitly through spec strength and representation independence.
+  *License:* course materials under **CC BY-SA 4.0** (see the site footer).
 - 📘 **Software Engineering at Google** — [abseil.io/resources/swe-book](https://abseil.io/resources/swe-book).
   Especially the chapters on *dependencies*, *large-scale change*, and *deprecation*, which
-  show coupling, modularity, and "design for change" at industrial scale. *License:* free to
-  read online; individual figures **CC BY 4.0** (see the book's front matter).
+  show coupling, modularity, and "design for change" at industrial scale. *License:*
+  **CC BY-NC-ND 4.0** (free to read; no derivatives).
 - 📄 **D. L. Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules"**
   (1972) — the paper that introduced information hiding. Official abstract page:
   [dl.acm.org/doi/10.1145/361598.361623](https://dl.acm.org/doi/10.1145/361598.361623);
@@ -33,19 +34,14 @@ resource is free to read but not openly relicensable, it is marked *free to read
   Clear, illustrated explanations of coupling smells and the principles behind low
   coupling / high cohesion. *License:* free to read; content is the site's own (not openly
   relicensable).
-- 📘 **MIT 6.005/6.031 "Reading: Designing specifications / Abstraction"** —
-  [web.mit.edu/6.031](http://web.mit.edu/6.031/) (see the *Specifications* and
-  *Abstraction Functions & Rep Invariants* readings). Covers cohesion and coupling
-  implicitly through spec strength and representation independence. *License:* **CC BY-SA**.
 - 📄 **W. P. Stevens, G. J. Myers, and L. L. Constantine, "Structured Design"**, *IBM
   Systems Journal* 13(2), 1974 — the paper that introduced coupling and cohesion (§6.2.2).
   Official page: [dl.acm.org/doi/10.1147/sj.132.0115](https://dl.acm.org/doi/10.1147/sj.132.0115).
   *License:* IBM and ACM copyright, *free to read* via .edu mirrors.
 - 📄 **E. Yourdon and L. L. Constantine, *Structured Design: Fundamentals of a Discipline
-  of Computer Program and Systems Design*** (1979) — the book-length treatment of the
-  coupling and cohesion ladders used in §6.2.2. Borrowable scan:
-  [archive.org](https://archive.org/details/Structured_Design_Edward_Yourdon_Larry_Constantine).
-  *License:* commercial book; *free to borrow* via the Internet Archive.
+  of Computer Program and Systems Design*** (Prentice-Hall, 1979) — the book-length
+  treatment of the coupling and cohesion ladders used in §6.2.2. *License:* commercial
+  book, still in copyright. Check your library for the full text.
 - 📄 **R. C. Martin, "Design Principles and Design Patterns"** (2000) — the paper that
   collected the five principles later known as SOLID (§6.2.3).
   [Archived PDF](https://web.archive.org/web/20030416004136/http://www.objectmentor.com/resources/articles/Principles_and_Patterns.PDF)
@@ -95,26 +91,20 @@ resource is free to read but not openly relicensable, it is marked *free to read
   standard is paid; the overview page is *free to read*.
 - 📘 **Software Architecture in Practice / SEI resources** — L. Bass, P. Clements, and
   R. Kazman's book (4th ed. 2021,
-  [insights.sei.cmu.edu](https://insights.sei.cmu.edu/library/software-architecture-in-practice-fourth-edition/))
-  defines architecture as the set of structures needed to reason about a system and names
-  the module / component-and-connector / allocation structure families (§6.1.1, §6.4.2);
-  the Software Engineering Institute also publishes free technical reports on *views and
+  [sei.cmu.edu](https://www.sei.cmu.edu/library/software-architecture-in-practice-fourth-edition/))
+  defines architecture as the set of structures needed to reason about a system, names
+  the module / component-and-connector / allocation structure families (§6.1.1, §6.4.2),
+  and is the standard treatment of quality-attribute scenarios (§6.1.4); publisher page:
+  [informit.com](https://www.informit.com/store/software-architecture-in-practice-9780136886099).
+  The Software Engineering Institute also publishes free technical reports on *views and
   beyond* and *architecture documentation* at
-  [resources.sei.cmu.edu](https://resources.sei.cmu.edu/library/). *License:* book is
+  [sei.cmu.edu](https://www.sei.cmu.edu/library/). *License:* book is
   commercial; SEI reports are free to download (U.S. government–funded FFRDC reports).
 - 📘 **"Shape Up," Ryan Singer (Basecamp), chs. "Principles of Shaping" and "Find the
   Elements"** — shaped work as rough / solved / bounded, breadboarding
   (places/affordances/connections), fat-marker sketches, and designing at the right
   fidelity (used in §6.1.2). <https://basecamp.com/shapeup/1.1-chapter-02> ·
   <https://basecamp.com/shapeup/1.3-chapter-04> · *Free to read online; © Basecamp.*
-
-## Quality-attribute scenarios
-
-- 📘 **"Software Architecture in Practice" (4th ed.), Bass, Clements & Kazman** — the
-  standard treatment of quality-attribute scenarios (§6.1.4) and architecture evaluation.
-  <https://www.informit.com/store/software-architecture-in-practice-9780136886099>.
-  *License:* commercial book; the sample chapters and companion material on the publisher
-  and SEI sites are *free to read*.
 
 ## License note
 

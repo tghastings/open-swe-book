@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run every code example in every language. Exit nonzero if anything that
-# should pass fails, or anything that should FAIL (the ch08 type-fault demos)
+# should pass fails, or anything that should FAIL (the ch09 type-fault demos)
 # unexpectedly compiles. Run from the book/code directory. Used by CI
 # (.github/workflows/code-tests.yml) and locally.
 set -u
@@ -23,7 +23,7 @@ for f in */javascript/*.js; do
 done
 
 # --- TypeScript: type-check with tsc, run via node (Node >=22.6 strips types).
-# The ch08 examples are type-fault demos and MUST fail tsc (like the Go/Java
+# The ch09 type-fault examples MUST fail tsc (like the Go/Java
 # compile-fault demos); every other .ts must type-check clean and run.
 TSC=""
 for c in ./node_modules/.bin/tsc /tmp/node_modules/.bin/tsc "$(command -v tsc 2>/dev/null)"; do
@@ -45,7 +45,7 @@ tscheck() {  # tscheck <file> ; 0 = type-checks clean (or tsc/@types absent)
 for f in */typescript/*.ts; do
   [ -e "$f" ] || continue
   case "$f" in
-    ch08/typescript/line_total.ts|ch08/typescript/applyDiscount.ts)
+    ch09/typescript/line_total.ts|ch09/typescript/applyDiscount.ts)
       # type-fault demo: tsc MUST reject it
       if tscheck "$f"; then bad "expected tsc error missing: $f"; else ok; fi ;;
     *)
@@ -60,7 +60,14 @@ for f in */ruby/*.rb; do
   ruby "$f" >/dev/null 2>&1 && ok || bad "ruby $f"
 done
 
-# --- Go: test modules run `go test`; plain files run `go run`; the ch08
+# --- Bash (the ch07 pipeline sample). pipefail makes a failing stage, such as
+# a missing data file, fail the sample. --------------------------------------
+for f in */bash/*.sh; do
+  [ -e "$f" ] || continue
+  bash -o pipefail "$f" >/dev/null 2>&1 && ok || bad "bash $f"
+done
+
+# --- Go: test modules run `go test`; plain files run `go run`; the ch09
 # type-fault demo MUST fail to compile with the documented message. ----------
 for d in */go; do
   [ -d "$d" ] || continue

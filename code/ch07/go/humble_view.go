@@ -21,7 +21,7 @@ type InvoiceWidget struct{}
 
 func (w InvoiceWidget) Render(invoice Invoice, today time.Time) string {
 	text := invoice.PatientName
-	if !invoice.Paid && today.Sub(invoice.SentOn).Hours() > 30*24 {
+	if !invoice.Paid && int(today.Sub(invoice.SentOn).Hours()/24) > 30 {
 		text += " — OVERDUE" // a business rule, trapped on screen
 	}
 	return text
@@ -31,7 +31,7 @@ func (w InvoiceWidget) Render(invoice Invoice, today time.Time) string {
 
 // the rule, extracted where tests reach it
 func isOverdue(invoice Invoice, today time.Time) bool {
-	return !invoice.Paid && today.Sub(invoice.SentOn).Hours() > 30*24
+	return !invoice.Paid && int(today.Sub(invoice.SentOn).Hours()/24) > 30
 }
 
 type InvoiceViewModel struct{ Text string }

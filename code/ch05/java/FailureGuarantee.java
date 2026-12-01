@@ -1,26 +1,38 @@
 // Chapter 5, §5.3.1 — the failure postcondition of "Withdraw Cash from ATM" as a test:
-// no money out without a matching debit, even when the authorization link drops (B1).
+// when the authorization reply is lost (B1), no cash leaves the machine and any debit the
+// bank may have recorded is queued for reversal.
+import java.util.ArrayList;
+import java.util.List;
+
 public class FailureGuarantee {
-  static class LostLinkBank {               // the fake — the link drops at step 8
-    java.util.List<Integer> debits = new java.util.ArrayList<>();
-    void authorize(int amount) { throw new IllegalStateException("link lost"); }
+  static class LostReplyBank {              // the fake — records a debit, then the reply is lost
+    List<Integer> debits = new ArrayList<>();
+    void authorize(int amount) {
+      debits.add(amount);
+      throw new IllegalStateException("link lost");
+    }
   }
   static class Atm {
-    int dispensed = 0;
+    int dispensed = 0;                      // cash actually dispensed
+    List<Integer> reversals = new ArrayList<>();  // unconfirmed authorizations to reverse
     void dispense(int amount) { dispensed += amount; }
   }
-  static void withdraw(Atm atm, LostLinkBank bank, int amount) {  // steps 8–11
+  static void withdraw(Atm atm, LostReplyBank bank, int amount) {  // steps 8–11
     try { bank.authorize(amount); }
-    catch (IllegalStateException e) { return; }  // B1 — cancel, return the card
+    catch (IllegalStateException e) {       // B1 — outcome unknown: queue a reversal,
+      atm.reversals.add(amount);            //      dispense nothing, return the card
+      return;
+    }
     atm.dispense(amount);
-    bank.debits.add(amount);
   }
-  public static void main(String[] args) {  // run with java -ea (assertions on)
+  public static void main(String[] args) {
     Atm atm = new Atm();
-    LostLinkBank bank = new LostLinkBank();
+    LostReplyBank bank = new LostReplyBank();
     withdraw(atm, bank, 200);
-    // the failure postcondition, verbatim
-    assert atm.dispensed == 0 && bank.debits.isEmpty();
-    System.out.println("failure guarantee holds: no cash dispensed, no debit recorded");
+    // the failure postcondition: no cash out, and every possible debit is queued for reversal
+    if (atm.dispensed != 0 || !atm.reversals.equals(bank.debits)) {
+      throw new AssertionError("failure postcondition violated");
+    }
+    System.out.println("failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal");
   }
 }

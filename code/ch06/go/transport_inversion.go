@@ -8,35 +8,45 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"log"
 )
 
 type Transport interface { // owned by the application layer
-	Deliver(to, body string)
+	Deliver(to, body string) error
 }
 
 type MessageRouter struct{ transport Transport } // sees only the interface
-func (r MessageRouter) Route(message map[string]string) {
-	r.transport.Deliver(message["to"], message["body"])
+func (r MessageRouter) Route(message map[string]string) error {
+	return r.transport.Deliver(message["to"], message["body"])
 }
 
 type WebSocketTransport struct{ sock io.Writer } // infrastructure, conforming from below
-func (t WebSocketTransport) Deliver(to, body string) {
-	t.sock.Write([]byte(to + ":" + body))
+func (t WebSocketTransport) Deliver(to, body string) error {
+	_, err := t.sock.Write([]byte(to + ":" + body))
+	return err
 }
 
 // FakeTransport never says "implements Transport" — satisfying it is enough.
-type FakeTransport struct{ sent []string }       // a two-line test double
-func (t *FakeTransport) Deliver(to, body string) { t.sent = append(t.sent, to+":"+body) }
+type FakeTransport struct{ sent [][2]string } // a tiny test double
+func (t *FakeTransport) Deliver(to, body string) error {
+	t.sent = append(t.sent, [2]string{to, body})
+	return nil
+}
 
 func main() {
 	fake := &FakeTransport{}
-	MessageRouter{fake}.Route(map[string]string{"to": "eloise", "body": "you are on call"})
-	fmt.Println(fake.sent) // [eloise:you are on call]
+	err := MessageRouter{fake}.Route(map[string]string{"to": "eloise", "body": "you are on call"})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(fake.sent) // [[eloise you are on call]]
 
 	// The real implementation conforms too — fed a stand-in writer here so the
 	// file runs without a network.
 	var sock bytes.Buffer
 	router := MessageRouter{WebSocketTransport{&sock}}
-	router.Route(map[string]string{"to": "eloise", "body": "hi"})
+	if err := router.Route(map[string]string{"to": "eloise", "body": "hi"}); err != nil {
+		log.Fatal(err)
+	}
 	fmt.Println(sock.String()) // eloise:hi
 }

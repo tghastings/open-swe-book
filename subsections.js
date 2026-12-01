@@ -60,12 +60,15 @@
       frag.appendChild(li);
     });
 
+    var listEl; // the <ol> that now holds the injected links
     if (sectionOl) {
       sectionOl.insertBefore(frag, sectionOl.firstChild); // above Exercises/Resources
+      listEl = sectionOl;
     } else if (chapterLi) {
       var ol = document.createElement("ol");
       ol.className = "section";
       ol.appendChild(frag);
+      listEl = ol;
       var wrap = document.createElement("li");
       wrap.appendChild(ol);
       chapterLi.parentNode.insertBefore(wrap, chapterLi.nextElementSibling);
@@ -93,7 +96,9 @@
       }
     }
 
-    active.parentNode.addEventListener("click", function (e) {
+    // Delegate on the list the links were injected into (not the active
+    // chapter's own <li>, which does not contain them).
+    listEl.addEventListener("click", function (e) {
       var a = e.target.closest("a.subsection-link");
       if (!a) return;
       var el = document.getElementById(a.getAttribute("data-target"));

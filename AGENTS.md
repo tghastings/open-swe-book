@@ -1,8 +1,10 @@
 # AGENTS.md
 
 Instructions for AI coding agents working with this repository. Written to the
-[AGENTS.md](https://agents.md/) convention, which Claude Code, Cursor, Copilot, and others
-read — the same tool-neutral practice Chapter 13 recommends.
+[AGENTS.md](https://agents.md/) convention, which, as of November 2026, Codex, Cursor (now
+Grok Build), Copilot's agent features, and others read directly, and which Claude Code
+reads when a repository has no `CLAUDE.md` — the same tool-neutral practice Chapter 13
+recommends.
 
 This repository is **"Software Engineering: Standing on the Shoulders of Giants"** — an
 open textbook (CC BY-SA 4.0 prose, MIT code) built with [mdBook](https://rust-lang.github.io/mdBook/)
@@ -32,9 +34,11 @@ Adopt sets the standard; score measures against it.
 
 **Nothing here is tied to one vendor.** The scripts are stdlib Python 3, the rubric and
 principles are Markdown, and the file they write is `AGENTS.md` — the open convention
-(<https://agents.md/>) that Claude Code, Cursor, Copilot, Codex, Gemini CLI, Aider and
-others read. Only the folder *name* follows Claude Code's skill-discovery path; every
-other tool can run the scripts directly, or be pointed at `SKILL.md` as a prompt.
+(<https://agents.md/>). As of November 2026, Codex, Cursor (now Grok Build), and Copilot's
+agent features read it directly, Claude Code reads it when the project has no `CLAUDE.md`,
+and Gemini CLI and Aider read it once a setting names it. Only the folder *name* follows
+Claude Code's skill-discovery path; every other tool can run the scripts directly, or be
+pointed at `SKILL.md` as a prompt.
 
 ```bash
 # Claude Code — copy where skills are discovered, for one project or all
@@ -50,7 +54,8 @@ cp -r .claude/skills/repo-scorecard /path/to/your-project/tools/
 With Claude Code, ask for *"set this project up with the book's principles"* (adopt) or
 *"score this repo against the book"* (score) and it picks the skill up. With any other
 assistant, run the scripts below and hand it `rubric.md` when you want it to grade.
-No install step, no network, no API key.
+The scripts need no install step, no network, and no API key. A hosted assistant that
+runs them or grades from `rubric.md` sends what it reads to its model provider.
 
 ### Run it directly
 
@@ -59,7 +64,7 @@ The scripts also work standalone, without an agent:
 ```bash
 # ADOPT — merge the book's practices into this project's AGENTS.md.
 # Tailored to the detected stack. --file targets another tool's filename;
-# --pointer adds a redirect stub; --dry-run previews.
+# --pointer adds a one-line import file (CLAUDE.md, GEMINI.md); --dry-run previews.
 python3 .claude/skills/repo-scorecard/adopt-principles.py /path/to/your-project
 
 # SCORE — what the repo has: languages, tests, CI, linters, scanners, commit hygiene
@@ -125,10 +130,10 @@ container is watching will race it; build to `.verify` instead.
 - **Only files listed in `SUMMARY.md` are rendered.** mdBook rewrites *every* relative
   `.md` link to `.html`, so a link to a real file that is not in `SUMMARY.md` — `AGENTS.md`,
   a note under `docs/` — 404s on the website even though the file exists in the repo. Link
-  to those by absolute GitHub URL instead. **CI will not catch this**: lychee runs with
-  `--offline './**/*.md'`, validating the Markdown *source*, where the target does exist.
-  It never sees the rewrite. (It also runs with `fail: false`, so it cannot fail the build
-  regardless.) After adding any link, check the rendered output, not just the source.
+  to those by absolute GitHub URL instead. **CI catches this**: after `mdbook build`, lychee
+  checks the internal links in the built HTML (`--offline './book-output/**/*.html'`) with
+  `fail: true`, so a link that breaks in the rewrite fails the run. External URLs and
+  `#anchor` fragments are outside that check, so check those in the rendered output.
 - **No `#anchors` in `SUMMARY.md`** — mdBook fails with "Chapter file not found." Sidebar
   sub-navigation is injected at runtime by `subsections.js`.
 - **Footnotes are per-page** and numbered by first use, with no gaps. Adding or moving

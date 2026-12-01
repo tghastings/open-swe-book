@@ -1,6 +1,6 @@
 # Appendix A — Open Resources
 
-Free, open-licensed, or freely accessible materials to help your team run the semester project
+Free or openly accessible materials to help your team run the semester project
 well. Types: 📘 open text · 🎓 course · 📄 primary source/standard · 🎥 video.
 
 ## Running a team project end to end
@@ -9,8 +9,9 @@ well. Types: 📘 open text · 🎓 course · 📄 primary source/standard · �
   [saasbook.info](https://www.saasbook.info/). Berkeley's course
   materials on scoping, running, and grading agile team projects, including customer
   interaction and the iterate-toward-a-viable-product model this appendix follows. The
-  companion MOOC and slides are free to use; the textbook itself is separately licensed,
-  so link the free resources rather than copying text.
+  lecture videos and slides are free, and the site links a free personal-use PDF of the
+  textbook (a 2021 beta of the second edition). The textbook is not openly licensed, so
+  link these resources rather than copying text.
 - 🎓 **MIT 6.031 — Software Construction** —
   [web.mit.edu/6.031](https://web.mit.edu/6.031/www/). Course readings under a Creative
   Commons license; excellent for the architecture, testing, and code-quality work in the
@@ -28,9 +29,10 @@ well. Types: 📘 open text · 🎓 course · 📄 primary source/standard · �
   downloadable template set for eliciting and recording requirements and stakeholders;
   useful even if you work in user stories, as a checklist of what you might be missing.
   Check the current terms on the site before redistributing.
-- 📄 **INVEST checklist & user-story practice** — Bill Wake's original write-up is freely
-  available online; search "INVEST in good user stories Wake." A one-page test for whether
-  a story is ready to build (Chapters 3–4).
+- 📄 **INVEST checklist & user-story practice** — Bill Wake's original write-up,
+  ["INVEST in Good Stories, and SMART Tasks"](https://xp123.com/invest-in-good-stories-and-smart-tasks/)
+  (2003), is free to read on his site. A one-page test for whether a story is ready to
+  build (Chapters 3–4).
 
 ## Team effectiveness (A.1.2)
 
@@ -72,16 +74,17 @@ well. Types: 📘 open text · 🎓 course · 📄 primary source/standard · �
 
 - 📄 **ACM/IEEE-CS Computing Curricula recommendations** —
   [acm.org/education/curricula-recommendations](https://www.acm.org/education/curricula-recommendations).
-  The professional-society guidelines that recommend a substantial team project and the
-  parallel concepts/project tracks this course uses. Freely available.
+  The professional-society guidelines that recommend a significant capstone project,
+  preferably done as a team. Freely available.
 
 ## Cross-team customer models (the dual-hat swap)
 
 - 📘 **Austin Z. Henley — "The design of software engineering course projects"** —
   [austinhenley.com/blog/groupprojects.html](https://austinhenley.com/blog/groupprojects.html).
-  A practitioner-professor's survey of project-course designs, including rotating
-  customer/lead roles and mid-course team swaps — context for why separating the customer
-  from the builders matters. *Free to read.*
+  A practitioner-professor's survey of project-course designs, including two he lists as
+  untried: a role for each student that changes each sprint, such as customer or team
+  lead, and swapping students between teams to practice onboarding. The rotating customer
+  role is one alternative to the dual-hat swap. *Free to read.*
 - 📄 **"Software engineering team project courses with industrial customers: Students'
   insights on challenges and lessons learned"** (Journal of Systems and Software, 2025) —
   [sciencedirect.com](https://www.sciencedirect.com/science/article/pii/S0164121225001098).

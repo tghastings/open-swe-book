@@ -26,7 +26,7 @@ refactoring, a real repository — not just prose. Show the work, not only the a
       if length(s) > 8 then
         s <- first 8 characters of s
       end if
-      // alphanumeric check is false for the empty string
+      // alphanumeric = any Unicode letter or number; false for the empty string
       if strict and not (s is nonempty and every character of s is alphanumeric) then
         raise error with value s
       end if
@@ -46,8 +46,8 @@ refactoring, a real repository — not just prose. Show the work, not only the a
     		return new(string), nil // ""
     	}
     	t := strings.ReplaceAll(strings.ToUpper(strings.TrimSpace(*s)), "-", "")
-    	if len(t) > 8 {
-    		t = t[:8]
+    	if r := []rune(t); len(r) > 8 { // count characters, not bytes
+    		t = string(r[:8])
     	}
     	if strict && !isAlnum(t) {
     		return nil, fmt.Errorf("invalid code: %q", t)
@@ -57,7 +57,7 @@ refactoring, a real repository — not just prose. Show the work, not only the a
 
     func isAlnum(s string) bool { // alnum check: nonempty, all letters/digits
     	for _, r := range s {
-    		if !unicode.IsLetter(r) && !unicode.IsDigit(r) {
+    		if !unicode.IsLetter(r) && !unicode.IsNumber(r) {
     			return false
     		}
     	}
@@ -68,9 +68,9 @@ refactoring, a real repository — not just prose. Show the work, not only the a
     ```java
     static String normCode(String s, boolean strict) {
       if (s == null) return strict ? null : "";
-      s = s.strip().toUpperCase().replace("-", "");
-      if (s.length() > 8) s = s.substring(0, 8);
-      boolean alnum = !s.isEmpty() && s.chars().allMatch(Character::isLetterOrDigit);
+      s = s.strip().toUpperCase(Locale.ROOT).replace("-", "");
+      if (s.codePointCount(0, s.length()) > 8) s = s.substring(0, s.offsetByCodePoints(0, 8));
+      boolean alnum = s.matches("[\\p{L}\\p{N}]+");
       if (strict && !alnum) throw new IllegalArgumentException(s);
       return s.isEmpty() ? (strict ? null : "") : s;
     }
@@ -78,9 +78,9 @@ refactoring, a real repository — not just prose. Show the work, not only the a
 
     ```javascript
     function normCode(s, strict = false) {
-      if (s === null) return strict ? null : "";
+      if (s == null) return strict ? null : "";
       s = s.trim().toUpperCase().replaceAll("-", "");
-      if (s.length > 8) s = s.slice(0, 8);
+      if ([...s].length > 8) s = [...s].slice(0, 8).join("");
       if (strict && !/^[\p{L}\p{N}]+$/u.test(s)) throw new RangeError(s);
       return s || (strict ? null : "");
     }
@@ -103,20 +103,28 @@ refactoring, a real repository — not just prose. Show the work, not only the a
       return strict ? nil : "" if s.nil?
       s = s.strip.upcase.delete("-")
       s = s[0, 8] if s.length > 8
-      raise ArgumentError, s if strict && s !~ /\A[[:alnum:]]+\z/
+      raise ArgumentError, s if strict && s !~ /\A[\p{L}\p{N}]+\z/
       s.empty? ? (strict ? nil : "") : s
     end
     ```
 
     ```typescript
     function normCode(s: string | null, strict: boolean = false): string | null {
-      if (s === null) return strict ? null : "";
+      if (s == null) return strict ? null : "";
       s = s.trim().toUpperCase().replaceAll("-", "");
-      if (s.length > 8) s = s.slice(0, 8);
+      if ([...s].length > 8) s = [...s].slice(0, 8).join("");
       if (strict && !/^[\p{L}\p{N}]+$/u.test(s)) throw new RangeError(s);
       return s || (strict ? null : "");
     }
     ```
+
+    All six tabs count length in characters (code points) and accept any Unicode letter or
+    number as alphanumeric, so on printable ASCII input (plus tabs and line breaks) they
+    agree on every input class below. They can still differ on other input, because each
+    language has its own whitespace and case-mapping rules (Java's and Ruby's `strip` keep
+    a non-breaking space that the other four tabs trim, and Go's `ToUpper` leaves `"ß"`
+    alone where the others turn it into `"SS"`). If you probe there, your pins describe
+    your tab only — which is what a characterization test is for.
 
     (a) Following §15.2, write a suite of characterization tests, in your language's
     test framework, that pins the current behavior for at least six input classes,
@@ -133,8 +141,9 @@ refactoring, a real repository — not just prose. Show the work, not only the a
     hyphens) into their own function, and remove the duplicated strict/empty handling so
     the "what counts as invalid" decision lives in exactly one place. Rules: one move at
     a time, suite green after every move, no behavior change (the suite is the referee —
-    including any pinned bug). Report each move by its catalog name, and state after
-    which move you would commit, and why there rather than at the end.
+    including any pinned bug). Report each move by its name in Fowler's online catalog
+    (refactoring.com/catalog, the names §15.3 uses), and state after which move you would
+    commit, and why there rather than at the end.
 
 4. **[analysis]** *Build a technical-debt register.* The clinic-app team's codebase
     carries these known liabilities: (a) the authorization check is copy-pasted into

@@ -118,7 +118,7 @@ pre.mermaid {
   min-width: 100%;
   /* --diagram-avail is measured from the live layout by mermaid-init.js,
      so the sidebar's actual width/state is always accounted for. */
-  max-width: var(--diagram-avail, calc(100vw - 5rem));
+  max-width: var(--diagram-avail, calc(100vw - 3.125em)); /* 50px at the 16px body size */
 }
 pre.mermaid svg {
   /* Render at natural size when it fits, but never exceed the full-bleed
@@ -347,7 +347,7 @@ pre.mermaid svg {
 /* ---------------------------------------------------------------------------
    Code typography and block chrome: Inconsolata (self-hosted, OFL — see
    fonts/OFL-Inconsolata.txt), line-number gutters (added by tabs.js), and
-   hidden scrollbars (blocks still scroll by trackpad/keyboard if oversized). */
+   thin scrollbars for the rare block that still overflows. */
 @font-face {
   font-family: "Inconsolata";
   font-style: normal;
@@ -392,7 +392,7 @@ pre.has-ln > .code-ln {
   font-family: var(--mono-font);
   font-size: var(--code-font-size);
   line-height: 1.5;
-  padding: 1rem 0.7em;
+  padding: 1rem 0.7em;  /* rem on purpose: matches mdBook's `pre > code { padding: 1rem }` */
   border-right: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }
 pre.has-ln > code {
@@ -402,12 +402,11 @@ pre.has-ln > code {
   padding-left: 0.75em;   /* single small gap after the gutter rule */
 }
 
-/* No visible scrollbars on code blocks (content stays scrollable). */
+/* Thin scrollbars on code blocks. Code soft-wraps (below), so a scrollbar shows
+   only when a block genuinely overflows — and then readers without a trackpad
+   can see and drag it. */
 pre, pre > code {
-  scrollbar-width: none;
-}
-pre::-webkit-scrollbar, pre > code::-webkit-scrollbar {
-  display: none;
+  scrollbar-width: thin;
 }
 
 /* Compact code: tabs render two columns wide (Go is tab-indented by gofmt). */

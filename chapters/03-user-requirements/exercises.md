@@ -13,7 +13,10 @@ you to reason.
 3. **[warm‑up]** Classify each of the following as a *stated*, *implied*, or *latent* need
    for a food-delivery app, and justify the label: (a) "let me track the driver on a map,"
    (b) "don't show me restaurants that are closed," (c) "reorder my usual meal in one tap
-   before I even open the menu."
+   before I even open the menu." Each is worded the way a user might put it once asked, so
+   decide whether a typical user would raise it unprompted, assume it without saying, or
+   recognize it only when shown. More than one label can be defended if your justification
+   holds up.
 4. **[warm‑up]** Rewrite this vague requirement into a testable one: "The search should be
    fast." State what extra information you had to invent, and why each piece matters.
 
@@ -31,8 +34,8 @@ you to reason.
    concrete situation where an interview would *mislead* you but observing the real task
    would reveal the truth, and explain the human reason for the gap.
 8. **[analysis]** Pick a feature you consider a *delighter* in a product you love. Argue how
-   it will eventually decay into a *must-be* expectation, and what that implies for a team
-   that stops eliciting needs after version 1.
+   it might decay into a *must-be* expectation, and what that implies for a team that stops
+   eliciting needs after version 1.
 9. **[analysis]** Take the medical check-in scenario in §3.5.2 and write one *new* exception
    branch that the chapter did not cover. Then list the specific requirement(s) — including
    at least one quality requirement — that your exception uncovers.
@@ -42,7 +45,7 @@ you to reason.
     stakeholder would need to record for the conflict.
 11. **[analysis]** Build a three-level attack tree for the goal "post a message as another
     user" on a social app. Use at least three STRIDE categories to find branches, then turn
-    two leaves into concrete security requirements, naming the attack each one defeats.
+    two leaves into concrete security requirements, naming the attack each one counters.
 12. **[analysis]** A team's backlog holds three *Must* stories (`ST-4` flag interpreter,
     `ST-9` cancel appointment, `ST-11` print day schedule). Their repo has feature files
     for `ST-4` and `ST-11`, a passing scenario for a story `ST-2` that no longer exists,

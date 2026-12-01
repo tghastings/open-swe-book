@@ -1,6 +1,6 @@
 # Chapter 9 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types: 📘 open
+Free or openly accessible materials that reinforce this chapter. Types: 📘 open
 text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are noted where known.
 
 ## Code review (used in §9.3)
@@ -13,7 +13,7 @@ text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are 
 - 📘 **MIT 6.031 *Software Construction* — "Code Review" reading** —
   [web.mit.edu/6.031](https://web.mit.edu/6.031/www/sp22/classes/04-code-review/). A concrete,
   example-driven reading on reviewing for correctness and clarity, with a catalog of common
-  smells. *Course materials offered openly by MIT OpenCourseWare (CC BY-NC-SA).*
+  smells. *Licensed CC BY-SA 4.0 per the page footer, as of November 2026.*
 - 📘 **"Software Engineering at Google," Ch. 9 "Code Review"** —
   [abseil.io/resources/swe-book](https://abseil.io/resources/swe-book/html/ch09.html). Why
   Google reviews nearly every change, the roles of reviewers, the value of small changes, and
@@ -67,7 +67,7 @@ text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are 
   editions.*
 - 📄 **"Lessons from Building Static Analysis Tools at Google," *CACM* 61(4), 2018** —
   [cacm.acm.org](https://cacm.acm.org/research/lessons-from-building-static-analysis-tools-at-google/).
-  The primary source behind §9.4.2's argument that *false-positive rate*, not raw recall,
+  The primary source behind §9.4.2's argument that the *effective false-positive rate*, not raw recall,
   decides whether developers act on a tool. Explains their target of keeping false positives
   low enough that warnings get fixed.
 - 📘 **Clang Static Analyzer — user documentation** —
@@ -79,7 +79,7 @@ text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are 
 
 - 📄 **N. G. Leveson & C. S. Turner, "An Investigation of the Therac-25 Accidents," *IEEE
   Computer* 26(7), 1993** —
-  [ieeexplore.ieee.org](https://ieeexplore.ieee.org/document/274940). The definitive
+  [ieeexplore.ieee.org](https://ieeexplore.ieee.org/document/274940). A detailed
   investigation of the Therac-25 overdoses, including the manufacturer's unexamined
   assumptions about software reliability — the source behind §9.1.2's retrospective-review
   point. *Official record paywalled; an updated version is freely available from the author

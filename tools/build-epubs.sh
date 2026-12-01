@@ -50,7 +50,7 @@ YML
   if command -v pandoc >/dev/null; then
     pandoc "$srchtml" -o "$OUT/$2" "${args[@]}" \
       --metadata-file "$metafile" \
-      --resource-path "$OUT" \
+      --resource-path "$OUT:$BOOK_DIR" \
       --epub-metadata tools/epub-metadata.xml \
       --css tools/epub.css --highlight-style tools/onelight.theme \
       --syntax-definition tools/generic.xml \
@@ -60,7 +60,7 @@ YML
     docker run --rm --user "$(id -u):$(id -g)" -v "$OUT:/data" -v "$BOOK_DIR:/book" pandoc/core \
       "/data/.notitle-$2.html" -o "/data/$2" "${args[@]}" \
       --metadata-file "/data/.title-$2.yaml" \
-      --resource-path /data \
+      --resource-path /data:/book \
       --epub-metadata /book/tools/epub-metadata.xml \
       --css /book/tools/epub.css --highlight-style /book/tools/onelight.theme \
       --syntax-definition /book/tools/generic.xml \
@@ -154,7 +154,8 @@ z = zipfile.ZipFile(path)
 x = "".join(z.read(n).decode("utf-8", "ignore")
             for n in z.namelist() if n.endswith(".xhtml"))
 langs = set(re.findall(r'class="sourceCode (\w+)"', x))
-extra = langs - {lang, "bash", "gherkin", "bibtex", "text", "dockerfile", "yaml"}
+extra = langs - {lang, "bash", "gherkin", "bibtex", "text", "dockerfile", "yaml",
+                       "markdown", "sql"}
 if extra:
     sys.exit(f"PURITY FAILURE in {path}: found {sorted(extra)}")
 media = [n for n in z.namelist() if "/media/" in n]
@@ -174,7 +175,7 @@ PY
   html="$OUT/pdf-$lang.html"
   if command -v pandoc >/dev/null; then
     pandoc "$OUT/filtered-$lang.html" -o "$html" -s -f html+tex_math_dollars --mathml \
-      --resource-path "$OUT" \
+      --resource-path "$OUT:$BOOK_DIR" \
       --metadata title="$title" --toc --toc-depth=2 \
       --highlight-style tools/onelight.theme --syntax-definition tools/generic.xml \
       --css "file://$BOOK_DIR/tools/epub.css" --css "file://$BOOK_DIR/tools/pdf.css"

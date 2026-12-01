@@ -8,7 +8,7 @@
 > worked. You will want to know who wrote a line and why, try a risky idea without
 > endangering what already runs, and combine your work with a teammate's without either of
 > you losing an afternoon. A **version control system** makes all of that safe and
-> routine, and for essentially the whole industry that system is **Git**. Every discipline
+> routine, and for most of the industry that system is **Git**. Every discipline
 > in the rest of this book sits on top of it: the code reviews of Chapter 9 happen on Git
 > branches, the delivery pipeline of Chapter 14 runs on every Git commit, and the team
 > project of Appendix A is impossible to coordinate without it.
@@ -72,10 +72,11 @@ what the next generation was built to remove.
 
 **Git** is a **distributed** version control system. When you `git clone` a project you do
 not check out the latest files the way you would from a central server; you "fully mirror
-the repository, including its full history."[^4] Every clone is a complete, independent
-backup. Any developer's copy can restore a dead server, you can commit and browse history
-on a plane with no network, and there is no single machine everyone must be able to reach
-to get work done.
+the repository, including its full history."[^4] A full clone therefore doubles as a backup
+of everything it has fetched: a teammate's up-to-date copy can restore a dead server's
+history, though not server-side settings such as access rules. You can also commit and
+browse history on a plane with no network, and there is no single machine everyone must be
+able to reach to get work done.
 
 Git was written in a hurry for a serious job. In early 2005 the Linux kernel project lost
 free use of BitKeeper, the proprietary distributed system it had relied on, after a license
@@ -130,17 +131,20 @@ flowchart RL
 
 The arrows between commits run from child to parent: each commit knows where it came from.
 A **branch** is the last piece, and it is smaller than beginners expect. A branch "is
-simply a lightweight movable pointer" to one commit — literally a small file containing a
-40-character hash.[^8] Creating a branch costs about 41 bytes; that is why Git users make
-branches constantly and older tools, which copied the whole project into a new folder to
-branch, made people dread it. **HEAD** is one more pointer: it points at the branch you are
-currently on. When you commit, the commit is created with your current commit as its
+simply a lightweight movable pointer" to one commit — by default, literally a small file
+containing a 40-character hash.[^8] Creating a branch then costs about 41 bytes, and Git's merge
+tracking makes bringing it back routine, which is why Git users make branches constantly. Older
+centralized tools such as Subversion could also create a branch cheaply, but merging it back
+was painful enough that many teams avoided branches altogether. **HEAD** is one more
+pointer: it points at the branch you are currently on. When you commit, the commit is created with your current commit as its
 parent, and the branch HEAD points at slides forward to the new commit. Branches do not
 "contain" commits and have no built-in parent-child relationship to each other; they are
 just sticky notes you peel off and re-stick onto newer commits as you work.
 
-> **Pitfall.** The single most common misconception is that *Git stores diffs.* It stores
-> whole snapshots keyed by content hash. Viewing commits as snapshots connected in a
+> **Pitfall.** The single most common misconception is that *Git stores diffs.* In Git's
+> model, each commit records a whole snapshot keyed by content hash. (On disk, Git later
+> compresses objects into packfiles that do store deltas, but that is a storage optimization
+> the everyday commands never expose.) Viewing commits as snapshots connected in a
 > graph explains why branches are cheap, how merges and rebases operate, and how Git can
 > recover work that seems lost.[^2]
 
@@ -149,11 +153,13 @@ just sticky notes you peel off and re-stick onto newer commits as you work.
 ### 8.2.1 Setting Up Once
 
 Before your first commit, tell Git who you are, because that name and email are stamped
-onto every commit you make:
+onto every commit you make. The third line names the first branch of every new repository
+`main` (more on that below):
 
 ```
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
 ```
 
 You get a repository in one of two ways. If the project already exists on a server, copy it
@@ -162,9 +168,13 @@ locally, run `git init` inside your project directory to create the hidden `.git
 subdirectory that holds the object database — then, when you are ready to share it, connect
 it to a remote with `git remote add origin <url>` and `git push -u origin main`.
 
-A note on the default branch name. Historically Git's first branch was called `master`;
-modern Git and GitHub create it as `main` instead. Both are ordinary branches with no
-special powers — wherever this chapter says `main`, use whatever your repository's default
+A note on the default branch name. GitHub and most hosting services create new
+repositories with a first branch called `main`, but Git itself still calls it `master`
+unless you configure otherwise (Git 3.0 is slated to switch to `main`). Without the
+`init.defaultBranch` setting above, `git init` gives you `master` and the `git push -u origin
+main` above fails with "src refspec main does not match any." Either set it once, or name the
+branch for a single repository with `git init -b main`. Both names are ordinary branches with
+no special powers — wherever this chapter says `main`, use whatever your repository's default
 branch is called. Finally, pushing to a service like GitHub requires authentication:
 GitHub removed account-password authentication in 2021, so the two normal paths are HTTPS
 with a **personal access token** (which you paste in place of a password) or an **SSH key**
@@ -183,8 +193,9 @@ into your next commit.[^10]
 flowchart LR
     WT["Working tree<br/>the files you edit"] -->|git add| IDX["Staging area (index)<br/>what the next commit will contain"]
     IDX -->|git commit| REPO["Repository (.git)<br/>the permanent history"]
-    REPO -.->|git switch / restore| WT
-    IDX -.->|git restore --staged| WT
+    REPO -.->|git restore --staged| IDX
+    IDX -.->|git restore| WT
+    REPO -.->|git switch| WT
 ```
 
 Why an intermediate step? Because a commit should be one coherent change, and your working
@@ -257,17 +268,19 @@ ones by accident. The commands sort cleanly by *which of the three areas they to
 | Unstage a file, keep the edits | `git restore --staged <file>` | index | safe |
 | Fix the *last* (unpushed) commit | `git commit --amend` | last commit | safe if not pushed |
 | Undo an old commit with a new one | `git revert <hash>` | adds a commit | safe, shareable |
-| Move a branch back, keep edits | `git reset --soft` / `--mixed` | history + index | recoverable |
+| Move a branch back, keep edits | `git reset --soft` / `--mixed` | branch only / branch + index | recoverable |
 | Move a branch back, discard edits | `git reset --hard <hash>` | all three | destructive |
 
 Two ideas make this manageable. **`git revert`** is the collaboration-safe undo: instead of
 erasing an old commit, it adds a *new* commit that reverses it, so history stays intact for
 everyone who already has it. And the safety net beneath all of it is **`git reflog`**, which
-records every position `HEAD` has held. Because Git "generally only adds data," committed
-work is almost impossible to truly lose; when you think you have destroyed something, the
-answer is usually `git reflog` to find the commit's hash and `git reset --hard <hash>` (or
-`git branch recover <hash>`) to get it back — not deleting the folder and re-cloning in
-despair.[^15]
+records every position `HEAD` has held. Because Git "generally only adds data,"[^6] committed
+work is hard to lose for good. When you think you have destroyed a commit, run `git reflog`
+to find its hash and `git branch recover <hash>` to put a name back on it, which changes
+nothing else (`git reset --hard <hash>` also works, but it discards uncommitted edits). That
+beats deleting the folder and re-cloning in despair. The net has limits: the reflog lives
+only in your local clone, its entries expire (by default after 90 days, or 30 for commits no
+branch reaches), and it never saw edits you did not commit.[^15]
 
 > **Pitfall.** As a default team policy, never `--amend`, `reset`, or force-push a commit
 > you have already shared. You are not editing your copy; you are rewriting history other
@@ -275,6 +288,53 @@ despair.[^15]
 > coordinated `--force-with-lease` on your own feature branch, scrubbing a leaked secret —
 > are announced, not improvised. Rewrite freely *before* you push; treat pushed history as
 > public record.
+
+### 8.2.6 Investigating History
+
+History pays for itself when something breaks. A check that passed last month fails today,
+and you need to know *when* the behavior changed and *why*. Reading `git log` by eye works
+for a dozen commits; for more, Git has three tools.[^16]
+
+**Search the diffs.** The **pickaxe** options search what commits *changed*, not their
+messages. `git log -S <string>` lists commits that changed how many times the string occurs
+— the ones that added or removed it. `git log -G <regex>` is broader: any commit whose diff
+adds or removes a line matching the pattern, including lines that were merely edited. Add
+`-p` to see each patch.
+
+```
+git log -S "TAX_RATE" --oneline           # commits that added or removed TAX_RATE
+git log -G "subtotal \* 1\." -p           # commits whose diff touched a matching line
+```
+
+**Ask who last touched a line.** `git blame <file>` annotates each line with the commit,
+author, and date that last changed it; `-L 40,60` narrows it to a range. A mass reformat
+can bury the change you want, so `-w` ignores whitespace-only changes, and a team can list
+its bulk-formatting commits in a file passed to `--ignore-revs-file`. Treat the result as a
+pointer to a commit message and a pull request to read. The name on a line belongs to
+whoever edited it last, who may not be the person who introduced the bug.
+
+**Binary-search for the first bad commit.** When you know one version that works and one
+that doesn't, `git bisect` finds the commit in between that broke it. You mark a good and a
+bad commit; Git checks out the midpoint; you test it and report the result; Git halves the
+range and repeats. A thousand commits take about ten steps.
+
+```
+git bisect start
+git bisect bad                    # the commit you are on fails
+git bisect good v1.4.0            # this release worked
+# Git checks out a midpoint. Test it, then report:
+git bisect good                   # or: git bisect bad  (git bisect skip if it won't build)
+# ...repeat until Git names the first bad commit
+git bisect reset                  # return to where you started
+```
+
+If a command can tell good from bad, let Git drive: `git bisect run <cmd>` runs it at each
+step and reads its exit code — 0 means good, 125 means skip this commit, and any other code
+from 1 to 127 means bad. The natural command is the failing test you wrote to reproduce the
+bug (writing that test is part of Chapter 10's [debugging workflow](../10-testing/)). Keep the
+script untracked or outside the repository so it survives the checkouts of older commits.
+Bisect hands you one commit; whether that commit explains *why* depends on it being small
+and well described (§8.6).
 
 ## 8.3 Branching and Merging
 
@@ -285,23 +345,25 @@ that cheapness is what enables Git's whole style of work: open a branch for ever
 experiment, and keep the shared `main` branch clean. The commands split the two things the
 old, overloaded `git checkout` used to do — creating/switching branches and discarding file
 changes — into the clearer modern pair `git switch` and `git restore`, introduced in Git
-2.23.[^16]
+2.23.[^17]
 
 ```
 git branch                 # list branches; * marks the one you are on (HEAD)
 git switch -c add-search   # create a new branch and move onto it
 # ...edit and commit; the add-search pointer advances, main stays put...
-git switch main            # back to main (working tree updates to its snapshot)
+git switch main            # back to main (tracked files update to its snapshot)
 ```
 
-When you switch, `HEAD` moves to the named branch and your working tree is rewritten to that
+When you switch, `HEAD` moves to the named branch and Git updates your tracked files to that
 branch's snapshot; when you commit, the branch you are on advances to the new commit while
-every other branch stays exactly where it was.
+every other branch stays exactly where it was. Uncommitted edits travel with you across a
+switch, and Git refuses to switch when the move would overwrite them, so commit your work
+before you change branches.
 
 ### 8.3.2 Merging
 
 Eventually you want the work on a branch back in `main`. `git merge` does this, and it takes
-one of two shapes.[^17] If `main` has not moved since you branched, Git can simply slide the
+one of two shapes.[^18] If `main` has not moved since you branched, Git can simply slide the
 `main` pointer forward to your branch's latest commit — a **fast-forward**, no new commit
 needed. If `main` *has* moved (a teammate merged something meanwhile), Git performs a
 **three-way merge**: it finds the common ancestor of the two branches, combines the two sets
@@ -325,14 +387,14 @@ together here, and it is what lets Git combine work that others based on either 
 There is a second way to combine branches, and the choice between them is one of the few
 genuine debates in everyday Git. **`git rebase`** takes the commits on your branch and
 *replays* them, one at a time, on top of the latest `main`, as if you had started your work
-from there.[^18] The result is a straight, linear history with no merge commit — which many
+from there.[^19] The result is a straight, linear history with no merge commit — which many
 teams find easier to read. The cost is that rebasing creates *new* commits (same changes,
 new hashes): it rewrites history. That leads to the nearest thing everyday Git has to an
 iron rule.
 
 > **Principle — the Golden Rule of Rebasing.** Unless the whole team has coordinated the
 > rewrite, never rebase commits that exist outside your own local repository — that is,
-> commits you have already pushed and others may have.[^19]
+> commits you have already pushed and others may have.[^20]
 > Rebase your *own* unpushed work to tidy it before sharing; use *merge* to integrate work
 > that is already public. Break this rule and you force everyone else into a painful
 > reconciliation of two divergent histories.
@@ -346,7 +408,7 @@ and let the final integration into `main` be a merge.
 ### 8.4.1 Remotes
 
 A **remote** is another copy of the repository, usually the shared one on GitHub, and by
-convention it is named `origin`. Four commands move commits between your machine and it.[^20]
+convention it is named `origin`. Four commands move commits between your machine and it.[^21]
 `git clone` copies a remote and its history down for the first time. `git fetch` downloads
 new commits from the remote but does *not* change your working files — it just updates your
 view of where the remote's branches are (the `origin/*` "remote-tracking" branches).
@@ -364,9 +426,16 @@ hint: do not have locally.
 
 This is not an error so much as Git protecting a teammate's work: someone pushed to `main`
 after you last pulled, and blindly overwriting the remote would discard their commits. The
-fix is always the same — `git pull` (integrate their work into yours, resolving any
-conflict), then `git push`. Never reach for `git push --force` to make the message go away
-on a shared branch; that is exactly the overwrite Git was preventing.
+usual fix is to `git pull --no-rebase` (integrate their work into yours, resolving any
+conflict), then `git push`. The flag tells Git to merge: once you and the remote both have
+new commits, a plain `git pull` on Git 2.34 or later stops with "Need to specify how to
+reconcile divergent branches" unless a strategy has been configured. Never reach for
+`git push --force` to make the message go away on a shared branch; that is exactly the
+overwrite Git was preventing.
+
+A push refused by a branch protection rule (§8.4.3) is a different rejection, marked
+`[remote rejected]`: pulling does not help there, and the way forward is to push your
+commits to a branch and open a pull request.
 
 ### 8.4.2 The Daily Team Loop
 
@@ -412,9 +481,9 @@ model).
 This is also the answer to a question every team asks: *why can't I just push to `main`?*
 Because `main` is a **protected branch**. On a well-run project, GitHub is configured to
 reject direct pushes to `main` and to require that every change arrive through a PR that has
-an approving review (§9.3) and a passing CI run (§14.2) before it can merge.[^21] That single
-setting is what turns "we should review our code" from a good intention into something the
-system actually enforces.
+an approving review (§9.3) and a passing CI run (§14.2) before it can merge.[^22] That branch
+protection rule is what turns "we should review our code" from a good intention into something
+the system actually enforces.
 
 ### 8.4.4 Team Workflows and Their Trade-offs
 
@@ -424,24 +493,24 @@ good for a modern web project.
 
 **Trunk-based development** keeps one shared mainline (the *trunk*, i.e. `main`) that every
 developer integrates into at least daily, using only very short-lived branches that live
-hours to a day or two.[^22] Incomplete work is hidden behind **feature flags** rather than
+hours to a day or two.[^23] Incomplete work is hidden behind **feature flags** rather than
 kept on a long branch. This is the workflow the research literature associates with elite
-delivery performance, precisely because frequent integration keeps merges tiny.[^23]
+delivery performance, precisely because frequent integration keeps merges tiny.[^24]
 
 **GitHub Flow** (feature-branch workflow) is the lightly-more-structured version most
 student teams should use: `main` is always deployable, you branch for each change, open a
-PR, review, and merge.[^24] It keeps the PR-and-review ritual while staying close to
+PR, review, and merge.[^25] It keeps the PR-and-review ritual while staying close to
 trunk-based development if the branches stay short.
 
 **Gitflow** deserves a specific warning. For years it was *the* answer — a memorable diagram
-with five kinds of branch (`main`, `develop`, `feature`, `release`, `hotfix`).[^25] It suits
-software that ships in discrete, versioned releases, but it is heavyweight for anything
-continuously deployed, and its own author added a note in 2020 walking it back for
-web teams that "deliver continuously."[^25] If your instinct is that "the Git workflow"
-means Gitflow, unlearn that; it is a specialized tool, not the default.
+with five kinds of branch: `master` (today usually `main`), `develop`, `feature`, `release`,
+and `hotfix`.[^26] It suits software that ships in discrete, versioned releases, but it is
+heavyweight for anything continuously deployed, and its own author added a note in 2020
+walking it back for web apps that are "continuously delivered."[^26] If your instinct is that
+"the Git workflow" means Gitflow, unlearn that; it is a specialized tool, not the default.
 
 **The forking workflow** is how open source runs: contributors have no write access, so each
-forks the canonical repository, works in their fork, and proposes changes by PR.[^26]
+forks the canonical repository, works in their fork, and proposes changes by PR.[^27]
 
 | Workflow | Branches | Best for | Watch out for |
 |---|---|---|---|
@@ -450,7 +519,7 @@ forks the canonical repository, works in their fork, and proposes changes by PR.
 | Gitflow | `main`, `develop`, +3 kinds | versioned, scheduled releases | overkill and slow for continuous delivery |
 | Forking | one fork per contributor | open source, untrusted contributors | extra step to sync your fork with upstream |
 
-> **Pitfall.** Long-lived feature branches are the single most common cause of "merge
+> **Pitfall.** Long-lived feature branches are one of the most common causes of "merge
 > hell." A branch that diverges from `main` for three weeks accumulates three weeks of
 > conflicts to untangle at the worst possible moment. Whatever workflow you choose, keep
 > branches short and integrate often — this is the most reliable conflict-prevention
@@ -462,10 +531,10 @@ forks the canonical repository, works in their fork, and proposes changes by PR.
 
 A **merge conflict** is Git admitting it cannot safely combine two changes on its own, so it
 stops and hands the decision to you. It happens when the two branches being merged changed
-the *same lines* of the same file in different ways, or when one side edited a file the
-other deleted.[^27] When Git can see that two changes touch different regions, it merges them
-silently; a conflict is specifically the case where the changes overlap and only a human can
-say what the combined result should be.
+the *same or adjacent lines* of the same file in different ways, or when one side edited a
+file the other deleted.[^28] When Git can see that two changes touch separate regions, it
+merges them silently; a conflict is the case where the changes overlap or abut and only a
+human can say what the combined result should be.
 
 It is important to know what Git does *not* catch. It detects *textual* overlap, not
 *semantic* incompatibility. If you rename a function on your branch while a teammate adds a
@@ -476,7 +545,7 @@ invisible ones are why review and tests still matter after a clean merge.
 ### 8.5.2 Reading the Markers
 
 When a conflict happens, Git pauses the merge and rewrites the conflicted region of the file
-with markers showing both versions:[^27]
+with markers showing both versions:[^28]
 
 ```
 <<<<<<< HEAD
@@ -490,9 +559,22 @@ Read it as three parts. Everything between `<<<<<<< HEAD` and `=======` is **"ou
 version on the branch you are currently on. Everything between `=======` and `>>>>>>>` is
 **"theirs"** — the version coming in from the branch you are merging. The label after
 `>>>>>>>` names that incoming branch. A one-time configuration,
-`git config --global merge.conflictstyle zdiff3`, adds a third section showing the common
+`git config --global merge.conflictstyle zdiff3` (on Git older than 2.35, write `diff3`
+instead), adds a third section showing the common
 **ancestor** — what the line said *before* either change — which usually makes the right
-resolution obvious.
+resolution obvious. That section gets its own marker line, labeled with the ancestor
+commit's hash, so "ours" now runs from `<<<<<<<` to `|||||||` and the ancestor sits between
+`|||||||` and `=======`:
+
+```
+<<<<<<< HEAD
+price = subtotal * 1.08          # our change: 8% tax
+||||||| 3e5fbdd
+price = subtotal * 1.07          # the common ancestor: 7% tax
+=======
+price = subtotal * 1.095         # their change: 9.5% tax
+>>>>>>> feature/tax-update
+```
 
 > **Pitfall.** "Ours" and "theirs" are relative to what you checked out, and they *flip*
 > between a merge and a rebase (because a rebase replays your commits onto their branch, so
@@ -501,12 +583,13 @@ resolution obvious.
 
 ### 8.5.3 Resolving One, Step by Step
 
-The resolution is less mysterious than the markers make it look:[^28]
+The resolution is less mysterious than the markers make it look:[^29]
 
 1. Run `git status` — conflicted files are listed under "Unmerged paths."
 2. Open each one and edit the conflicted region into the single result you actually want —
-   which may be ours, theirs, a blend, or something new. **Delete all three marker lines**
-   (`<<<<<<<`, `=======`, `>>>>>>>`) as you go.
+   which may be ours, theirs, a blend, or something new. **Delete every marker line**
+   (`<<<<<<<`, `=======`, `>>>>>>>`, and with `zdiff3` also `|||||||` plus the ancestor
+   lines under it) as you go.
 3. Stage the resolved file with `git add <file>` — staging *is* how you tell Git a file is
    resolved.
 4. When every file is staged, finish with `git commit` (Git pre-fills a merge message) or
@@ -514,14 +597,16 @@ The resolution is less mysterious than the markers make it look:[^28]
 
 Most editors make this friendlier. VS Code and other IDEs show a three-way merge view with
 "Accept Current," "Accept Incoming," and "Accept Both" buttons and a live preview of the
-merged result.[^29] They are a real help — but treat "Accept Both" with suspicion: it simply
+merged result.[^30] They are a real help — but treat "Accept Both" with suspicion: it simply
 concatenates the two versions, which often produces duplicated or contradictory code that
 compiles and is still wrong.
 
 And the escape hatch, which is the first thing to learn, not the last: if a merge goes
 sideways and you want to be back exactly where you started, run **`git merge --abort`** (or
-`git rebase --abort` during a rebase). Nothing is lost; both sides were preserved the whole
-time. Knowing this makes conflicts stop feeling dangerous.
+`git rebase --abort` during a rebase). No commit is lost; both sides were preserved the whole
+time. The one thing an abort may fail to restore is uncommitted work, so commit your edits
+first and start every merge from a clean working tree.[^28] Knowing this makes conflicts stop
+feeling dangerous.
 
 > **Pitfall.** `git add` will happily stage a file that still contains `<<<<<<<` markers,
 > and the broken text sails into your commit and then the build. After resolving, search the
@@ -531,10 +616,10 @@ time. Knowing this makes conflicts stop feeling dangerous.
 
 You cannot eliminate conflicts, but a team can make them rare and small, and the techniques
 follow directly from *what causes* conflicts — overlapping edits that sit unmerged for a
-long time.[^30]
+long time.[^31]
 
-- **Integrate often.** Pull `main` into your work (or rebase onto it) at least daily. The
-  longer two branches diverge, the more they overlap.
+- **Integrate often.** Pull `main` into your work with `git pull --no-rebase origin main`
+  (or rebase onto it) at least daily. The longer two branches diverge, the more they overlap.
 - **Keep branches short-lived and changes small.** A branch open for a day conflicts far
   less than one open for three weeks; a small pull request (§9.3) touches fewer lines to
   collide.
@@ -543,7 +628,7 @@ long time.[^30]
   and rarely collide. Conflict frequency is a quiet signal about coupling.
 - **Communicate ownership.** A thirty-second "I'm refactoring the auth module this
   afternoon" prevents the conflict that a day of silent parallel edits all but guarantees.
-- **Agree on formatting.** A shared auto-formatter (§9.1) means diffs contain real changes,
+- **Agree on formatting.** A shared auto-formatter (§9.4.1) means diffs contain real changes,
   not whitespace and reflowing that manufacture conflicts out of nothing.
 
 > **Principle.** The size and pain of a merge scale with how long branches diverge and how
@@ -553,7 +638,7 @@ long time.[^30]
 ## 8.6 Habits That Make Git Work for a Team
 
 Everything above is mechanism. What makes Git genuinely *work* for a team is a handful of
-habits that keep history readable, changes reviewable, and mistakes recoverable.[^31]
+habits that keep history readable, changes reviewable, and mistakes recoverable.[^32]
 
 **Commit small, coherent changes.** Each commit should do one thing — one fix, one feature
 step, one refactor — so that history can be read, a bad change can be reverted cleanly, and
@@ -564,17 +649,18 @@ unrelated fix is impossible to review or undo in isolation.
 industry is a short subject line in the **imperative mood** — "Fix redirect loop," not
 "Fixed" or "Fixes" — kept under about 50 characters, and, when the change deserves it, a
 blank line and a body that explains *why* rather than *what* (the diff already shows the
-what).[^32] The imperative reads as an instruction the commit carries out, which is also how
+what).[^33] The imperative reads as an instruction the commit carries out, which is also how
 Git's own generated messages are phrased. Many teams formalize this with
 **Conventional Commits** (`feat:`, `fix:`, `docs:`…), a prefix scheme that makes history
-scannable and can drive automated versioning.[^33]
+scannable and can drive automated versioning.[^34]
 
 **Commit and push often.** Small, frequent commits are cheaper to review and safer to
 integrate; pushing often backs your work up and lets teammates see it. **Never commit
-secrets or large binaries** (§8.2.4). **Protect `main`** and require review plus a green
-pipeline before merge (§8.4.3). Tag releases with annotated tags and a **semantic version**
-so a specific shipped state has a name you can return to.[^34] And keep `git reflog` in mind
-as the safety net that means an afternoon's work is essentially never truly lost.
+secrets**, and keep build output and large binaries out of ordinary history (§8.2.4).
+**Protect `main`** and require review plus a green pipeline before merge (§8.4.3). Tag
+releases with annotated tags and a **semantic version** so a specific shipped state has a
+name you can return to.[^35] And keep `git reflog` in mind as the safety net that makes an
+afternoon's *committed* work hard to lose for good.
 
 ## 8.7 Markdown, READMEs, and Project Documentation
 
@@ -587,13 +673,14 @@ of the project (Appendix A).
 ### 8.7.1 Why Markdown
 
 **Markdown** is a plain-text writing format — a handful of formatting conventions (created by
-John Gruber in 2004) that a tool renders into HTML.[^35] Its whole appeal for software is that
+John Gruber, with help from Aaron Swartz, in 2004) that a tool renders into HTML.[^36] Its whole
+appeal for software is that
 it is *plain text*, so it lives in the repository right beside the code, shows up as a clean
 line-by-line diff, and is reviewed in a pull request like any other change. The same
-"docs-as-code" property that version control gives your source, Markdown gives your writing.[^36] It
+"docs-as-code" property that version control gives your source, Markdown gives your writing.[^37] It
 is the native format of READMEs, issues, pull requests, wikis, chat, and documentation sites —
 including this book, which is written in Markdown. The flavor you will actually type is
-**GitHub Flavored Markdown (GFM)**, which is what GitHub and GitLab render.[^37]
+**GitHub Flavored Markdown (GFM)**, which is what GitHub renders.[^38]
 
 ### 8.7.2 The Syntax You Need
 
@@ -601,12 +688,19 @@ You can write almost everything with about a dozen constructs. Here is the worki
 would type it:
 
 ```
-# Heading   (use ## and ### for sub-headings)
+# Heading
+
+## Sub-heading
+
+### Sub-sub-heading
 
 A blank line separates paragraphs. *italic*, **bold**, and `inline code`.
 
-- a bullet list          1. a numbered list
-- indent to nest           2. second item
+- a bullet list
+    - indent to nest
+
+1. a numbered list
+2. second item
 
 [link text](https://example.com)   ![image alt text](diagram.png)
 
@@ -616,18 +710,21 @@ A blank line separates paragraphs. *italic*, **bold**, and `inline code`.
 | ------ | ------ |
 | cell   | cell   |
 
-- [x] a finished task     - [ ] an unfinished task
+- [x] a finished task
+- [ ] an unfinished task
 ```
 
 For a block of code, open a line with three backticks and a language name (` ```python `) and
 close with three backticks — that is what produces the highlighted code boxes throughout this
-book. The one rule beginners trip on is the **blank line**: a list, heading, or code block
-that is not preceded by a blank line often will not render as one.[^38]
+book. The one rule beginners trip on is the **blank line**: put one before and after every
+list, heading, and code block. GitHub renders many of these without it, some other Markdown
+tools require it, and even on GitHub a line typed directly under a list is absorbed into the
+list's last item.[^38] [^39]
 
 ### 8.7.3 The README: Your Project's Front Door
 
 A repository's `README.md` is the first thing GitHub shows a visitor, rendered automatically
-on the landing page,[^39] so it is where a stranger — a teammate, a grader, a future employer —
+on the landing page,[^40] so it is where a stranger — a teammate, a grader, a future employer —
 decides in a minute whether they understand your project. For a student team project, a good
 README answers all of these:
 
@@ -686,7 +783,7 @@ work, merge or rebase to bring it back — becomes routine, and even the scary m
 The deeper reason this chapter comes before the ones on quality and delivery is that version
 control is what makes *team* engineering possible at all. It gives every change a name, a
 history, and an owner, which is the precondition for reviewing changes (Chapter 9), running
-a pipeline on every one of them (Chapter 14), and coordinating four people around a single
+a pipeline on every one of them (Chapter 14), and coordinating four or five people around a single
 codebase for a semester (Appendix A). Set up your repository, protect `main`, keep your
 branches short, and commit like someone will read it — because someone will, and often that
 someone is you.
@@ -731,53 +828,55 @@ someone is you.
 
 [^15]: *git-reflog* manual page — recovering lost commits. [git-scm.com](https://git-scm.com/docs/git-reflog).
 
-[^16]: GitHub Blog, *Highlights from Git 2.23* — the new `git switch` and `git restore` commands. [github.blog](https://github.blog/open-source/git/highlights-from-git-2-23/).
+[^16]: Scott Chacon & Ben Straub, *Pro Git*, §7.10 "Debugging with Git"; see also the *git-bisect*, *git-blame*, and *git-log* manual pages. [git-scm.com](https://git-scm.com/book/en/v2/Git-Tools-Debugging-with-Git).
 
-[^17]: Atlassian, *Git Merge* — fast-forward versus three-way merges. [atlassian.com](https://www.atlassian.com/git/tutorials/using-branches/git-merge).
+[^17]: GitHub Blog, *Highlights from Git 2.23* — the new `git switch` and `git restore` commands. [github.blog](https://github.blog/open-source/git/highlights-from-git-2-23/).
 
-[^18]: Scott Chacon & Ben Straub, *Pro Git*, §3.6 "Rebasing." [git-scm.com](https://git-scm.com/book/en/v2/Git-Branching-Rebasing).
+[^18]: Atlassian, *Git Merge* — fast-forward versus three-way merges. [atlassian.com](https://www.atlassian.com/git/tutorials/using-branches/git-merge).
 
-[^19]: Atlassian, *The Golden Rule of Rebasing*. [atlassian.com](https://www.atlassian.com/git/tutorials/merging-vs-rebasing/the-golden-rule-of-rebasing).
+[^19]: Scott Chacon & Ben Straub, *Pro Git*, §3.6 "Rebasing." [git-scm.com](https://git-scm.com/book/en/v2/Git-Branching-Rebasing).
 
-[^20]: Scott Chacon & Ben Straub, *Pro Git*, §3.5 "Remote Branches" (`fetch`, `pull`, `push`). [git-scm.com](https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches).
+[^20]: Atlassian, *The Golden Rule of Rebasing*. [atlassian.com](https://www.atlassian.com/git/tutorials/merging-vs-rebasing).
 
-[^21]: GitHub Docs, *About protected branches* — required reviews and status checks before merge. [docs.github.com](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+[^21]: Scott Chacon & Ben Straub, *Pro Git*, §3.5 "Remote Branches" (`fetch`, `pull`, `push`). [git-scm.com](https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches).
 
-[^22]: *Trunk-Based Development* — one mainline, very short-lived branches. [trunkbaseddevelopment.com](https://trunkbaseddevelopment.com/).
+[^22]: GitHub Docs, *About protected branches* — required reviews and status checks before merge. [docs.github.com](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
-[^23]: DORA, *Capabilities: Trunk-based development* — its correlation with elite delivery performance. [dora.dev](https://dora.dev/capabilities/trunk-based-development/).
+[^23]: *Trunk-Based Development* — one mainline, very short-lived branches. [trunkbaseddevelopment.com](https://trunkbaseddevelopment.com/).
 
-[^24]: GitHub Docs, *GitHub flow*. [docs.github.com](https://docs.github.com/en/get-started/using-github/github-flow).
+[^24]: DORA, *Capabilities: Trunk-based development* — its correlation with elite delivery performance. [dora.dev](https://dora.dev/capabilities/trunk-based-development/).
 
-[^25]: Vincent Driessen, *A successful Git branching model* (Gitflow), including the author's 2020 note of reflection for continuously delivered software. [nvie.com](https://nvie.com/posts/a-successful-git-branching-model/).
+[^25]: GitHub Docs, *GitHub flow*. [docs.github.com](https://docs.github.com/en/get-started/using-github/github-flow).
 
-[^26]: Atlassian, *Forking Workflow*. [atlassian.com](https://www.atlassian.com/git/tutorials/comparing-workflows/forking-workflow).
+[^26]: Vincent Driessen, *A successful Git branching model* (Gitflow), including the author's 2020 note of reflection for continuously delivered software. [nvie.com](https://nvie.com/posts/a-successful-git-branching-model/).
 
-[^27]: *git-merge* documentation — how conflicts arise and how they are presented. [git-scm.com](https://git-scm.com/docs/git-merge).
+[^27]: Atlassian, *Forking Workflow*. [atlassian.com](https://www.atlassian.com/git/tutorials/comparing-workflows/forking-workflow).
 
-[^28]: GitHub Docs, *Resolving a merge conflict using the command line*. [docs.github.com](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line).
+[^28]: *git-merge* documentation — how conflicts arise and how they are presented. [git-scm.com](https://git-scm.com/docs/git-merge).
 
-[^29]: VS Code Docs, *Resolve merge conflicts* — the three-way merge editor. [code.visualstudio.com](https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts).
+[^29]: GitHub Docs, *Resolving a merge conflict using the command line*. [docs.github.com](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line).
 
-[^30]: Atlassian, *Trunk-Based Development* and *Merge Conflicts* — short-lived branches and frequent integration as conflict prevention. [atlassian.com](https://www.atlassian.com/continuous-delivery/continuous-integration/trunk-based-development).
+[^30]: VS Code Docs, *Resolve merge conflicts* — the three-way merge editor. [code.visualstudio.com](https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts).
 
-[^31]: Scott Chacon & Ben Straub, *Pro Git*, §5.2 "Contributing to a Project" — commit and collaboration discipline. [git-scm.com](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project).
+[^31]: Atlassian, *Trunk-Based Development* and *Merge Conflicts* — short-lived branches and frequent integration as conflict prevention. [atlassian.com](https://www.atlassian.com/continuous-delivery/continuous-integration/trunk-based-development).
 
-[^32]: Chris Beams, *How to Write a Git Commit Message* — the seven rules and the imperative-mood convention. [cbea.ms](https://cbea.ms/git-commit/).
+[^32]: Scott Chacon & Ben Straub, *Pro Git*, §5.2 "Contributing to a Project" — commit and collaboration discipline. [git-scm.com](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project).
 
-[^33]: *Conventional Commits 1.0.0*. [conventionalcommits.org](https://www.conventionalcommits.org/en/v1.0.0/).
+[^33]: Chris Beams, *How to Write a Git Commit Message* — the seven rules and the imperative-mood convention. [cbea.ms](https://cbea.ms/git-commit/).
 
-[^34]: Tom Preston-Werner et al., *Semantic Versioning 2.0.0*, and *Pro Git* §2.6 "Tagging." [semver.org](https://semver.org/).
+[^34]: *Conventional Commits 1.0.0*. [conventionalcommits.org](https://www.conventionalcommits.org/en/v1.0.0/).
 
-[^35]: John Gruber, *Markdown* — the plain-text writing format and its readability-first design goal. [daringfireball.net](https://daringfireball.net/projects/markdown/).
+[^35]: Tom Preston-Werner et al., *Semantic Versioning 2.0.0*, and *Pro Git* §2.6 "Tagging." [semver.org](https://semver.org/).
 
-[^36]: *Docs as Code* — Write the Docs (documentation written with the same tools as code). [writethedocs.org](https://www.writethedocs.org/guide/docs-as-code/).
+[^36]: John Gruber, *Markdown* — the plain-text writing format and its readability-first design goal. [daringfireball.net](https://daringfireball.net/projects/markdown/).
 
-[^37]: *GitHub Flavored Markdown Spec* — the CommonMark superset GitHub and GitLab render. [github.github.com/gfm](https://github.github.com/gfm/).
+[^37]: *Docs as Code* — Write the Docs (documentation written with the same tools as code). [writethedocs.org](https://www.writethedocs.org/guide/docs-as-code/).
 
-[^38]: *Basic Syntax* — Markdown Guide (headings, lists, code, and the blank-line rule). [markdownguide.org](https://www.markdownguide.org/basic-syntax/).
+[^38]: *GitHub Flavored Markdown Spec* — the CommonMark superset GitHub renders. [github.github.com/gfm](https://github.github.com/gfm/).
 
-[^39]: GitHub Docs, *About READMEs* — the repository's front door and what it should say. [docs.github.com](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
+[^39]: *Basic Syntax* — Markdown Guide (headings, lists, code, and the blank-line rule). [markdownguide.org](https://www.markdownguide.org/basic-syntax/).
+
+[^40]: GitHub Docs, *About READMEs* — the repository's front door and what it should say. [docs.github.com](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
 
 ---
 

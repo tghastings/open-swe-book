@@ -33,7 +33,11 @@ living resource, and clear, well‑sourced contributions are very welcome.
 │   │   └── resources.md          # curated open resources for this chapter
 │   └── ...                       # one directory per chapter
 ├── templates/                    # reusable project & document templates
-└── assets/diagrams/              # source for diagrams (Mermaid/SVG)
+├── assets/diagrams/              # SVG exports of complex diagrams, when one is needed
+├── code/                         # runnable versions of the chapters' code examples
+├── tools/                        # build and check scripts (footnotes, links, EPUB)
+├── latex/                        # print (PDF) build
+└── .claude/skills/               # agent skills, including the repository scorecard
 ```
 
 ## House style
@@ -54,10 +58,12 @@ living resource, and clear, well‑sourced contributions are very welcome.
 
 ## Making a change
 
-1. Fork and branch: `git checkout -b improve-chapter-09-mcdc`.
+1. Fork and branch: `git checkout -b improve-chapter-10-mcdc`.
 2. Edit Markdown. Preview locally with `mdbook serve` if you have
    [mdBook](https://rust-lang.github.io/mdBook/) installed.
-3. Run the link check (see `.github/workflows/ci.yml`) or at least verify new links.
+3. Run `python3 tools/check-footnotes.py` (citation numbering) and
+   `python3 tools/check-sources.py` (do the cited URLs still resolve?), or at least verify
+   any new links by hand.
 4. Open a pull request describing *what* changed and *why*, and cite sources for any
    new claims.
 

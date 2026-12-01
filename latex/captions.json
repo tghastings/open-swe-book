@@ -4,11 +4,12 @@
   "The iron triangle coupling scope, cost, and time."
  ],
  "chapters/02-software-development-processes/README.md": [
-  "The Scrum sprint loop from product backlog through daily work to a shippable increment.",
+  "The Scrum sprint loop from product backlog through daily work to a usable increment.",
   "The red\u2013green\u2013refactor cycle of test-driven development.",
   "Relative cost to fix a defect rising with the phase in which it is found.",
   "The V-model pairing each level of design with a matching level of testing.",
-  "The Shape Up cycle of shaping, betting, building, and cool-down."
+  "The Shape Up cycle of shaping, betting, building, and cool-down.",
+  "A Kanban board with work-in-progress limits on its in-progress and review columns."
  ],
  "chapters/03-user-requirements/README.md": [
   "The requirements cycle of elicit, analyze, specify, and validate, feeding back through build.",

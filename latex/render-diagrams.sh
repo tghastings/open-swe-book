@@ -11,7 +11,11 @@ mmds=("$DIR"/*.mmd)
 echo "rendering ${#mmds[@]} diagrams..."
 for m in "${mmds[@]}"; do
   n=$(basename "$m" .mmd)
-  [ -f "$DIR/$n.png" ] && continue
+  # cache by content, not name: figure names are positional (d<chapter>f<n>), so an
+  # edited or inserted diagram would otherwise reuse a stale PNG. The Mermaid bundle is
+  # part of the key, so replacing it re-renders every diagram.
+  sum=$(cat "$m" "$MJS" | sha256sum | cut -d' ' -f1)
+  [ -f "$DIR/$n.png" ] && [ "$(cat "$DIR/$n.sha" 2>/dev/null)" = "$sum" ] && continue
   # gantt charts are wide horizontal timelines; give them a wide canvas + tuned config
   if grep -qE '^\s*gantt\b' "$m"; then kind=gantt; win="1800,1100"; dsf=2;
   elif grep -qE '^\s*(%%\{init[^\n]*\}%%\s*)?xychart' "$m" || grep -q 'xychart' "$m"; then kind=xychart; win="1250,2400"; dsf=3;
@@ -38,6 +42,7 @@ PY
     --hide-scrollbars --window-size=$win --screenshot="$DIR/$n.raw.png" \
     --virtual-time-budget=12000 "file://$PWD/$DIR/$n.html" 2>/dev/null
   "$MAGICK" "$DIR/$n.raw.png" -trim +repage -colorspace Gray -bordercolor white -border 10 "$DIR/$n.png" 2>/dev/null
+  [ -f "$DIR/$n.png" ] && echo "$sum" > "$DIR/$n.sha"
 done
 rm -f "$DIR"/*.raw.png "$DIR"/*.html
 echo "diagrams done"

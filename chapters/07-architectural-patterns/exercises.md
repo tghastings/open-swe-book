@@ -16,8 +16,9 @@ costs you.*
    one where relaxed layering is the better call, and say why.
 
 3. **[warm‑up]** The observer pattern "inverts a dependency." Which object would depend on
-   which in the naive (non-observer) design, and which way does the dependency point after
-   you apply the observer? Draw the two arrows.
+   which in the naive (non-observer) design, and what does each side depend on after you
+   apply the observer? Draw both designs, labeling the subject, the concrete observer, and
+   the callback interface.
 
 4. **[warm‑up]** MVC insists that "the model does not depend on the view." Give one
    concrete benefit you lose the moment a business rule leaks into a view, and connect it
@@ -40,15 +41,15 @@ costs you.*
 7. **[analysis]** Take the Unix pipeline
 
    ```bash
-   cat log | grep ERROR | sort | uniq -c
+   cat access.log | awk '$9 == 404' | sort | uniq -c
    ```
 
    Identify the filters and the pipes. Then describe one transformation that the
    pipes-and-filters structure makes *easy* (give the new pipeline) and one requirement
    that this structure makes *awkward*, explaining why the awkwardness is inherent to the
    pattern rather than to Unix. A fifteen-line sample log to experiment on lives at
-   [`code/ch07/data/access.log`](../../code/ch07/data/access.log) — its interesting lines
-   say `404` rather than `ERROR`, so adjust the `grep`.
+   [`code/ch07/data/access.log`](../../code/ch07/data/access.log) — the `awk` stage keeps
+   the lines whose ninth field, the status code, is 404.
 
 8. **[analysis]** A batch report currently runs every night over a file of the day's
    transactions. Product now wants results "within ten seconds of each transaction."

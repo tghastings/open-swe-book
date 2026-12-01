@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" width="640" height="190" role="img" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#222">
+<title>Boxplot of customer-found defects per release</title>
+<desc>Box from Q1 = 5 to Q3 = 12 with the median at 8; whiskers reach 2 and 14; the value 23 lies beyond the upper fence of 22.5 and is drawn as an outlier.</desc>
+<rect width="640" height="190" fill="#fff"/>
+<line x1="76.4" y1="82.0" x2="146.0" y2="82.0" stroke="#222" stroke-width="1.5"/>
+<line x1="308.4" y1="82.0" x2="354.8" y2="82.0" stroke="#222" stroke-width="1.5"/>
+<line x1="76.4" y1="70.0" x2="76.4" y2="94.0" stroke="#222" stroke-width="1.5"/>
+<line x1="354.8" y1="70.0" x2="354.8" y2="94.0" stroke="#222" stroke-width="1.5"/>
+<rect x="146.0" y="62" width="162.4" height="40" fill="#ddd" stroke="#222" stroke-width="1.5"/>
+<line x1="215.6" y1="62" x2="215.6" y2="102" stroke="#222" stroke-width="3"/>
+<line x1="552.0" y1="54" x2="552.0" y2="150" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="547.0" y="124" text-anchor="end" fill="#555">upper fence 22.5</text>
+<circle cx="563.6" cy="82.0" r="5" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="76.4" y="24" text-anchor="middle">min 2</text>
+<text x="354.8" y="24" text-anchor="middle">whisker 14</text>
+<text x="563.6" y="24" text-anchor="middle">outlier 23</text>
+<text x="146.0" y="48" text-anchor="middle">Q1 = 5</text>
+<text x="215.6" y="48" text-anchor="middle">median 8</text>
+<text x="308.4" y="48" text-anchor="middle">Q3 = 12</text>
+<path d="M146.0,108 V112 H308.4 V108" fill="none" stroke="#555" stroke-width="1"/>
+<text x="227.2" y="127" text-anchor="middle">IQR = 7</text>
+<line x1="30" y1="150" x2="610" y2="150" stroke="#222"/>
+<line x1="30.0" y1="150" x2="30.0" y2="156" stroke="#222"/>
+<text x="30.0" y="170" text-anchor="middle">0</text>
+<line x1="53.2" y1="150" x2="53.2" y2="153" stroke="#222"/>
+<line x1="76.4" y1="150" x2="76.4" y2="153" stroke="#222"/>
+<line x1="99.6" y1="150" x2="99.6" y2="153" stroke="#222"/>
+<line x1="122.8" y1="150" x2="122.8" y2="153" stroke="#222"/>
+<line x1="146.0" y1="150" x2="146.0" y2="156" stroke="#222"/>
+<text x="146.0" y="170" text-anchor="middle">5</text>
+<line x1="169.2" y1="150" x2="169.2" y2="153" stroke="#222"/>
+<line x1="192.4" y1="150" x2="192.4" y2="153" stroke="#222"/>
+<line x1="215.6" y1="150" x2="215.6" y2="153" stroke="#222"/>
+<line x1="238.8" y1="150" x2="238.8" y2="153" stroke="#222"/>
+<line x1="262.0" y1="150" x2="262.0" y2="156" stroke="#222"/>
+<text x="262.0" y="170" text-anchor="middle">10</text>
+<line x1="285.2" y1="150" x2="285.2" y2="153" stroke="#222"/>
+<line x1="308.4" y1="150" x2="308.4" y2="153" stroke="#222"/>
+<line x1="331.6" y1="150" x2="331.6" y2="153" stroke="#222"/>
+<line x1="354.8" y1="150" x2="354.8" y2="153" stroke="#222"/>
+<line x1="378.0" y1="150" x2="378.0" y2="156" stroke="#222"/>
+<text x="378.0" y="170" text-anchor="middle">15</text>
+<line x1="401.2" y1="150" x2="401.2" y2="153" stroke="#222"/>
+<line x1="424.4" y1="150" x2="424.4" y2="153" stroke="#222"/>
+<line x1="447.6" y1="150" x2="447.6" y2="153" stroke="#222"/>
+<line x1="470.8" y1="150" x2="470.8" y2="153" stroke="#222"/>
+<line x1="494.0" y1="150" x2="494.0" y2="156" stroke="#222"/>
+<text x="494.0" y="170" text-anchor="middle">20</text>
+<line x1="517.2" y1="150" x2="517.2" y2="153" stroke="#222"/>
+<line x1="540.4" y1="150" x2="540.4" y2="153" stroke="#222"/>
+<line x1="563.6" y1="150" x2="563.6" y2="153" stroke="#222"/>
+<line x1="586.8" y1="150" x2="586.8" y2="153" stroke="#222"/>
+<line x1="610.0" y1="150" x2="610.0" y2="156" stroke="#222"/>
+<text x="610.0" y="170" text-anchor="middle">25</text>
+<text x="320.0" y="187" text-anchor="middle">customer-found defects per release</text>
+</svg>

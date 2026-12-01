@@ -12,7 +12,7 @@ def fetch_appointments(base_url):
   try:
     with urllib.request.urlopen(base_url + "/appointments") as resp:
       return resp.read()
-  except urllib.error.HTTPError:
+  except urllib.error.URLError:      # error status (HTTPError) or no connection
     return []                        # fallback: empty schedule, not a crash
 
 stub = http.server.HTTPServer(("127.0.0.1", 0), AlwaysFail)

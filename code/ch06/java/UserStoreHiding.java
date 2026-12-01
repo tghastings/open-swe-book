@@ -1,45 +1,57 @@
 // Chapter 6, §6.2.1 (The Modularity Principle) — information hiding.
 // The same UserStore interface with two different secrets; the caller never changes.
-// Run: java UserStoreHiding.java
+// Run: java -ea UserStoreHiding.java
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 
 public class UserStoreHiding {
   public static void main(String[] args) throws IOException {
-    Path dir = Files.createTempDirectory("users");
+    Path dir = Files.createTempDirectory("userstore");
+    Path file = dir.resolve("users.properties");
 
-    UserStore store = new FileUserStore(dir);   // or new MemoryUserStore() — can't tell
-    store.save(new User("u7", "Kati"));         // the identical caller, untouched
-    System.out.println(store.find("u7").name()); // Kati
+    for (UserStore store : List.of(new FileUserStore(file), new MemoryUserStore())) {
+      store.save(new User("u7", "Kati"));          // the identical caller, untouched
+      System.out.println(store.find("u7").name()); // Kati
+      if (store.find("nobody") != null) throw new AssertionError("unknown id → null");
+    }
 
-    // The identical caller again, against the other secret:
-    store = new MemoryUserStore();
-    store.save(new User("u7", "Kati"));
-    System.out.println(store.find("u7").name()); // Kati
-
-    Files.deleteIfExists(dir.resolve("u7"));    // cleanup
+    Files.deleteIfExists(file);                    // cleanup
     Files.deleteIfExists(dir);
+    System.out.println("both versions satisfy the same caller: OK");
   }
 }
 
 interface UserStore {                          // the promise, spelled out as a type
-  User find(String id);
+  User find(String id);                        // null for an unknown id
   void save(User record);
 }
 record User(String id, String name) {}
 
-record FileUserStore(Path dir) implements UserStore { // the secret: one file per user
+// the secret: one properties file of all users (Java has no built-in JSON)
+record FileUserStore(Path file) implements UserStore {
   public User find(String id) {
-    try { return new User(id, Files.readString(dir.resolve(id))); }
-    catch (IOException e) { return null; }     // unknown id — no such file
+    String name = load().getProperty(id);
+    return name == null ? null : new User(id, name);
   }
   public void save(User record) {
-    try { Files.writeString(dir.resolve(record.id()), record.name()); }
+    Properties users = load();
+    users.setProperty(record.id(), record.name());
+    try (var out = Files.newOutputStream(file)) { users.store(out, null); }
     catch (IOException e) { throw new UncheckedIOException(e); }
+  }
+  private Properties load() {
+    Properties users = new Properties();       // no file yet: no users yet
+    if (Files.exists(file)) {
+      try (var in = Files.newInputStream(file)) { users.load(in); }
+      catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+    return users;
   }
 }
 

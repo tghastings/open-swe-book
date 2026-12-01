@@ -42,8 +42,8 @@ when it is overkill*, not merely that it exists.
 
 ### 7.1.1 The Layered Pattern
 
-Almost every substantial system you will build is organized, at the coarsest level, into
-**layers**. The **layered pattern** stacks the system into horizontal tiers, where each
+Most substantial systems you will build are organized, at the coarsest level, into
+**layers**. The **layered pattern** stacks the system into logical layers, where each
 layer offers services to the layer directly above it and consumes services from the
 layer directly below.[^1] A layer is a group of modules that operate at the same level of
 abstraction: the top speaks the language of the user's problem, the bottom speaks the
@@ -53,9 +53,9 @@ language of the machine, and the middle layers translate progressively between t
 about "confirm the appointment"; at the bottom, you care about "write these bytes to a
 socket." If every part of the code were free to talk to every other part, a change to
 the database driver could ripple into the appointment-booking logic, and you could not
-reason about either in isolation. Layering imposes order on that range of abstraction by
-insisting that dependencies point *downward only*. High-level policy depends on
-low-level mechanism through a stable interface, never the reverse.
+reason about either in isolation. In its classic form, layering imposes order on that range
+of abstraction by insisting that dependencies point *downward only*. High-level policy
+depends on low-level mechanism through a stable interface, never the reverse.
 
 **Structure.** A classic business application uses three or four layers. The
 **presentation** layer renders the interface and interprets user input. The
@@ -75,6 +75,17 @@ flowchart TD
     classDef layer fill:#eef,stroke:#66a,color:#000;
     class P,A,D,I layer;
 ```
+
+This diagram shows the **classic** variant, in which the domain layer calls into
+infrastructure and so depends on it. Many teams invert that one arrow, as Chapter 6's
+development view does
+([§6.5.3](../06-design-and-architecture/#653-a-development-view-module-hierarchies)): the
+domain or application layer owns an interface such as `AppointmentRepository`,
+infrastructure implements it, and the source-code dependency now points *up* from
+infrastructure to the domain even though calls still flow down at runtime. The inverted
+variant keeps business rules free of database code and lets tests substitute fakes; the
+classic one is simpler and a reasonable default when the infrastructure is unlikely to
+change. When you draw or describe a layered design, say which variant you mean.
 
 **Participants.** Each layer is a participant with one responsibility: to provide a
 coherent set of services at its level of abstraction and to hide the layer beneath it.
@@ -126,8 +137,207 @@ This decision balances **isolation against directness**. Strict layers isolate
 change but add indirection; relaxed layers are direct but let coupling leak. The right
 call depends on which changes you expect. If you expect to swap infrastructure often,
 pay for strictness. If your layers are thin and stable, relax them. Notice that this is
-the Chapter 1 principle in action: *make likely changes cheap*, and accept a
+the §6.1.3 principle in action: *make likely changes cheap*, and accept a
 small standing cost to do it.
+
+### 7.1.3 Adapting What You Do Not Own — the Adapter Pattern
+
+**Problem it solves.** The inverted layering of §7.1.1 assumes infrastructure implements an
+interface your code owns. Third-party code has never heard of that interface: an SMS
+vendor's SDK has its own method names, payload shape, and error types, and you cannot edit
+it. Call the SDK directly from the reminder logic and the vendor's vocabulary spreads through
+the application, so switching vendors — or testing reminders without sending real texts —
+means editing every call site.
+
+**Structure.** An **adapter** is a small class that implements the interface the client
+expects (the *target*) by translating each call into the interface of the class it wraps
+(the *adaptee*).[^5] The client depends only on the target, and only the adapter knows the
+vendor exists. In the clinic scheduler, reminders go out through a `notify(phone, text)`
+operation the application owns:
+
+```generic
+type SmsGateway   // stand-in for a vendor SDK: its names, not ours
+  outbox          // list of payloads
+
+function post_message(gateway, payload)
+  append payload to gateway.outbox
+end function
+
+type SmsNotifier  // adapter: the clinic's notify(phone, text) outside, SmsGateway inside
+  gateway, sender
+
+function notify(adapter, phone, text)
+  post_message(adapter.gateway, {dest: phone, src: adapter.sender, text: text})
+end function
+
+function send_reminder(notifier, phone, time)   // sees only notify
+  notify(notifier, phone, "Reminder: appointment at " + time)
+end function
+
+gw <- new SmsGateway with an empty outbox
+send_reminder(new SmsNotifier(gw, "CLINIC"), "555-0143", "9:30")
+print gw.outbox   // [{dest: "555-0143", src: "CLINIC", text: "Reminder: appointment at 9:30"}]
+```
+
+```go
+type Notifier interface{ Notify(phone, text string) } // owned by the application
+
+type SmsGateway struct{ Outbox []map[string]string } // stand-in for a vendor SDK
+func (g *SmsGateway) PostMessage(payload map[string]string) {
+	g.Outbox = append(g.Outbox, payload)
+}
+
+type SmsNotifier struct { // adapter: Notifier outside, SmsGateway inside
+	gateway *SmsGateway
+	sender  string
+}
+
+func (n SmsNotifier) Notify(phone, text string) {
+	n.gateway.PostMessage(map[string]string{"dest": phone, "src": n.sender, "text": text})
+}
+
+func SendReminder(n Notifier, phone, time string) { // sees only Notify
+	n.Notify(phone, "Reminder: appointment at "+time)
+}
+
+func main() {
+	gw := &SmsGateway{}
+	SendReminder(SmsNotifier{gw, "CLINIC"}, "555-0143", "9:30")
+	fmt.Println(gw.Outbox) // [map[dest:555-0143 src:CLINIC text:Reminder: appointment at 9:30]]
+}
+```
+
+```java
+// Compact source file (Java 25+): run with `java AdapterSms.java`.
+interface Notifier { void notify(String phone, String text); }  // owned by the app
+
+class SmsGateway {                       // stand-in for a vendor SDK: its names, not ours
+  final List<Map<String, String>> outbox = new ArrayList<>();
+  void postMessage(Map<String, String> payload) { outbox.add(payload); }
+}
+
+record SmsNotifier(SmsGateway gateway, String sender) implements Notifier { // adapter
+  public void notify(String phone, String text) {
+    gateway.postMessage(Map.of("dest", phone, "src", sender, "text", text));
+  }
+}
+
+void sendReminder(Notifier notifier, String phone, String time) {  // sees only notify
+  notifier.notify(phone, "Reminder: appointment at " + time);
+}
+
+void main() {
+  var gw = new SmsGateway();
+  sendReminder(new SmsNotifier(gw, "CLINIC"), "555-0143", "9:30");
+  IO.println(gw.outbox);  // [{dest=555-0143, src=CLINIC, text=Reminder: ...}] (order may vary)
+}
+```
+
+```javascript
+class SmsGateway {                      // stand-in for a vendor SDK: its names, not ours
+  outbox = [];
+  postMessage(payload) { this.outbox.push(payload); }
+}
+
+class SmsNotifier {                     // adapter: notify() outside, SmsGateway inside
+  constructor(gateway, sender) { this.gateway = gateway; this.sender = sender; }
+  notify(phone, text) {
+    this.gateway.postMessage({ dest: phone, src: this.sender, text });
+  }
+}
+
+function sendReminder(notifier, phone, time) {   // sees only notify()
+  notifier.notify(phone, `Reminder: appointment at ${time}`);
+}
+
+const gw = new SmsGateway();
+sendReminder(new SmsNotifier(gw, "CLINIC"), "555-0143", "9:30");
+console.log(gw.outbox); // [ { dest: '555-0143', src: 'CLINIC', text: 'Reminder: ...' } ]
+```
+
+```python
+class SmsGateway:                       # stand-in for a vendor SDK: its names, not ours
+  def __init__(self):
+    self.outbox = []
+
+  def post_message(self, payload):
+    self.outbox.append(payload)
+
+class SmsNotifier:                      # adapter: notify() outside, SmsGateway inside
+  def __init__(self, gateway, sender):
+    self.gateway, self.sender = gateway, sender
+
+  def notify(self, phone, text):
+    self.gateway.post_message({"dest": phone, "src": self.sender, "text": text})
+
+def send_reminder(notifier, phone, time):   # sees only notify()
+  notifier.notify(phone, f"Reminder: appointment at {time}")
+
+gw = SmsGateway()
+send_reminder(SmsNotifier(gw, "CLINIC"), "555-0143", "9:30")
+print(gw.outbox)  # [{'dest': '555-0143', 'src': 'CLINIC', 'text': 'Reminder: appointment at 9:30'}]
+```
+
+```ruby
+class SmsGateway                        # stand-in for a vendor SDK: its names, not ours
+  attr_reader :outbox
+
+  def initialize = @outbox = []
+  def post_message(payload) = @outbox << payload
+end
+
+class SmsNotifier                       # adapter: notify outside, SmsGateway inside
+  def initialize(gateway, sender)
+    @gateway, @sender = gateway, sender
+  end
+
+  def notify(phone, text)
+    @gateway.post_message({ dest: phone, src: @sender, text: text })
+  end
+end
+
+def send_reminder(notifier, phone, time)  # sees only notify
+  notifier.notify(phone, "Reminder: appointment at #{time}")
+end
+
+gw = SmsGateway.new
+send_reminder(SmsNotifier.new(gw, "CLINIC"), "555-0143", "9:30")
+p gw.outbox  # [{dest: "555-0143", src: "CLINIC", text: "Reminder: appointment at 9:30"}]
+```
+
+```typescript
+interface Notifier { notify(phone: string, text: string): void }  // owned by the app
+
+type Payload = { dest: string; src: string; text: string };
+class SmsGateway {                      // stand-in for a vendor SDK: its names, not ours
+  outbox: Payload[] = [];
+  postMessage(payload: Payload) { this.outbox.push(payload); }
+}
+
+class SmsNotifier implements Notifier { // adapter: Notifier outside, SmsGateway inside
+  gateway: SmsGateway;
+  sender: string;
+  constructor(gateway: SmsGateway, sender: string) { this.gateway = gateway; this.sender = sender; }
+  notify(phone: string, text: string) {
+    this.gateway.postMessage({ dest: phone, src: this.sender, text });
+  }
+}
+
+function sendReminder(notifier: Notifier, phone: string, time: string) {  // sees only notify
+  notifier.notify(phone, `Reminder: appointment at ${time}`);
+}
+
+const gw = new SmsGateway();
+sendReminder(new SmsNotifier(gw, "CLINIC"), "555-0143", "9:30");
+console.log(gw.outbox); // [ { dest: '555-0143', src: 'CLINIC', text: 'Reminder: ...' } ]
+```
+
+**Trade-offs.** You pay for one more class and one more hop, and an adapter can paper over
+a mismatch it ought to expose — a vendor that is asynchronous, rate-limited, or fails in
+ways the target's contract does not describe. With one provider, no plan to change it, and
+an SDK that is easy to fake, calling it directly is the simpler design. Reach for an adapter
+when a second provider or a test double is on the table, or when the vendor's names start
+showing up in business code.
 
 ## 7.2 Three Building Blocks
 
@@ -173,7 +383,7 @@ decoupled from each other because their only shared knowledge is the store's sch
 interface. Often one accessor's writes become another's inputs — a compiler's symbol
 table, written by the parser and read by the type checker, is a shared-data design.
 
-**Trade-offs.** The great advantage is that accessors are mutually independent: you can
+**Trade-offs.** The great advantage is that accessors do not call each other: you can
 add a new one without touching the others, because they coordinate only through the
 store. The great danger is that the store becomes a **coupling magnet** and a
 **bottleneck**. Because everyone depends on the schema, a schema change can break every
@@ -181,7 +391,7 @@ accessor at once — the store's interface is now a system-wide contract. And be
 every access funnels through one place, the store can become the scalability limit and a
 single point of failure. Relational databases, blackboard systems in AI, and the Redux
 "single store" in front-end apps are all shared-data designs, and all of them live with
-this same tension between convenient centralization and dangerous centralization.[^1] [^5]
+this same tension between convenient centralization and dangerous centralization.[^1] [^6]
 
 ### 7.2.2 Observers and Subscribers — the Observer Pattern
 
@@ -191,7 +401,7 @@ must redraw. The naive solution has the state-holder call each interested party 
 but that means the state-holder must *know about* every interested party, hard-coding a
 dependency on things that logically depend on *it*. The **observer** pattern inverts that
 dependency: interested parties **subscribe**, and the state-holder notifies its
-subscribers without knowing who or what they are.[^6]
+subscribers without knowing who or what they are.[^5]
 
 **Structure.** A **subject** maintains a list of **observers** and offers `subscribe` and
 `unsubscribe` operations. When the subject's state changes, it iterates its list and
@@ -207,9 +417,9 @@ flowchart LR
     O1 -.->|subscribe| Subj
     O2 -.->|subscribe| Subj
     O3 -.->|subscribe| Subj
-    Subj -->|"notify() on change"| O1
-    Subj -->|"notify()"| O2
-    Subj -->|"notify()"| O3
+    Subj -->|"update() on change"| O1
+    Subj -->|"update()"| O2
+    Subj -->|"update()"| O3
     classDef s fill:#fee,stroke:#a66,color:#000;
     class O1,O2,O3 s;
 ```
@@ -265,6 +475,7 @@ func main() {
 ```
 
 ```java
+// Compact source file (Java 25+): run with `java ObserverClinic.java`.
 interface Observer { void update(Appointment appointment); }
 
 class Appointment {
@@ -480,7 +691,7 @@ flowchart TD
     class C,M,V mvc;
 ```
 
-**A real example.** The pattern was born in desktop UI toolkits and now underlies most
+**A real example.** The pattern was born in desktop UI toolkits and now underlies many
 web frameworks.[^8] In a server-side web app, an incoming request is dispatched to a
 *controller* action, which manipulates *model* objects (and their database records) and
 then selects a *view* (a template) to render the response. The exact division of labor
@@ -511,11 +722,13 @@ state that cannot be trivially reconstructed from the model.
 Why so insistent? Because the view is the *one part you cannot easily test*. Automated
 tests can exercise a model directly, but exercising a rendered screen usually means slow,
 brittle UI automation. Every branch, calculation, or rule you allow to creep into the
-view is a branch that escapes your fast, reliable tests and hides where only a human
-clicking around will find its bugs. Pushing that logic down into the model — or into a
+view is a branch that escapes your fast, reliable tests and hides where only slow UI automation
+or a human clicking around will find its bugs. Pushing that logic down into the model — or into a
 dedicated **presenter/view-model** whose job is to pre-compute exactly what the view
 should show — moves it back under test.
 
+The clinic's overdue rule counts whole days: an unpaid invoice is overdue once more than 30
+have passed since it was sent, so 30 days and one hour still counts as 30.
 In the clinic app's invoice list, a fat view buries the overdue rule where no unit test
 reaches it:
 
@@ -533,7 +746,7 @@ type InvoiceWidget struct{}
 
 func (w InvoiceWidget) Render(invoice Invoice, today time.Time) string {
 	text := invoice.PatientName
-	if !invoice.Paid && today.Sub(invoice.SentOn).Hours() > 30*24 {
+	if !invoice.Paid && int(today.Sub(invoice.SentOn).Hours()/24) > 30 {
 		text += " — OVERDUE" // a business rule, trapped on screen
 	}
 	return text
@@ -558,7 +771,7 @@ const MS_PER_DAY = 86_400_000;
 class InvoiceWidget {
   render(invoice, today) {
     let text = invoice.patientName;
-    if (!invoice.paid && (today - invoice.sentOn) / MS_PER_DAY > 30) {
+    if (!invoice.paid && Math.floor((today - invoice.sentOn) / MS_PER_DAY) > 30) {
       text += " — OVERDUE";              // a business rule, trapped on screen
     }
     return text;
@@ -579,7 +792,7 @@ class InvoiceWidget:
 class InvoiceWidget
   def render(invoice, today)
     text = invoice.patient_name
-    if !invoice.paid && (today - invoice.sent_on) > 30
+    if !invoice.paid && (today - invoice.sent_on).to_i > 30
       text += " — OVERDUE"             # a business rule, trapped on screen
     end
     text
@@ -599,7 +812,7 @@ interface Invoice {
 class InvoiceWidget {
   render(invoice: Invoice, today: Date): string {
     let text = invoice.patientName;
-    if (!invoice.paid && (+today - +invoice.sentOn) / MS_PER_DAY > 30) {
+    if (!invoice.paid && Math.floor((+today - +invoice.sentOn) / MS_PER_DAY) > 30) {
       text += " — OVERDUE";              // a business rule, trapped on screen
     }
     return text;
@@ -626,7 +839,7 @@ function render(vm)
 ```go
 // the rule, extracted where tests reach it
 func isOverdue(invoice Invoice, today time.Time) bool {
-	return !invoice.Paid && today.Sub(invoice.SentOn).Hours() > 30*24
+	return !invoice.Paid && int(today.Sub(invoice.SentOn).Hours()/24) > 30
 }
 
 type InvoiceViewModel struct{ Text string }
@@ -665,7 +878,7 @@ class InvoiceWidget {
 
 ```javascript
 function isOverdue(invoice, today) {     // the rule, extracted where tests reach it
-  return !invoice.paid && (today - invoice.sentOn) / MS_PER_DAY > 30;
+  return !invoice.paid && Math.floor((today - invoice.sentOn) / MS_PER_DAY) > 30;
 }
 
 function invoiceViewModel(invoice, today) {
@@ -695,7 +908,7 @@ class InvoiceWidget:
 
 ```ruby
 def overdue?(invoice, today)             # the rule, extracted where tests reach it
-  !invoice.paid && (today - invoice.sent_on) > 30
+  !invoice.paid && (today - invoice.sent_on).to_i > 30
 end
 
 def invoice_view_model(invoice, today)
@@ -717,7 +930,7 @@ interface InvoiceViewModel {
 
 // the rule, extracted where tests reach it
 function isOverdue(invoice: Invoice, today: Date): boolean {
-  return !invoice.paid && (+today - +invoice.sentOn) / MS_PER_DAY > 30;
+  return !invoice.paid && Math.floor((+today - +invoice.sentOn) / MS_PER_DAY) > 30;
 }
 
 function invoiceViewModel(invoice: Invoice, today: Date): InvoiceViewModel {
@@ -750,9 +963,11 @@ func TestUnpaid31DaysIsOverdue(t *testing.T) {
 ```
 
 ```java
-void testUnpaid31DaysIsOverdue() {
-  assert isOverdue(new Invoice("Adilyn", LocalDate.of(2026, 6, 1), false),
-      LocalDate.of(2026, 7, 2));
+void testUnpaid31DaysIsOverdue() {   // explicit check: a bare assert is off without java -ea
+  if (!isOverdue(new Invoice("Adilyn", LocalDate.of(2026, 6, 1), false),
+      LocalDate.of(2026, 7, 2))) {
+    throw new AssertionError("unpaid invoice sent 31 days ago should be overdue");
+  }
 }
 ```
 
@@ -792,7 +1007,7 @@ function testUnpaid31DaysIsOverdue(): void {
 > role, and its "template" fills the view role.[^11] Rails uses conventional server-side
 > MVC.[^12] **Single-page applications (SPAs)** built with React or Angular place the same
 > separation in the browser, often using a **unidirectional data-flow** store (Flux/Redux):
-> a view dispatches an action, the store updates, and the view renders again.[^5] Large
+> a view dispatches an action, the store updates, and the view renders again.[^6] Large
 > products have been built with each approach — Instagram with Django, Shopify with Rails,
 > Airbnb with React.[^13] [^14]<!-- -->[^15] The architectural separation transfers across
 > frameworks even when the names and update mechanisms differ.
@@ -843,13 +1058,16 @@ filters chain into a "most frequent sources of 404 errors" report, and each comm
 written by someone who never imagined this particular pipeline.
 
 ```bash
-cat access.log  |   # read
-  grep 404      |   # select
-  cut -d' ' -f1 |   # project
-  sort          |   # order
-  uniq -c       |   # count
-  sort -rn          # rank
+cat access.log    |   # read
+  awk '$9 == 404' |   # select
+  cut -d' ' -f1   |   # project
+  sort            |   # order
+  uniq -c         |   # count
+  sort -rn            # rank
 ```
+
+The select stage keeps the lines whose ninth whitespace-separated field, the status code,
+is 404. A plain `grep 404` would also keep a line with `404` in its URL or byte count.
 
 Compilers are built the same way — lexer, parser, optimizer, code generator — and so is
 any image or audio processing chain.
@@ -909,9 +1127,9 @@ design decisions the batch world could ignore. You must reason in **windows** �
 count of events in the last five minutes" — because "the total count" is never final.[^16] You
 must handle **out-of-order and late data**, because events generated at one time may
 arrive later, and you must decide how long to wait. You must bound memory, because you
-cannot buffer an infinite stream, which means most computations must be *incremental* and
-approximate. And **backpressure** becomes essential: when a downstream filter cannot keep
-up, it must signal upstream to slow down — or the design must shed load deliberately — or
+cannot buffer an infinite stream, which pushes most computations to be *incremental* and
+some to settle for approximate answers. And **backpressure** becomes essential: when a
+downstream filter cannot keep up, it must signal upstream to slow down — or the design must shed load deliberately — or
 buffers overflow and the system falls over.[^17]
 
 > **Case study.** A fraud-detection system watches a never-ending stream of card
@@ -1050,8 +1268,12 @@ import (
 func alwaysFail(w http.ResponseWriter, _ *http.Request) { http.Error(w, "boom", 500) }
 func fetchAppointments(baseURL string) []byte {
 	resp, err := http.Get(baseURL + "/appointments")
-	if err != nil || resp.StatusCode >= 400 {
-		return nil // fallback: empty schedule, not a crash
+	if err != nil {
+		return nil // no connection: empty schedule, not a crash
+	}
+	defer resp.Body.Close() // release the connection on every path
+	if resp.StatusCode >= 400 {
+		return nil // error status: same fallback
 	}
 	body, _ := io.ReadAll(resp.Body)
 	return body
@@ -1067,12 +1289,13 @@ func main() {
 ```
 
 ```java
+// Compact source file (Java 25+): run with `java StubServer500.java`.
 import com.sun.net.httpserver.HttpServer;
 
 byte[] fetchAppointments(String baseUrl) {
   try (var in = URI.create(baseUrl + "/appointments").toURL().openStream()) {
     return in.readAllBytes();
-  } catch (IOException e) {
+  } catch (IOException e) {               // error status or no connection
     return new byte[0];                  // fallback: empty schedule, not a crash
   }
 }
@@ -1083,7 +1306,9 @@ void main() throws Exception {
   stub.start();                          // serves requests on a background thread
 
   var base = "http://127.0.0.1:" + stub.getAddress().getPort();
-  assert fetchAppointments(base).length == 0;
+  if (fetchAppointments(base).length != 0) {   // explicit: bare assert needs java -ea
+    throw new AssertionError("client should fall back to an empty schedule on 500");
+  }
   stub.stop(0);
 }
 ```
@@ -1093,9 +1318,13 @@ const assert = require("node:assert");
 const http = require("node:http");
 
 async function fetchAppointments(baseUrl) {
-  const resp = await fetch(baseUrl + "/appointments");
-  if (!resp.ok) return [];               // fallback: empty schedule, not a crash
-  return Buffer.from(await resp.arrayBuffer());
+  try {
+    const resp = await fetch(baseUrl + "/appointments");
+    if (!resp.ok) return [];             // error status: empty schedule, not a crash
+    return Buffer.from(await resp.arrayBuffer());
+  } catch {
+    return [];                           // no connection: same fallback
+  }
 }
 
 const stub = http.createServer((req, res) => res.writeHead(500).end());
@@ -1120,7 +1349,7 @@ def fetch_appointments(base_url):
   try:
     with urllib.request.urlopen(base_url + "/appointments") as resp:
       return resp.read()
-  except urllib.error.HTTPError:
+  except urllib.error.URLError:      # error status (HTTPError) or no connection
     return []                        # fallback: empty schedule, not a crash
 
 stub = http.server.HTTPServer(("127.0.0.1", 0), AlwaysFail)
@@ -1147,6 +1376,8 @@ end
 def fetch_appointments(base_url)
   resp = Net::HTTP.get_response(URI(base_url + "/appointments"))
   resp.is_a?(Net::HTTPSuccess) ? resp.body : []  # fallback: empty schedule
+rescue SocketError, SystemCallError    # no connection: same fallback
+  []
 end
 
 port = stub.addr[1]
@@ -1160,9 +1391,13 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 
 async function fetchAppointments(baseUrl: string): Promise<Buffer | never[]> {
-  const resp = await fetch(baseUrl + "/appointments");
-  if (!resp.ok) return [];               // fallback: empty schedule, not a crash
-  return Buffer.from(await resp.arrayBuffer());
+  try {
+    const resp = await fetch(baseUrl + "/appointments");
+    if (!resp.ok) return [];             // error status: empty schedule, not a crash
+    return Buffer.from(await resp.arrayBuffer());
+  } catch {
+    return [];                           // no connection: same fallback
+  }
 }
 
 const stub = http.createServer((req, res) => res.writeHead(500).end());
@@ -1238,19 +1473,24 @@ pattern scale across the internet.[^20] An API that follows them is called **RES
 (`getPatient`, `fetch_appt`, `makeBookingV2`…), every client must learn every server's
 private language, and generic infrastructure — caches, proxies, browsers, load balancers —
 can help with none of it. REST standardizes the conversation so that *any* client can talk
-to *any* server using the same small grammar.
+to *any* server using the same small grammar, once it knows that server's resources and
+representations.
 
-**Structure.** Four conventions do the work:
+**Structure.** Four conventions do most of the work (Fielding's full definition adds more,
+including cacheable responses and hypermedia):[^20]
 
 - **Resources, named by URIs.** Everything interesting is a **resource** with a stable
   name: `/patients/143`, `/patients/143/appointments`, `/appointments/987`. Nouns, not
   verbs — the URI names a *thing*, not an *action*.
 - **A fixed set of verbs.** Instead of unlimited custom operations, HTTP's methods act on
-  resources. By common convention **GET** reads (safely, with no side effects), **POST** often
-  creates, **PUT/PATCH** update, and **DELETE** removes.[^21] The clinic app's "mark patient
-  arrived" becomes
+  resources. By common convention **GET** reads (safely: it asks the server to change nothing,
+  though the server may still log the request), **POST** often creates, **PUT/PATCH** update,
+  and **DELETE** removes.[^21] The clinic app's "mark patient arrived" becomes
   `PATCH /appointments/987` with body `{"status": "arrived"}` — no bespoke
-  `markArrived` endpoint to document or learn.
+  `markArrived` endpoint to document or learn. Every response carries a **status code**
+  whose leading digit tells the client what happened: 2xx success, 4xx a request the server
+  will not accept as sent, 5xx a server failure that a later retry may get past
+  ([§14.3.4](../14-delivery/#1434-rollback-versus-roll-forward) covers why the classes matter).
 - **Representations.** The client never touches the server's internal objects; it
   exchanges **representations** of them — today almost always JSON. The server's database
   schema can change freely as long as the representation stays stable (an interface, in
@@ -1278,15 +1518,46 @@ when the *client* already knows the URL and wants to create or wholly *replace* 
 there, sending the complete representation; repeating the same `PUT /appointments/987` leaves
 the resource in the same state, so PUT *is* idempotent. Second, *full replacement or a partial
 change?* Reach for **PATCH** to alter part of an existing resource, sending only the fields
-that change — `PATCH /appointments/987` with `{"status": "arrived"}` touches nothing else. The
-one-line version: **POST** creates under a server-chosen name, **PUT** replaces in full, and
-**PATCH** changes in part.
+that change — `PATCH /appointments/987` with `{"status": "arrived"}` touches nothing else.
+Unlike PUT, PATCH carries no idempotency guarantee:[^22] this status change happens to be
+repeatable, but a patch such as "append a note" is not, so a client or proxy cannot assume a
+resent PATCH is harmless. The one-line version: **POST** creates under a server-chosen
+name, **PUT** replaces in full, and **PATCH** changes in part.
 
 > **Pitfall.** Idempotency is not a nicety — the network will retry. If a client times out and
 > resends, an idempotent `PUT` or `DELETE` is harmless, but a resent `POST` can double-book the
 > appointment. Design writes so that the safely-repeatable verb is used wherever you can, and
 > protect the ones that cannot be (e.g., with an idempotency key) rather than assuming each
 > request arrives exactly once.
+
+**Two clients, one slot.** A retry is one way the same write arrives twice; two people
+booking at once is another. Suppose the server books an appointment by checking first:
+
+```sql
+-- check, then insert: two concurrent requests can both pass the check
+SELECT count(*) FROM appointments WHERE doctor_id = 7 AND starts_at = '2026-11-03 09:30';
+-- the application sees 0 and continues
+INSERT INTO appointments (doctor_id, starts_at, patient_id) VALUES (7, '2026-11-03 09:30', 143);
+```
+
+If two front-desk clerks submit within milliseconds of each other, both `SELECT`s can see
+zero rows before either `INSERT` runs, and the doctor has two patients at 9:30. Any check
+that runs before the write leaves that window open, so let the database enforce the rule
+atomically. A unique constraint does it in one line:
+
+```sql
+ALTER TABLE appointments ADD CONSTRAINT one_booking_per_slot UNIQUE (doctor_id, starts_at);
+```
+
+Now the second `INSERT` fails with a uniqueness violation, which the server should turn into
+a clear answer — `409 Conflict`, "that slot was just taken" — rather than a 500. Where a rule
+does not fit a constraint, a serializable transaction or a conditional update (`UPDATE slots
+SET patient_id = 143 WHERE id = 55 AND patient_id IS NULL`, then check that one row changed)
+does the same job. The constraint separates two *different* bookings; it cannot tell a
+retry of the *same* booking from a rival. For that, the client sends an **idempotency
+key** — an ID generated once per booking attempt and reused on every retry — and the server
+stores it with the result, so a repeated key returns the original appointment instead of a
+conflict or a duplicate.
 
 **Trade-offs.** You gain **uniformity** (one grammar for every service; tooling, caching,
 and testing all get cheaper), **evolvability** (representations decouple clients from
@@ -1306,7 +1577,7 @@ grain can also mean chatty interfaces.
 One more pair of names to recognize: **service-oriented architecture (SOA)** and its
 modern descendant, **microservices**, describe systems built as fleets of small services
 calling one another — the services-calling-services lineage that client-server, broker,
-and REST together make workable at scale.[^22]
+and REST together make workable at scale.[^23]
 
 ## 7.6 Families and Product Lines
 
@@ -1317,7 +1588,7 @@ handset models running variations of one software base. A car company runs relat
 distinct control software across an entire fleet. Treating each as a from-scratch project
 wastes the enormous overlap between them. **Software product-line engineering** means
 building a family of related products from a shared set of assets in a
-planned way, and it changes what "architecture" is for.[^23]
+planned way, and it changes what "architecture" is for.[^24]
 
 ### 7.6.1 Commonalities and Variabilities
 
@@ -1336,7 +1607,7 @@ shared code. The design work of a product line is largely the work of **enumerat
 variabilities and choosing a variation mechanism for each**. A **feature model** is the
 common tool for recording this: it captures which features are mandatory, which are
 optional, and which are mutually exclusive, so that each valid product is a permitted
-selection of features.[^24]
+selection of features.[^25]
 
 > **Pitfall.** Guessing wrong about which axis will vary is expensive. If you hard-code
 > something that later must differ across products, retrofitting variability into shared
@@ -1359,8 +1630,9 @@ interfaces:
 - The **observer** and **broker** patterns let a product add or swap behavior by
   registering different components, without editing the shared core.
 - **Plug-in** structures — a stable core that discovers and loads optional modules — are
-  the workhorse variation mechanism, and they are just the open/closed discipline of the
-  observer pattern applied at the scale of whole features.
+  the workhorse variation mechanism, and they apply the open-closed principle
+  ([§6.2.3](../06-design-and-architecture/#623-design-guidelines-for-modules)) at the scale of
+  whole features: a new plug-in extends the host without changing it.
 
 ```mermaid
 flowchart LR
@@ -1383,7 +1655,7 @@ flowchart LR
 
 The organizational consequence is a split between two activities: **domain engineering**
 builds the reusable platform and its variation points, and **application engineering**
-assembles a specific product by selecting variants and adding only what is unique to it.[^25]
+assembles a specific product by selecting variants and adding only what is unique to it.[^26]
 Getting this split right is what turns "we copy-pasted last year's product and hacked on
 it" into a genuine, maintainable family.
 
@@ -1392,7 +1664,7 @@ it" into a genuine, maintainable family.
 Product lines are an *economic* bet, and you should be honest about the
 arithmetic. Building a reusable platform with well-designed variation points costs
 **more up front** than building a single product — you are engineering for change that
-has not happened yet.[^25] That investment pays back only when you build *enough* products
+has not happened yet.[^26] That investment pays back only when you build *enough* products
 from the platform that the per-product savings exceed the extra platform cost.
 
 ```mermaid
@@ -1422,7 +1694,7 @@ not one place more.*
 Architectural patterns are the vocabulary of large-scale design. Each is a named answer
 to a recurring structural question, and each answer is a trade-off — you adopt it to buy
 a quality you need and you pay for it in some other coin. The through-line of the whole
-chapter is the Chapter 1 principle restated at every scale: *structure the system so that
+chapter is the §6.1.3 principle restated at every scale: *structure the system so that
 the changes you expect are cheap, and do not pay for flexibility you will not use.*
 Layering makes it cheap to swap an implementation behind an interface. The observer makes
 it cheap to add a new reaction to a change. MVC makes it cheap to evolve appearance,
@@ -1436,6 +1708,7 @@ pattern that addresses the problem in front of you, and make its costs explicit.
 | Pattern | Problem it solves | Key trade-off |
 | --- | --- | --- |
 | **Layering** | Span a wide range of abstraction without tangling high- and low-level code | Isolation vs. pass-through indirection and per-boundary cost |
+| **Adapter** | Code you cannot change speaks a different interface than the one you own | Vendor isolation and easy fakes vs. an extra class that can hide mismatches |
 | **Shared data** | Many components must operate on one authoritative body of data | Convenient central truth vs. coupling magnet and bottleneck |
 | **Observer / pub-sub** | Parties must react to a change without the source knowing them | Loose coupling vs. hidden, hard-to-trace control flow |
 | **Model-View-Controller** | Appearance, input, and rules must evolve and test independently | Testable separation vs. extra structure and boundary debates |
@@ -1448,7 +1721,7 @@ pattern that addresses the problem in front of you, and make its costs explicit.
 | **RESTful API** | Every server invents its own vocabulary, defeating generic clients and tooling | Uniform grammar and evolvability vs. contortions for non-resource-shaped operations |
 | **Product line** | Build a family of related products from shared assets | Reuse and consistency vs. up-front platform cost and misprediction risk |
 
-No system of any size uses just one pattern. A real application layers presentation over domain over
+Few systems of any size use just one pattern. A real application layers presentation over domain over
 infrastructure (layering), renders through MVC (which runs on the observer), talks to a
 database (shared data) across the network (client-server over a REST API, perhaps via a
 broker), ingests
@@ -1468,13 +1741,13 @@ is how you learn to *combine* them, and combining them well is what architecture
 
 [^4]: ISO/IEC, *ISO/IEC 7498-1:1994 — Open Systems Interconnection — Basic Reference Model* (1994). [iso.org](https://www.iso.org/standard/20269.html).
 
-[^5]: Redux project, *Three Principles*, Redux documentation (accessed 2026). [redux.js.org](https://redux.js.org/understanding/thinking-in-redux/three-principles).
+[^5]: Erich Gamma, Richard Helm, Ralph Johnson & John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* (1994). [informit.com](https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610).
 
-[^6]: Erich Gamma, Richard Helm, Ralph Johnson & John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software* (1994). [informit.com](https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610).
+[^6]: Redux project, *Three Principles*, Redux documentation (accessed 2026). [redux.js.org](https://redux.js.org/understanding/thinking-in-redux/three-principles).
 
 [^7]: Microsoft, *Publisher-Subscriber Pattern*, Azure Architecture Center (accessed 2026). [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber).
 
-[^8]: Trygve Reenskaug, *MVC: Xerox PARC 1978–79* (1979; the inventor's notes). [folk.uio.no](https://folk.uio.no/trygver/themes/mvc/mvc-index.html).
+[^8]: Trygve Reenskaug, *MVC: Xerox PARC 1978–79* (1979; the inventor's notes).
 
 [^9]: Martin Fowler, *GUI Architectures* (2006). [martinfowler.com](https://martinfowler.com/eaaDev/uiArchs.html).
 
@@ -1502,13 +1775,15 @@ is how you learn to *combine* them, and combining them well is what architecture
 
 [^21]: R. Fielding, M. Nottingham & J. Reschke (eds.), *RFC 9110: HTTP Semantics*, IETF (2022). [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9110.html).
 
-[^22]: James Lewis & Martin Fowler, *Microservices* (2014). [martinfowler.com](https://martinfowler.com/articles/microservices.html).
+[^22]: L. Dusseault & J. Snell, *RFC 5789: PATCH Method for HTTP*, IETF (2010). [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc5789.html).
 
-[^23]: Carnegie Mellon Software Engineering Institute, *Software Product Lines Collection* (accessed 2026). [sei.cmu.edu](https://www.sei.cmu.edu/library/software-product-lines-collection/).
+[^23]: James Lewis & Martin Fowler, *Microservices* (2014). [martinfowler.com](https://martinfowler.com/articles/microservices.html).
 
-[^24]: Kyo C. Kang, Sholom G. Cohen, James A. Hess, William E. Novak & A. Spencer Peterson, *Feature-Oriented Domain Analysis (FODA) Feasibility Study*, CMU/SEI-90-TR-021 (1990). [sei.cmu.edu](https://www.sei.cmu.edu/library/feature-oriented-domain-analysis-foda-feasibility-study/).
+[^24]: Carnegie Mellon Software Engineering Institute, *Software Product Lines Collection* (accessed 2026). [sei.cmu.edu](https://www.sei.cmu.edu/library/software-product-lines-collection/).
 
-[^25]: Klaus Pohl, Günter Böckle & Frank van der Linden, *Software Product Line Engineering: Foundations, Principles and Techniques* (2005). [link.springer.com](https://link.springer.com/book/10.1007/3-540-28901-1).
+[^25]: Kyo C. Kang, Sholom G. Cohen, James A. Hess, William E. Novak & A. Spencer Peterson, *Feature-Oriented Domain Analysis (FODA) Feasibility Study*, CMU/SEI-90-TR-021 (1990). [sei.cmu.edu](https://www.sei.cmu.edu/library/feature-oriented-domain-analysis-foda-feasibility-study/).
+
+[^26]: Klaus Pohl, Günter Böckle & Frank van der Linden, *Software Product Line Engineering: Foundations, Principles and Techniques* (2005). [link.springer.com](https://link.springer.com/book/10.1007/3-540-28901-1).
 
 ---
 

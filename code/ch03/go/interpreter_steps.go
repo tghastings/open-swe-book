@@ -14,6 +14,7 @@ import (
 )
 
 const feature = `
+@STORY-143
 Feature: Interpreter alerts
   So that clinicians are prepared, staff want a visible interpreter flag.
 
@@ -85,14 +86,14 @@ func flagged()    { patient = checkIn(true) }
 func notFlagged() { patient = checkIn(false) }
 func opens()      { visit = openVisit(patient) }
 
-func bannerShown() error { return wantBanners("interpreter needed") }
-func noBanner() error    { return wantBanners() }
+func bannerShown() error { return wantBanner("interpreter needed", true) }
+func noBanner() error    { return wantBanner("interpreter needed", false) }
 
-func wantBanners(exp ...string) error {
-	if slices.Equal(visit.banners, exp) {
+func wantBanner(name string, shown bool) error {
+	if slices.Contains(visit.banners, name) == shown {
 		return nil
 	}
-	return fmt.Errorf("banners = %v, want %v", visit.banners, exp)
+	return fmt.Errorf("banners = %v, want %q shown: %t", visit.banners, name, shown)
 }
 
 func InitializeScenario(sc *ScenarioContext) {

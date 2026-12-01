@@ -4,9 +4,13 @@ const assert = require("node:assert");
 const http = require("node:http");
 
 async function fetchAppointments(baseUrl) {
-  const resp = await fetch(baseUrl + "/appointments");
-  if (!resp.ok) return [];               // fallback: empty schedule, not a crash
-  return Buffer.from(await resp.arrayBuffer());
+  try {
+    const resp = await fetch(baseUrl + "/appointments");
+    if (!resp.ok) return [];             // error status: empty schedule, not a crash
+    return Buffer.from(await resp.arrayBuffer());
+  } catch {
+    return [];                           // no connection: same fallback
+  }
 }
 
 const stub = http.createServer((req, res) => res.writeHead(500).end());

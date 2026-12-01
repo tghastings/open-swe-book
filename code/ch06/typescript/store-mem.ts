@@ -1,3 +1,5 @@
+// Chapter 6, §6.2.1 — the second listing on its own: the secret changes to an in-memory
+// table behind the same Store type. (store.ts runs both stores through one caller.)
 interface User { id: string; name: string; }
 interface Store { find(id: string): User | undefined; save(record: User): void; }
 

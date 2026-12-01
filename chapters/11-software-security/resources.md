@@ -1,19 +1,19 @@
 # Chapter 11 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types: 📘 open
+Free or openly accessible materials that reinforce this chapter. Types: 📘 open
 text · 🎓 course · 📄 primary source / standard · 🎥 video · 🛠 tool. Licenses vary and are noted
 where known. Each entry notes its license or access terms; when in doubt, check the linked page.
 
 ## The OWASP Top 10 and hands-on practice
 
-- 📄 **OWASP Top 10:2025** — [owasp.org/Top10](https://owasp.org/Top10/). The current edition of
+- 📄 **OWASP Top 10:2025** — [owasp.org/Top10](https://top10.owasp.org/). The current edition of
   the industry's shared vulnerability vocabulary, with a page per category (root causes, examples,
   prevention, and mapped CWEs). Start here, then read the two or three categories most relevant to
   your project. *License: CC BY-SA 4.0.*
-- 🛠 **OWASP Juice Shop** — [owasp.org/www-project-juice-shop](https://owasp.org/www-project-juice-shop/).
+- 🛠 **OWASP Juice Shop** — [owasp.org/www-project-juice-shop](https://owasp.org/projects/juice-shop).
   A deliberately insecure single-page web app with 100+ challenges spanning the Top 10 and beyond;
   run it locally and try to break it. *License: MIT.*
-- 🛠 **OWASP WebGoat** — [owasp.org/www-project-webgoat](https://owasp.org/www-project-webgoat/).
+- 🛠 **OWASP WebGoat** — [owasp.org/www-project-webgoat](https://owasp.org/projects/webgoat).
   A deliberately insecure Java app with *guided* lessons — a gentler on-ramp than Juice Shop for a
   first encounter with SQL injection and friends. *License: open source.*
 - 🎓 **PortSwigger Web Security Academy** — [portswigger.net/web-security](https://portswigger.net/web-security).
@@ -23,7 +23,7 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   ~150 concise, high-value guidance pages (authentication, cryptography, cloud, AI security). The
   reference you reach for while writing a control, not while studying. *License: CC BY-SA 4.0.*
 - 📄 **OWASP Application Security Verification Standard (ASVS 5.0)** —
-  [owasp.org/www-project-application-security-verification-standard](https://owasp.org/www-project-application-security-verification-standard/).
+  [owasp.org/www-project-application-security-verification-standard](https://owasp.org/projects/asvs).
   A checklist-style standard for *testing* web-application security controls at three rigor levels.
   *License: CC BY-SA 4.0.*
 
@@ -36,8 +36,9 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   Apache-2.0.*
 - 📄 **Google Project Zero — "From Naptime to Big Sleep"** —
   [projectzero.google/2024/10/from-naptime-to-big-sleep.html](https://projectzero.google/2024/10/from-naptime-to-big-sleep.html).
-  The primary write-up of the first real-world vulnerability found by an AI agent (in SQLite).
-  *Access: free.*
+  The primary write-up of what Google called "the first public example of an AI agent finding
+  a previously unknown exploitable memory-safety issue in widely used real-world software"
+  (in SQLite). *Access: free.*
 - 📄 **GitHub — Copilot Autofix general availability** —
   [github.blog changelog](https://github.blog/changelog/2024-08-14-copilot-autofix-for-codeql-code-scanning-alerts-is-now-generally-available/).
   The announcement with the CodeQL-plus-LLM remediation numbers cited in §11.3. *Access: free.*
@@ -60,9 +61,9 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   branch protection, pinned dependencies, signed releases, and more) that score an open-source
   project's security posture — the tool the chapter's Day 0 controls build on. *License: Apache-2.0.*
 - 🛠 **OWASP Dependency-Check** —
-  [owasp.org/www-project-dependency-check](https://owasp.org/www-project-dependency-check/) — and
+  [owasp.org/www-project-dependency-check](https://owasp.org/projects/dependency-check) — and
   **Dependency-Track** —
-  [owasp.org/www-project-dependency-track](https://owasp.org/www-project-dependency-track/).
+  [owasp.org/www-project-dependency-track](https://owasp.org/projects/dependency-track).
   Software-composition analysis: the first scans a build for known-vulnerable dependencies, the
   second continuously monitors an SBOM across a whole portfolio. *License: Apache-2.0.*
 - 📄 **SLSA — Supply-chain Levels for Software Artifacts** — [slsa.dev](https://slsa.dev/). The
@@ -89,7 +90,7 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   course (~14–18 hours) with a free certificate; also on edX. The single best free starting point
   for a student who wants breadth. *Access: free, including the certificate.*
 - 📄 **Google Cloud — Software supply chain security docs** —
-  [cloud.google.com/software-supply-chain-security/docs/attack-vectors](https://cloud.google.com/software-supply-chain-security/docs/attack-vectors).
+  [cloud.google.com/software-supply-chain-security/docs/attack-vectors](https://docs.cloud.google.com/software-supply-chain-security/docs/attack-vectors).
   Maps source, build, dependency, and deployment threats onto the SLSA framework. *License:
   CC BY 4.0.*
 - 📄 **Hastings & Walcott, "Continuous Verification of Open Source Components in a World of Weak

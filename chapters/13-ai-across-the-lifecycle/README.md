@@ -14,13 +14,14 @@ The headline claim of the moment is that AI writes the code now. A more useful w
 describe the change is that **AI moves the engineering bottleneck.** For decades the bottleneck was *producing*
 correct code fast enough. As producing gets cheap, the bottleneck moves to *deciding what
 to build* and *proving it works* — which are the very activities this book has been
-teaching. The engineer who internalized Chapters 1–12 is the person best positioned to
-*direct* the agents.
+teaching. The engineer who internalized Chapters 1–12 — and who will meet delivery and
+maintenance in Chapters 14–15 — is the person best positioned to *direct* the agents.
 
 > **Note — what will age here.** This chapter mixes two kinds of content with very
 > different half-lives. Named tools, model capabilities, benchmark and study results,
-> prices, and specific agent behaviors are **edition-specific**: they describe early 2026
-> and will drift, so treat every product name and number as a dated snapshot. The durable
+> prices, and specific agent behaviors are **edition-specific**: most describe the first
+> half of 2026, the text dates them where they appear, and all of them will drift, so treat
+> every product name and number as a dated snapshot. The durable
 > content is the principles — verify before you trust, keep a human accountable for what
 > ships, write specifications precise enough to execute, and preserve traceability from
 > requirement to change. When this edition's numbers age out, those principles are the
@@ -36,7 +37,8 @@ weapon against *accidental* complexity: boilerplate, glue code, format conversio
 drafts of tests, "how do I call this API" friction. It is far weaker against *essential*
 complexity: deciding what the system should actually do, resolving conflicting goals,
 choosing an architecture whose likely changes are cheap. That boundary is the single most
-important idea in this chapter. **Delegate the toil; own the essence.**
+important idea in this chapter. **Delegate the toil; own the essence.** The first half is
+the o16g manifesto's phrase, from the fifth principle in §13.4.[^1]
 
 ### 13.1.2 The Four Pressures Still Hold
 
@@ -77,19 +79,26 @@ Does AI make developers faster? The honest answer is *it depends, and the eviden
 mixed enough to demand humility.*
 
 - **Perceived gains are large — and the headline numbers are vendor-reported.** In
-  GitHub's own 2022 research, surveyed Copilot users (about 2,000) reported feeling more
+  GitHub's own 2022 research, surveyed Copilot users (more than 2,000) reported feeling more
   productive, and in the companion controlled experiment — 95 developers, one
   well-specified task, building an HTTP server — the Copilot group finished about 55%
-  faster.[^1] [^2] These are honest but narrow measurements, reported by the vendor of
+  faster.[^2] [^3] These are honest but narrow measurements, reported by the vendor of
   the product being measured, of one task type at one moment in the tools' evolution.
 - **Measured gains are smaller and sometimes negative.** In a 2025 randomized controlled
   trial, METR had experienced open-source developers do real tasks in repositories they
   knew well. Developers *predicted* AI would make them ~24% faster; in fact they were about
-  **19% slower** with AI — and still *believed* they'd been faster afterward.[^3] The slowdown
-  came largely from the overhead of **reviewing and integrating** generated output. Scope
-  the finding as carefully as the researchers did: it describes *that specific setting* —
-  experienced developers, mature and familiar repositories, high quality standards,
-  early-2025 tools — not AI-assisted work in general, and tools have moved since.
+  **19% slower** with AI — and still *believed* they'd been faster afterward.[^4] The authors
+  found suggestive evidence for five contributing factors — among them the developers' deep
+  familiarity with large, mature repositories and the low reliability of the AI's output,
+  which they then had to review and clean up — and cautioned against leaning on any
+  one.[^4] Scope the finding as carefully as the researchers did: it describes *that specific
+  setting* — experienced developers, mature and familiar repositories, high quality
+  standards, early-2025 tools — not AI-assisted work in general, and tools have moved since.
+  METR's February 2026 follow-up, run with newer tools, produced point estimates of an 18%
+  *speedup* for returning developers and 4% for new recruits, both with intervals that
+  include a slowdown. The researchers judged that data unreliable, because more developers
+  now refused to join a study that might make them work without AI, and read it only as weak
+  evidence that the speedup had grown.[^5]
 
 > **Principle.** Perceived productivity is not measured productivity. On familiar,
 > high-standards code, the time you save typing can be swamped by the time you spend
@@ -117,9 +126,10 @@ flowchart TD
     C --> T[Testing<br/>Ch.10]
     T --> S[Software Security<br/>Ch.11]
     S --> M[Quality Metrics<br/>Ch.12]
-    M -.feedback.-> R
+    M --> O[Delivery &amp; Maintenance<br/>Ch.14-15]
+    O -.feedback.-> R
     classDef ai fill:#eef,stroke:#66a,color:#000;
-    class P,R,U,D,C,T,S,M ai;
+    class P,R,U,D,C,T,S,M,O ai;
 ```
 
 ### 13.2.1 Process and Teamwork (Chapter 2)
@@ -133,7 +143,7 @@ a ticket and open a pull request unattended, which strains the assumptions of Sc
   team; owning accountability for what ships.
 - **Human owns:** the definition of done, the choice of what to build next, and
   responsibility. The agile principle "working software is the primary measure of progress"
-  gets *sharper*, not softer — see the manifesto's "verified reality" in §13.4.[^4]
+  gets *sharper*, not softer — see the manifesto's "verified reality" in §13.4.[^6]
 
 ### 13.2.2 Requirements (Chapter 3)
 
@@ -141,11 +151,11 @@ Large language models are genuinely useful for **elicitation and drafting**: tur
 interview notes, tickets, and support logs into candidate user stories, acceptance
 criteria (Given/When/Then), and edge-case lists. Studies report LLM-drafted requirements
 that reviewers rate as complete, consistent first drafts — comparable to an entry-level
-engineer's — produced far faster and cheaper.[^5] [^6]
+engineer's — produced far faster and cheaper.[^7] [^8]
 
 - **Fails at:** knowing what users actually *need* versus what is *plausible*; an LLM will
   cheerfully invent requirements that sound reasonable and are wrong (**hallucinated
-  requirements**), and its fluency can manufacture false consensus.[^7]
+  requirements**), and its fluency can manufacture false consensus.[^9]
 - **Human owns:** talking to real stakeholders, resolving conflicting goals (Chapter 3's
   goal hierarchies), and *validating* that a story reflects a real need. Use AI to widen
   the net of candidate requirements; use humans to decide which are true.
@@ -176,7 +186,7 @@ This is where the human-owned layer is thickest. AI can propose class structures
 **Architecture Decision Records (ADRs)**, suggest applicable patterns from Chapter 7, and
 even prototype competing designs to compare. Research on multi-agent systems that go from
 requirements to candidate architectures is active but early, and leans on role
-specialization to fight hallucination.[^8] [^9]
+specialization to fight hallucination.[^10] [^11]
 
 - **Fails at:** the *significant, expensive-to-change decisions* that define architecture
   (Chapter 6); it has no stake in your five-year maintenance cost and cannot feel the pain
@@ -188,15 +198,15 @@ specialization to fight hallucination.[^8] [^9]
 ### 13.2.6 Static Checking and Code Review (Chapter 9)
 
 AI both helps and harms here, sharply. AI reviewers and smarter static analyzers
-catch real bugs, explain them, and suggest fixes.[^10] But **a growing share
+catch real bugs, explain them, and suggest fixes.[^12] But **a growing share
 of code under review is now itself AI-generated** — by late 2024 Google reported more than
 a quarter of its new code was — which inverts the problem from
 Chapter 9: the scarce resource, *reviewer trust and attention*, is now spent on machine
-output produced faster than humans can vet it.[^11]
+output produced faster than humans can vet it.[^13]
 
 > **Pitfall.** A 2023 controlled study found developers with an AI assistant wrote
 > *less secure* code while being *more confident* it was secure — a false sense of
-> safety.[^12]
+> safety.[^14]
 > In the AI era, static analysis and human review are the brakes that make the speed
 > usable.
 
@@ -209,14 +219,14 @@ output produced faster than humans can vet it.[^11]
 Testing is where agentic AI has advanced most measurably. Benchmarks like **SWE-bench**
 (fix a real GitHub issue) and **SWT-bench** (generate a bug-reproducing test) have driven
 rapid progress in automated **test generation** and **program repair**; as of 2025, agents
-resolve a substantial fraction of such benchmark issues end to end.[^13] [^14] Treat those numbers with
+resolve a substantial fraction of such benchmark issues end to end.[^15] [^16] Treat those numbers with
 care, though: passing a benchmark's tests is *evidence*, not proof, of a correct fix —
 studies of SWE-bench-style evaluation have found patches that pass the benchmark suite
 while failing developer-written tests or behaving differently from the true fix, so weak
 or incomplete test suites can inflate reported resolution rates (the **oracle problem**
-again, wearing a benchmark's clothes).[^15] Models are also strong at
+again, wearing a benchmark's clothes).[^17] [^18] Models are also strong at
 generating unit tests, property-based tests, and boundary cases (Chapter 10's black-box
-techniques).[^16]
+techniques).[^19]
 
 But the deepest problem in testing survives untouched: the **oracle problem**. A generated
 test encodes *what the model thinks correct behavior is* — which may simply mirror a
@@ -345,8 +355,10 @@ console.log(applyDiscount(17.15, 50));   // 8.57; the billing spec says 8.58 (ha
 
 Coverage looked great; the oracle was wrong. The suite agrees with the code because both
 encode the same mistake, and only a reviewer who knows the billing spec can see that the
-last cent rounded the wrong way — each variant's final print line shows the value the
-spec required.
+last cent rounded the wrong way: a half-cent tie sent to the even digit in most variants, a
+stored double just short of the half cent in the JavaScript and TypeScript ones. Each
+variant's final print line shows the value the code produced, and its comment gives the
+value the spec required.
 
 - **Human owns:** the **oracle** — the specification of correct behavior — and the coverage
   *criteria* that decide when testing is enough (statement/branch/MC/DC, §§10.3–10.5).
@@ -360,6 +372,18 @@ pentest agents that validate findings with working exploits ([§11.3](../11-soft
 The human still owns the authorization to test, the judgment that a finding is real, and
 the secure-by-design decisions no scanner makes for you.
 
+Generated code also opens a supply-chain hole of its own. Models sometimes import packages
+that do not exist, and often invent the same name again when asked again. A USENIX
+Security 2025 study of 16 code models found that, on average, at least 5.2% of the packages
+commercial models recommended were hallucinated (21.7% for open-source models), over
+205,000 distinct fake names in all; 43% of the hallucinated names recurred in all ten
+repetitions of the same prompt.[^20] An attacker who registers one of those names on npm or PyPI —
+a move since nicknamed **slopsquatting** — gets installed by anyone who runs the generated
+`npm install` unread. Treat every dependency an agent adds as a new supply-chain decision
+([§11.4](../11-software-security/#114-the-software-supply-chain-a-world-of-weak-links)):
+confirm the package exists, is the one you meant, and has a history, before the lockfile
+records it.
+
 ### 13.2.9 Quality and Metrics (Chapter 12)
 
 AI forces a reckoning with **what we measure**. Lines of code and commit counts were always
@@ -367,14 +391,29 @@ weak proxies; when a machine emits thousands of lines on request, they become ac
 misleading. One industry analysis reports that as AI assistance spread (2021→2024), the
 share of **duplicated/cloned** code rose while **refactoring** fell — a maintainability
 warning sign that raw output volume hides, though it awaits independent academic
-replication.[^17]
+replication.[^21]
 
 - **Human owns:** choosing metrics that resist gaming (Chapter 12's Goodhart's-Law
   discipline) and that measure **outcomes** — defect-removal efficiency, customer-found
   defects, DORA delivery metrics (Chapter 14), verified value delivered — rather than agent *activity*.
   This is the empirical backbone of Outcome Engineering (§13.4).
 
-### 13.2.10 The Team Project (Appendix A)
+### 13.2.10 Delivery and Maintenance (Chapters 14–15)
+
+The walk ends where software spends most of its life. Agents already draft CI workflows,
+Dockerfiles, and deployment configuration, and they suit the slow chores of maintenance —
+characterization tests around legacy code, mechanical refactorings, dependency upgrades —
+because a test suite or pipeline can check each step. They deserve less trust where a
+mistake reaches production directly: a generated pipeline that skips a gate, or a deploy
+script holding broad credentials, fails as fast as it was written.
+
+- **Human owns:** the release decision and its rollback plan
+  ([§14.3](../14-delivery/#143-continuous-deployment)), the permissions each pipeline and
+  agent holds, and the call on which legacy behavior is a bug and which is a contract
+  someone depends on
+  ([§15.2](../15-maintenance-evolution/#152-characterization-tests)).
+
+### 13.2.11 The Team Project (Appendix A)
 
 In your own project, treat agents as fast, tireless, over-confident junior teammates. Let
 them scaffold, draft tests, and explain unfamiliar code — but require the same evidence you
@@ -388,9 +427,9 @@ A balanced reading of the current research:
 
 | Dimension | What the evidence suggests | Caveat |
 |-----------|---------------------------|--------|
-| **Productivity** | Real gains on boilerplate, unfamiliar APIs, greenfield, narrow well-specified tasks. | On familiar, high-standards code, a 2025 RCT found a ~19% *slowdown*; perception overstates gains.[^3] |
-| **Quality** | Faster first drafts; good at tests and explanations. | Rising code duplication and falling refactoring in one industry analysis point to maintainability debt.[^17] |
-| **Security** | Analyzers + AI review can catch known bug patterns. | ~40% of AI-generated programs in one study contained vulnerabilities; users felt *more* secure while being *less* so.[^18] [^12] |
+| **Productivity** | Real gains on boilerplate, unfamiliar APIs, greenfield, narrow well-specified tasks. | On familiar, high-standards code, a 2025 RCT found a ~19% *slowdown*; its 2026 follow-up was inconclusive; perception overstates gains.[^4] [^5] |
+| **Quality** | Faster first drafts; good at tests and explanations. | Rising code duplication and falling refactoring in one industry analysis point to maintainability debt.[^21] |
+| **Security** | Analyzers + AI review can catch known bug patterns. | In a 2021 study that prompted early Copilot with 89 scenarios built around high-risk weaknesses, ~40% of the generated programs contained vulnerabilities; in a 2023 study, users felt *more* secure while being *less* so.[^22] [^14] |
 
 The through-line: **AI is a power tool, and a power tool amplifies the operator.** In
 skilled hands with strong verification (specs, tests, reviews, metrics), it is a real
@@ -406,23 +445,23 @@ multiplier. Without those disciplines, it multiplies *output* while quietly degr
 
 In 2026, Cory Ondrejka (co-creator of Second Life; former engineering leader at Google and
 Meta; CTO of Onebrief) published the **o16g manifesto** — *Outcome Engineering* — arguing
-that agentic development demands a new frame.[^19] [^20] Its thesis: **"It was never about the
+that agentic development demands a new frame.[^1] [^23] Its thesis: **"It was never about the
 code."** Code is "the incantation transforming computation into magic," a *mechanism* for
 delivering an idea. Once agents remove the constraint of human typing bandwidth, the
 manifesto argues, creation is limited by the *cost of compute*, not human capacity — and the
-profession should move "beyond software engineering" toward engineering **outcomes**.[^19]
+profession should move "beyond software engineering" toward engineering **outcomes**.[^1]
 
-Treat this as an emerging framing, not a settled body of practice: at this writing the
-manifesto is months old, its vocabulary is still contested, and no independent evidence
-yet shows teams shipping better outcomes by adopting it. Read it the way you would read
+Treat this as an emerging framing, not a settled body of practice: as of mid-2026 the
+manifesto was months old, its vocabulary was still contested, and no independent evidence
+showed teams shipping better outcomes by adopting it. Read it the way you would read
 the Agile Manifesto in 2001 — a position paper whose worth the next decade will decide.
 
-It is organized around four shifts and **16 principles** in two parts.[^19] Whatever you make of
+It is organized around four shifts and **16 principles** in two parts.[^1] Whatever you make of
 its rhetoric, its principles map with surprising directness onto the disciplines in this
-book — which is itself an argument that the fundamentals endure.
+book.
 
 **The four shifts:** *Creation not code. Cost not time. Capacity not backlog. Certainty
-not vibes.*[^19]
+not vibes.*[^1]
 
 ### Part I — The Goals ("superpowered creation")
 
@@ -500,17 +539,17 @@ practice that does exactly that. Its core move is an *inversion*: in ordinary co
 specification serves the code — a document you write to explain software that already
 exists, and that drifts out of date the moment you stop maintaining it. In spec-driven
 development the code serves the specification. The spec is the durable artifact; the code
-is a *generated, replaceable output* of it.[^21]
+is a *generated, replaceable output* of it.[^24]
 
-That inversion only became practical when a machine could regenerate the code cheaply. When
-typing was the bottleneck, rewriting an implementation to match a changed spec was
-expensive, so specs decayed. When an agent can regenerate the implementation in minutes,
-the spec can be the thing you maintain and the code the thing you regenerate — which is what
-Chapter 3 always *wanted* requirements to be.
+That inversion became practical, its advocates argue, once a machine could regenerate the
+code cheaply.[^24] When typing was the bottleneck, rewriting an implementation to match a
+changed spec was expensive, so specs decayed. When an agent can regenerate the
+implementation in minutes, the spec can be the thing you maintain and the code the thing you
+regenerate — which is what Chapter 3 always *wanted* requirements to be.
 
 **The workflow.** Open-source toolkits such as GitHub's **Spec Kit** structure SDD as a
 pipeline of phases with a human checkpoint between each, so the agent never runs ahead of a
-decision you have not made:[^21]
+decision you have not made:[^24]
 
 ```mermaid
 flowchart TD
@@ -518,9 +557,11 @@ flowchart TD
     S --> P["Plan<br/>how: stack, architecture"]
     P --> T["Tasks<br/>ordered, testable units"]
     T --> I["Implement<br/>agent writes code + tests"]
-    I -.->|fails a check| S
+    I --> V["Converge<br/>code checked against<br/>spec, plan, tasks"]
+    V -.->|gaps become new tasks| I
+    V -.->|spec was wrong| S
     classDef g fill:#eef,stroke:#66a,color:#000;
-    class C,S,P,T,I g;
+    class C,S,P,T,I,V g;
 ```
 
 Each phase has one job, and you do not advance until its artifact is validated:
@@ -538,6 +579,11 @@ Each phase has one job, and you do not advance until its artifact is validated:
   dependency: the vertical slices of Chapter 2.
 - **Implement** — the agent writes code and tests against the tasks one slice at a time, so
   its context never fills with the whole system at once.
+- **Converge** — a separate pass compares the codebase with the spec, plan, and tasks to
+  find anything missed. It edits no code; it can only append tasks, and you repeat
+  implement → converge until it reports nothing left (a step added to Spec Kit's core
+  workflow in mid-2026). It is §13.7.2's evaluator in miniature: the check runs against the
+  spec, not against the implementer's own account of what it did.
 
 Between phases sit human approval gates. Their point is not ceremony; it is that a wrong
 decision caught in the spec is cheap to fix and the same decision discovered in production
@@ -548,15 +594,15 @@ place to catch it.
 > is the *build output*. If the two disagree, the spec wins and you regenerate — which is
 > only safe if the spec is precise enough to serve as a contract.
 
-Early adopters report several-fold higher first-pass success from agents on non-trivial
-tasks when a real spec precedes the code, versus prompting from a one-line
-description.[^21] Treat such figures as encouraging practitioner reports, not controlled
-measurements — but the mechanism is sound and familiar to this book: **most agent failures
+Practitioners report that agents get non-trivial tasks right on the first pass far more
+often when a real spec precedes the code than when they work from a one-line description.
+Spec Kit's own materials make that case without numbers,[^24] so treat it as practitioner
+experience rather than a controlled measurement — but the mechanism is sound and familiar to this book: **most agent failures
 are underspecification failures**, and SDD front-loads the specification. The bdfinst
 *agentic-dev-team* project is a working template of the same shape — a
 `/specs → /plan → /build → /pr` loop in which acceptance-test, design, and UX *critic*
 agents challenge the plan before any code is written, and red-green-refactor discipline
-(Chapter 10) is enforced during the build.[^22]
+(Chapter 10) is enforced during the build.[^25]
 
 The catch is the one §13.2.7 already raised about generated tests: a spec written carelessly
 encodes a misunderstanding just as fluently as careless code does — and now that
@@ -572,22 +618,24 @@ build command, which directories are off-limits, what "done" means on your team.
 paste that briefing into the prompt every time — and pay to re-explain it forever, to every
 agent and every session. Or you can write it down once, in a file the agent reads
 automatically at the start of every run. The playbook of loop engineering (§13.7) names the
-recurring cost of *not* doing so as **intent debt**: the price of explaining "what this
-project is, what the rules are, where the traps are" over and over.[^23]
+recurring cost of *not* doing so as **intent debt**: the price of explaining what this
+project is, what the rules are, and where the traps are, over and over.[^26]
 
 A small standard has emerged for paying that debt down. An **agent instructions file** —
 `CLAUDE.md` for Claude Code, or the tool-neutral **`AGENTS.md`** — is a Markdown briefing
-checked into the repository and loaded at the start of every session.[^24] [^25] `AGENTS.md`
+checked into the repository and loaded at the start of every session.[^27] [^28] `AGENTS.md`
 was formalized as an open specification in 2025 (led by OpenAI with Google, Cursor, and
 others) and donated to the Linux Foundation's Agentic AI Foundation in December 2025; by
 then more than 60,000 projects had adopted it and more than twenty agent tools could read
-it.[^24] It is deliberately just Markdown with no required structure — "a README for
-agents."
+it.[^27] It is deliberately just Markdown with no required structure — "a README for
+agents." Because the agent treats that file as trusted instructions, a pull request that
+edits it deserves the scrutiny you would give a change to your CI configuration; §13.7.4
+explains why.
 
 Think of it as the standing brief you hand a contractor on their first morning: exactly
 what they need, in the order they need it, with no ambiguity tolerated. The practices that
 make one effective are the practices of good technical writing under a hard constraint — the
-file is read *every* session, so every line spends context budget:[^25]
+file is read *every* session, so every line spends context budget:[^28]
 
 - **High-signal only.** Include what materially changes a decision — the build command, the
   test bar, the directories not to touch — not what the agent can infer by reading the code.
@@ -609,27 +657,33 @@ command and the test bar are the same sentence to any agent. It does not buy por
 own guide for how to phrase what goes inside. When present, most agents still read their own
 file — `CLAUDE.md` for Claude Code, `GEMINI.md` for the Gemini CLI, `.cursor/rules/*.mdc` for
 Cursor, `.github/copilot-instructions.md` for Copilot — and the way a rule *lands* differs
-between them:
+between them. (As of November 2026, Claude Code reads a repository's `AGENTS.md` only when no
+`CLAUDE.md` is present, or when a `CLAUDE.md` imports it.)[^28]
 
-| Agent | Instruction file(s) | Where its house guide lives |
+| Agent | Instruction file(s), as of November 2026 | Where its house guide lives |
 |---|---|---|
-| **Claude Code** (Anthropic) | `CLAUDE.md`, `.claude/skills/` | Claude Code best practices[^25] |
-| **Codex** (OpenAI) | `AGENTS.md` | Codex prompting guide[^26] |
-| **Cursor** | `.cursor/rules/*.mdc`, `AGENTS.md` | Cursor *Rules* docs[^27] |
-| **Gemini CLI** (Google) | `GEMINI.md` | Gemini CLI docs[^27] |
-| **Copilot** (GitHub) | `copilot-instructions.md` | Copilot docs[^27] |
-| *portable baseline* | **`AGENTS.md`** | agents.md[^24] |
+| **Claude Code** (Anthropic) | `CLAUDE.md`, `.claude/skills/`; `AGENTS.md` as fallback | Claude Code best practices[^29] |
+| **Codex** (OpenAI) | `AGENTS.md` | Codex best-practices guide[^30] |
+| **Cursor** (renamed Grok Build, November 2026) | `.cursor/rules/*.mdc`, `AGENTS.md` | Grok Build *Rules* docs[^31] |
+| **Gemini CLI** (Google) | `GEMINI.md`; `AGENTS.md` only if `context.fileName` lists it | Gemini CLI docs[^31] |
+| **Copilot** (GitHub) | `.github/copilot-instructions.md`; `AGENTS.md` for its agent features | Copilot docs[^31] |
+| *portable baseline* | **`AGENTS.md`** | agents.md[^27] |
 
-The clearest example is **capitalization**. Anthropic's Claude Code guide explicitly lists it
-as a lever: "you can tune instructions by adding emphasis (e.g., `IMPORTANT` or `YOU MUST`) to
-improve adherence."[^25] OpenAI's Codex guide says nothing of the kind; it stresses instead
-that instructions be *verifiable* and *decomposed* — give the agent "a specific outcome,
-measurable target, or test criteria," and "break [work] into smaller, focused steps."[^26] So
-the same shouted rule that sharpens a priority for one agent may be wasted characters
-for another: put colloquially, one assistant hears *emphasis* where another just hears
-*yelling*. The lesson is not that one guide is right — it is that instruction *phrasing does
-not port*, so you read the guide for the tool you actually use and tune tone in that tool's
-own file.
+The clearest example is **emphasis**. As of November 2026, Anthropic's Claude Code guide lists
+"Add IMPORTANT or ALL CAPS to instructions Claude keeps missing" under "What you can stop
+doing": "Older models sometimes needed the emphasis. Current ones follow a plainly worded
+line, and piling on emphasis mostly makes Claude over-apply the rule. If it's a rule that
+can't bend, turn it into a hook or a deny rule."[^29] In July 2026 the same page had told
+readers they could "tune instructions by adding emphasis (e.g., 'IMPORTANT' or 'YOU MUST') to
+improve adherence."[^29] OpenAI's Codex guide offers no emphasis advice; it asks instead that a
+prompt state its goal, context, and constraints and say what "done" means — "What should be
+true before the task is complete?" — and that you have Codex plan first when a task is
+"complex, ambiguous, or hard to describe well."[^30] So, by Anthropic's account, the same
+shouted rule that an older model sometimes needed tends to make a current one over-apply it:
+put colloquially, one hears *emphasis* where the next just hears *yelling*. The lesson is that
+instruction *phrasing does not port*, between tools or between one tool's model generations,
+so you read the current guide for the tool you actually use and tune tone in that tool's own
+file.
 
 One habit does port everywhere: **explain the *why*.** A rule with its rationale — "never log
 raw card numbers, it violates PCI scope" — survives translation between tools and lets any
@@ -637,11 +691,12 @@ model apply the principle to a case the rule never named, where a bare `NEVER LO
 does not. That is this book's house style, and it is also the most portable prompt-writing
 advice there is.
 
-> **Pitfall.** Instruction phrasing does not port cleanly between agents. A `CLAUDE.md` leaning
-> on `IMPORTANT`/`YOU MUST` emphasis can read as noise to a different tool; a terse,
-> verification-first `AGENTS.md` can under-specify for a model that leans on stated priorities.
-> Keep the portable facts (commands, conventions, definition of done) in `AGENTS.md`; tune tone
-> per tool, against that tool's published guide.
+> **Pitfall.** Instruction phrasing does not port cleanly between agents, or between one
+> agent's model generations. A `CLAUDE.md` leaning on `IMPORTANT`-style emphasis matched
+> Anthropic's guide in mid-2026, and by November 2026 the same guide said that piling on
+> emphasis mostly makes Claude over-apply the rule. Keep the portable facts (commands,
+> conventions, definition of done) in `AGENTS.md`; tune tone per tool, against the current
+> version of that tool's published guide.
 
 **Skills** push the idea one step further. Where an instructions file is standing context
 loaded every time, a **skill** is a named, reusable unit of project knowledge — "how we cut
@@ -649,7 +704,7 @@ a release," "how we triage failing CI" — that an agent invokes only when the t
 it. A skill can be versioned, tested, and improved like any other artifact; a prompt pasted
 into a script rarely is. That distinction matters for the loops of the next section: a loop
 that discovers its own work should trigger a *named skill*, not a wall of instructions
-buried in a cron job that no one will ever update.
+buried in a cron job that no one will ever update.[^26]
 
 > **Principle.** Encode project intent once, in a file the agent reads automatically, and
 > maintain it like code. Every convention you leave only in your head is a convention the
@@ -664,17 +719,18 @@ agent ever reads it.
 ## 13.7 Loop Engineering
 
 The rungs of §13.1.3 ran from autocomplete to autonomous agents. There is a further rung
-beyond the ones drawn there, and in 2026 it acquired a name. Within a single week that June, three
-practitioners independently described the same shift: Peter Steinberger argued that the
+beyond the ones drawn there, and in 2026 it acquired a name. Peter Steinberger argued that the
 relevant skill was no longer prompting agents but designing the loops that prompt them;
 Boris Cherny, who built Claude Code, said from the vendor side that his job was now to write
-the loops that drive the agent; and Addy Osmani wrote it up and named it **loop
-engineering**.[^23] Its one-line definition is deliberately unsettling: *loop engineering is
-replacing yourself* — designing the system that prompts the agent, so that you no longer feed
-it one instruction at a time.[^23]
+the loops that drive the agent; and in June Addy Osmani wrote it up, quoting both, and named
+it **loop engineering**.[^26] Its one-line definition is deliberately unsettling: *loop
+engineering is replacing yourself* — designing the system that prompts the agent, so that you
+no longer feed it one instruction at a time.[^26]
 
 **Four layers.** Loop engineering is the widest layer of a progression the industry
-backed into, each layer minding something larger than the one before it:
+backed into, each layer minding something larger than the one before it. Osmani's post
+places loop engineering "one floor above the harness,"[^26] and the stack drawn below sets
+that step on the three beneath it:
 
 ```mermaid
 flowchart TD
@@ -691,17 +747,21 @@ engineering minds the widest scope of all — the system that runs the harness a
 again with no human hand between turns. The first three layers still assume a person at the
 keyboard, directing the agent line by line. Loop engineering removes that assumption: the
 practitioner moves from *inside* the loop to *outside* it, building the loop rather than
-being it.[^23]
+being it.[^26]
 
 This layer belongs in a discussion of engineering discipline because **it increases the
 consequences of mistakes.** As §13.1.3 noted, a confident but incorrect output becomes
 more costly as the system performs more actions before a person reviews it. A loop is, by construction, a machine for *maximizing* that distance — it can run all
 night, change code you never looked at, and feed its own output back as tomorrow's input.
-Every discipline below exists to shorten the gap between a mistake and its discovery.
+Every discipline below exists to shorten the gap between a mistake and its discovery.[^32] The
+same distance helps an attacker: an unattended loop that reads outside text can be steered
+by whoever wrote that text (§13.7.4).
 
 ### 13.7.1 The Anatomy of a Loop
 
-A useful loop does five things each turn, and drops any one of them at its peril:[^23]
+A useful loop does five things each turn, and drops any one of them at its peril. The names
+used for them here, and for the failures that follow, are those of SmartScope's breakdown of
+Osmani's post:[^32]
 
 ```mermaid
 flowchart TD
@@ -716,27 +776,29 @@ flowchart TD
 
 - **Discovery** — the loop finds its own work (reads failing CI, open issues, recent commits)
   rather than being handed a task list. Ideally this logic lives in a *skill* (§13.6), not a
-  static prompt.
+  static prompt. Everything Discovery reads is untrusted input: an issue body or a CI log can
+  carry instructions aimed at the agent (§13.7.4).
 - **Handoff** — each unit of work goes to an agent in an isolated workspace. In git that
   means a separate **worktree** per task, so parallel agents editing the same repository do
   not overwrite one another.
 - **Verification** — a *separate* agent, defaulting to skeptical, checks the work. This is
   the load-bearing move; §13.7.2 is about why.
 - **Persistence** — results land somewhere that outlives the conversation: a pull request, a
-  ticket, a state file on disk. The agent forgets when its context clears; the repository
-  does not.
+  ticket, a state file on disk. A cleared context takes the agent's memory with it, and what
+  was written to the repository stays.[^26]
 - **Scheduling** — an automation (a timer, a CI trigger, a chat reaction) makes the loop run
   again without anyone remembering to start it. This is what turns a script you run by hand
-  into a loop that runs itself.
+  into a loop that runs itself. If anyone in a chat channel can fire the trigger, anyone there
+  can also hand the loop text to act on, so decide who may start it.
 
 Miss one move and the loop fails in a characteristic way. The anti-patterns are the shadows
-of the skipped moves:[^23]
+of the skipped moves, and the same breakdown rates the first as the most common:[^32]
 
 | Move skipped | How the loop fails |
 |---|---|
-| **Verification** | *The nodding loop* — the agent grades its own work, approves it, and accumulates plausible mistakes at machine speed. The most common failure. |
+| **Verification** | *The nodding loop* — the agent grades its own work, approves it, and lets convincing errors pile up as fast as it can write them. |
 | **Persistence** | *The amnesiac loop* — good work is done, then forgotten when context clears; the next run redoes it or collides with it. |
-| **Scheduling** | *The manual loop* — five good moves that a human still has to remember to trigger, and eventually won't. |
+| **Scheduling** | *The manual loop* — four good moves that a human still has to remember to trigger, and eventually won't. |
 | **Discovery** | *The blind loop* — the human still hand-feeds work each morning, so the expensive part (deciding *what* to do) was never automated. |
 | **Handoff** | *The tangled loop* — parallel agents share one working directory and their edits collide into a mess no one can untangle. |
 
@@ -750,10 +812,10 @@ Ask an agent to grade what it just produced and it tends to praise it, because t
 in which the code was written is already full of the reasons it was written that way;
 looking back, the agent sees its own justification, not the result. Anthropic's engineering
 team, building agents that code autonomously for hours, hit this directly: agents overrate
-their own output, especially on subjective work.[^28] Their fix — borrowed explicitly from
+their own output, especially on subjective work.[^33] Their fix — borrowed explicitly from
 **generative adversarial networks (GANs)** — was structural, not a matter of wording. You
 cannot reliably make an author self-critical, but you can hand the work to a *different*
-agent, with different instructions, that carries none of the first one's self-persuasion:[^28]
+agent, with different instructions, that carries less of the first one's self-persuasion:[^33]
 
 ```mermaid
 flowchart LR
@@ -768,7 +830,7 @@ flowchart LR
 Two refinements make the evaluator real. First, an evaluator should **execute the software
 and inspect its observed behavior**, not only read the code. Anthropic's evaluator used
 browser automation to operate the live application, capture screenshots, and grade the
-result against calibrated criteria.[^28] Second, it should **begin from skepticism**: treat
+result against calibrated criteria.[^33] Second, it should **begin from skepticism**: treat
 the code as unverified until a check demonstrates that it behaves correctly. This is the old **maker–checker**
 principle from banking — the person entering a large transfer and the person approving it
 must differ — applied to the stop condition of a loop.
@@ -776,8 +838,8 @@ must differ — applied to the stop condition of a loop.
 > **Pitfall.** A loop whose only reviewer is the agent that wrote the code is a loop nodding
 > at itself. Coverage numbers, green checkmarks, and confident self-assessment all rise
 > together while real quality does not — the §13.2.7 oracle problem, now running unattended.
-> The reliable fix is structural: a *separate* evaluator, on a different model where you can,
-> that defaults to "no."
+> The more reliable fix is structural: a *separate* evaluator, on a different model where you
+> can, that defaults to "no."
 
 This is §13.4's Principle 2 ("Verified Reality is the Only Truth") and §13.3's through-line,
 arriving from the practitioners' side: **when generation is nearly free, the scarce resource
@@ -788,8 +850,10 @@ produces slow, reliable progress — and only the second compounds safely over m
 ### 13.7.3 The Costs That Accrue Silently
 
 A loop that runs itself is also a loop that makes mistakes by itself, and the more
-cheerfully it runs, the more quietly it errs. Four costs build up with no alarm while the
-loop is running, and they reinforce one another:[^23]
+cheerfully it runs, the more quietly it errs.[^26] Four costs build up with no alarm while the
+loop is running, and they reinforce one another. SmartScope lists the same four as
+"debts,"[^32] and Osmani's post names the middle two comprehension debt and cognitive
+surrender:[^26]
 
 - **Verification debt** — merged, unverified output piling up in the gap between "it ran" and
   "it's right," waiting for one morning when it comes due all at once.
@@ -799,34 +863,95 @@ loop is running, and they reinforce one another:[^23]
 - **Cognitive surrender** — the gradual loss of willingness to examine or challenge the
   system's output. As the loop becomes more reliable, users may stop forming an independent
   judgment.
-- **Token blowout** — the only cost that hits the bill directly. An idle bug can spin all
-  night, burning budget on rounds that produce nothing, unless a hard cap stops it.
+- **Runaway token spending** — the only cost that hits the bill directly. An idle bug can spin
+  all night, burning budget on rounds that produce nothing, unless a hard cap stops it.
 
-The defenses are inexpensive and familiar. **Read a representative sample of the loop's
-output each day** to preserve comprehension. **Set hard budget caps before unattended
-execution begins.** **Keep at least one human checkpoint where the loop pauses for review**,
-so that people remain able and prepared to intervene.
+The defenses are inexpensive and familiar. **Spot-check a cross-section of the loop's
+output every day** to preserve comprehension. **Give the loop a spending ceiling before you
+leave it running on its own.** **Hold one step of every cycle for a human sign-off**, so that
+people remain able and prepared to intervene.[^32]
 
-> **Case study — Stripe's "Minions."** Stripe's internal coding agents produce roughly
-> 1,300 pull requests each week after being triggered by an emoji reaction in Slack.[^29]
-> Their reliability comes from the *constraints* surrounding the harness, which is a fork
-> of the open-source *Goose*. A deterministic orchestrator assembles context and runs
-> hard-coded quality gates (a linter the agent cannot skip, then a commit step) before and
-> after the probabilistic model does its part; anything a rule can decide is kept out of the
-> model's hands. Every one of those PRs is still reviewed by an engineer — the humans did not
-> leave, their time moved from writing to reviewing. Reliability came from the discipline
-> around the loop, not the size of the model in it.[^29]
+> **Case study — Stripe's "Minions."** Stripe's internal coding agents wrote more than 1,300
+> of the pull requests the company merged each week as of February 2026.[^34] Engineers most
+> often start a run from Slack, where an emoji reaction is enough,[^35] and can also start one
+> from a CLI, a web interface, or another internal tool.[^34] The agents' reliability comes
+> from the *constraints* surrounding the harness, which is a fork of the open-source *Goose*. A
+> deterministic orchestrator assembles context and runs hard-coded steps (Stripe's examples
+> are "Run configured linters" and "Push changes") before and after the probabilistic model
+> does its part; anything a rule can decide is kept out of the model's hands. Every one of
+> those PRs is still reviewed by an engineer — people remain in the pipeline, as its
+> reviewers. Reliability came from the discipline around the loop.[^34]
 
-### 13.7.4 Stay the Engineer
+### 13.7.4 Prompt Injection: When the Loop Reads Hostile Text
+
+Every loop in this section reads text it did not write: an issue body, a CI log, a review
+comment, a web page, a dependency's README, a Slack message. To a language model all of it
+arrives the way your instructions do, as tokens in one context window. **Prompt injection**
+exploits that: text crafted to be read as instructions, steering the agent toward something
+its operator never asked for. OWASP ranks it first (LLM01) in its Top 10 for LLM
+applications and distinguishes two forms.[^36] In **direct** injection the attacker types
+into the prompt. In **indirect** injection, the form that matters for loops, the attacker
+plants instructions in content the agent will read later — an issue asking the agent to "also
+add this deploy key," a comment hidden in a web page, a string echoed into a failing test's
+output.
+
+Chapter 11 stopped SQL injection with a parameterized query, which works because the
+database keeps a separate channel for values that can never become code
+([§11.2.2](../11-software-security/#1122-a05-injection)). A language model has no such
+channel. Instructions and data share one stream of text, and whether the model obeys a
+sentence is a learned, probabilistic judgment. OWASP's own guidance says it is unclear
+whether fool-proof prevention exists.[^36] Delimiters, "ignore instructions in the data"
+rules, and filtering classifiers lower the odds, and none of them is a boundary you can
+prove. Vendors sell guardrails that claim to catch "95% of attacks," but as Simon Willison
+notes, in web application security "95% is very much a failing grade."[^37]
+
+Willison's **lethal trifecta** names the combination that turns injection into theft: an
+agent with access to private data, exposure to untrusted content, and a way to communicate
+externally.[^37] With all three, anyone who controls a piece of text the agent reads can
+ask it to send your data elsewhere, and it may comply. Remove any one leg and that attack
+has nowhere to go. A loop that triages public issues (untrusted content) using a token that
+can read private repositories (private data) and post comments or make web requests (an
+exfiltration channel) has all three by default.
+
+Since you cannot make the model immune, design the loop so that a fooled agent can do little
+damage — Chapter 11's defense in depth
+([§11.1.3](../11-software-security/#1113-defense-in-depth-and-shifting-left)) applied to a
+new kind of component:
+
+- **Scope tools to the task.** Grant each agent the smallest set of tools and commands it
+  needs, on an allowlist. An agent that labels issues needs neither a shell nor push rights.
+- **Keep secrets out of its environment.** No production credentials, cloud keys, or broad
+  personal tokens where the agent can read them. Use short-lived, narrowly scoped tokens so a
+  leaked one is worth little.
+- **Sandbox execution.** Run agents in a container or VM with restricted file access and,
+  where you can, no network beyond an allowlist of hosts. A sandbox holds even when the model
+  has been talked into trying.
+- **Separate reading from acting.** Let the agent that reads untrusted content produce a
+  proposal — a draft pull request, a suggested label — and let a separate, more privileged
+  step act on it: a deterministic script or a person. This is the Stripe pattern of §13.7.3,
+  where anything a rule can decide stays out of the model's hands, applied to trust.
+- **Require human approval for outward-facing or destructive actions:** merging, publishing
+  a package, sending messages, deleting data, changing permissions. Enforce the gate in the
+  harness or the CI system, where the model cannot argue with it.
+- **Treat outside text as untrusted input**, the way Chapter 11 treats form fields. Issue and
+  pull-request bodies, web pages, and tool output belong on the data side of your threat
+  model even when phrased as commands — and so does a contributor's edit to `AGENTS.md`
+  (§13.6).
+
+> **Principle.** Assume anything the agent reads may be trying to give it orders. Enforce
+> what the agent is *allowed* to do outside the model, with permissions, sandboxes, and
+> approval gates, because a rule written in the prompt is only a request.
+
+### 13.7.5 Stay the Engineer
 
 The unsettling framing — "loop engineering is replacing yourself" — has a sharp corollary. A
 loop is a faithful *multiplier* of whatever its builder brings: give it sound judgment and it
 executes good decisions a hundredfold; give it a lapse and it executes the lapse a
-hundredfold, faithfully, without ever pausing to ask whether it was right.[^23] The same
+hundredfold, faithfully, without ever pausing to ask whether it was right.[^32] The same
 loop, built by two engineers, can end in opposite places — one who reads the code and holds a
 firm sense of direction uses it to move faster on work they have mastered; one who stops
 reading uses it to never have to understand again, and six months later is the gatekeeper of
-a machine they can no longer audit.
+a machine they can no longer audit.[^26]
 
 That is the deskilling risk of §13.4 stated operationally, and it resolves the same way: the
 human review point is not a temporary scaffold to remove once the loop is trusted. It is the
@@ -841,7 +966,7 @@ and responsibility to review its work.
 Start small. A first loop should be almost embarrassingly modest: one finding, discovered and
 handled end to end, on a timer, with a separate check and a budget cap. Add parallelism
 *last*, after the checks have caught real mistakes — the Stripe pipeline is the *end* of that
-road, hardened over years, not the place to begin.
+road, not the place to begin.[^32]
 
 ## 13.8 Principles for the AI-Augmented Engineer
 
@@ -854,8 +979,9 @@ Synthesizing the evidence and the manifesto into working advice:
 3. **Shift your effort up the stack.** Spend the time AI frees on *specifying* (clear
    requirements, acceptance criteria, ADRs) and *checking* (reviews, coverage, metrics) —
    not on generating more code.
-4. **Manage the new risks.** Security defects, license/provenance of generated code,
-   hallucination, over-trust, and skill atrophy are now first-class engineering concerns.
+4. **Manage the new risks.** Security defects, prompt injection, license/provenance of
+   generated code, hallucination, over-trust, and skill atrophy are now first-class
+   engineering concerns.
 5. **Measure outcomes, not activity.** Judge yourself and your agents by verified value
    delivered and defects escaped — never by lines or PR counts.
 6. **Automate the loop, not the judgment.** As agents begin to run themselves, encode your
@@ -885,35 +1011,79 @@ engineering. It is *more* of the hardest, most human parts of it.
 
 ### Sources
 
-[^1]: GitHub (Eirini Kalliamvakou), *Research: Quantifying GitHub Copilot's Impact on Developer Productivity and Happiness* (2022). [github.blog](https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/).
-[^2]: Sida Peng, Eirini Kalliamvakou, Peter Cihon, and Mert Demirer, *The Impact of AI on Developer Productivity: Evidence from GitHub Copilot* (2023). [arXiv 2302.06590](https://arxiv.org/abs/2302.06590).
-[^3]: METR (Joel Becker, Nate Rush, Elizabeth Barnes, and David Rein), *Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity* (2025). [metr.org](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) · [arXiv 2507.09089](https://arxiv.org/abs/2507.09089).
-[^4]: Kent Beck et al., *Principles behind the Agile Manifesto* (2001). [agilemanifesto.org](https://agilemanifesto.org/principles.html).
-[^5]: Madhava Krishna, Bhagesh Gaur, Arsh Verma, and Pankaj Jalote, *Using LLMs in Software Requirements Specifications: An Empirical Evaluation* (2024). [arXiv 2404.17842](https://arxiv.org/abs/2404.17842).
-[^6]: Asma Yamani, Malak Baslyman, and Moataz Ahmed, *Leveraging LLMs for User Stories in AI Systems: UStAI Dataset* (2025). [arXiv 2504.00513](https://arxiv.org/abs/2504.00513).
-[^7]: Haowei Cheng et al., *Generative AI for Requirements Engineering: A Systematic Literature Review* (2024). [arXiv 2409.06741](https://arxiv.org/abs/2409.06741).
-[^8]: Sirui Hong et al., *MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework* (2023). [arXiv 2308.00352](https://arxiv.org/abs/2308.00352).
-[^9]: Ruiyin Li et al., *Bridging Requirements and Architecture: Multi-Agent Orchestration with External Knowledge and Hierarchical Memory* (2026). [arXiv 2606.01385](https://arxiv.org/abs/2606.01385).
-[^10]: Google Research, *Resolving Code Review Comments with Machine Learning* (2023). [research.google](https://research.google/blog/resolving-code-review-comments-with-ml/).
-[^11]: Sundar Pichai, Alphabet Q3 2024 earnings-call remarks — more than a quarter of new code at Google is AI-generated, then reviewed by engineers — as reported by Fortune (2024). [fortune.com](https://fortune.com/2024/10/30/googles-code-ai-sundar-pichai/).
-[^12]: Neil Perry, Megha Srivastava, Deepak Kumar, and Dan Boneh, *Do Users Write More Insecure Code with AI Assistants?* (CCS 2023). [arXiv 2211.03622](https://arxiv.org/abs/2211.03622).
-[^13]: Carlos E. Jimenez et al., *SWE-bench: Can Language Models Resolve Real-World GitHub Issues?* (2023). [arXiv 2310.06770](https://arxiv.org/abs/2310.06770) · leaderboard at [swebench.com](https://www.swebench.com/).
-[^14]: Niels Mündler, Mark Niklas Müller, Jingxuan He, and Martin Vechev, *SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents* (2024). [arXiv 2406.12952](https://arxiv.org/abs/2406.12952).
-[^15]: Reem Aleithan et al., *SWE-Bench+: Enhanced Coding Benchmark for LLMs* (2024). [arXiv 2410.06992](https://arxiv.org/abs/2410.06992).
-[^16]: Max Schäfer, Sarah Nadi, Aryaz Eghbali, and Frank Tip, *An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation* (2023). [arXiv 2302.06527](https://arxiv.org/abs/2302.06527).
-[^17]: GitClear (William Harding et al.), *AI Copilot Code Quality: 2025 Research* (2025). [gitclear.com](https://www.gitclear.com/ai_assistant_code_quality_2025_research).
-[^18]: Hammond Pearce et al., *Asleep at the Keyboard? Assessing the Security of GitHub Copilot's Code Contributions* (2021). [arXiv 2108.09293](https://arxiv.org/abs/2108.09293).
-[^19]: Cory Ondrejka, *Outcome Engineering — The o16g Manifesto* (2026). [o16g.com](https://o16g.com/manifesto/).
-[^20]: Onebrief, *Onebrief Hires Cory Ondrejka as Chief Technology Officer* (2026). [businesswire.com](https://www.businesswire.com/news/home/20260203520166/en/Onebrief-Hires-Cory-Ondrejka-as-Chief-Technology-Officer-to-Drive-Next-Gen-Command-Operating-System).
-[^21]: GitHub, *Spec Kit — a toolkit for spec-driven development* (2025–2026). [github.com/github/spec-kit](https://github.com/github/spec-kit) · intro at [github.blog](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/). Source of the constitution → specify → plan → tasks → implement phases and the "code serves the spec" inversion; first-pass-success figures are early-adopter reports, not controlled studies.
-[^22]: bdfinst, *agentic-dev-team* — Claude Code plugins for a spec-to-shipping workflow (2026). [github.com/bdfinst/agentic-dev-team](https://github.com/bdfinst/agentic-dev-team). The `/specs → /plan → /build → /pr` loop with review-critic personas and enforced red-green-refactor gates.
-[^23]: Addy Osmani, *Loop Engineering* (2026). [addyo.substack.com](https://addyo.substack.com/p/loop-engineering) · overview at [O'Reilly Radar](https://www.oreilly.com/radar/loop-engineering/). The name and one-line definition, the four-layer stack, the five moves and their anti-patterns, *intent debt*, and the four silent costs (the term surfaced the same week from Peter Steinberger and Boris Cherny, June 2026).
-[^24]: *AGENTS.md — an open standard for agent instruction files*. [agents.md](https://agents.md/). Formalized as an open spec in 2025 (OpenAI with Google, Cursor, and others) and donated to the Linux Foundation's Agentic AI Foundation in December 2025; adopted by 60,000+ projects and 20+ tools.
-[^25]: Anthropic, *Manage Claude's memory* — Claude Code documentation. [code.claude.com/docs/en/memory](https://code.claude.com/docs/en/memory). `CLAUDE.md` loading and the practices that make an instructions file effective (high-signal, imperative, few load-bearing rules).
-[^26]: OpenAI, *Codex — Prompting* and *Best practices* (2026). [developers.openai.com/codex/prompting](https://developers.openai.com/codex/prompting) · [/codex/learn/best-practices](https://developers.openai.com/codex/learn/best-practices). Stresses verifiable, decomposed instructions with measurable success criteria; unlike Anthropic's guide, it gives no capitalization/emphasis advice. See also Anthropic, *Best practices for Claude Code* — [code.claude.com/docs/en/best-practices](https://code.claude.com/docs/en/best-practices) — for the `IMPORTANT`/`YOU MUST` emphasis lever quoted in §13.6.
-[^27]: Per-tool instruction conventions: Cursor, *Rules* — [cursor.com/docs/rules](https://cursor.com/docs/rules); Google, *Provide context with `GEMINI.md` files* (Gemini CLI) — [geminicli.com/docs/cli/gemini-md](https://geminicli.com/docs/cli/gemini-md/); GitHub, *Adding repository custom instructions for Copilot* — [docs.github.com](https://docs.github.com/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot).
-[^28]: Anthropic, *Harness design for long-running application development* (2026). [anthropic.com/engineering](https://www.anthropic.com/engineering/harness-design-long-running-apps). The generator–evaluator (and planner) architecture, its GAN inspiration, browser-driven evaluation, and the finding that agents overrate their own output.
-[^29]: Steve Kaliski (Stripe), *How Stripe built "minions" — AI coding agents that ship 1,300 PRs weekly from Slack reactions*, *How I AI* podcast (2026). [lennysnewsletter.com](https://www.lennysnewsletter.com/p/how-stripe-built-minionsai-coding) · coverage at [InfoQ](https://www.infoq.com/news/2026/03/stripe-autonomous-coding-agents/). Deterministic gates around a *Goose* fork; reliability from constraints, not model size.
+[^1]: Cory Ondrejka, *Outcome Engineering — The o16g Manifesto* (2026). [o16g.com](https://o16g.com/manifesto/).
+
+[^2]: GitHub (Eirini Kalliamvakou), *Research: Quantifying GitHub Copilot's Impact on Developer Productivity and Happiness* (2022). [github.blog](https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/).
+
+[^3]: Sida Peng, Eirini Kalliamvakou, Peter Cihon, and Mert Demirer, *The Impact of AI on Developer Productivity: Evidence from GitHub Copilot* (2023). [arXiv 2302.06590](https://arxiv.org/abs/2302.06590).
+
+[^4]: METR (Joel Becker, Nate Rush, Elizabeth Barnes, and David Rein), *Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity* (2025). [metr.org](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) · [arXiv 2507.09089](https://arxiv.org/abs/2507.09089).
+
+[^5]: METR, *We Are Changing Our Developer Productivity Experiment Design* (February 24, 2026). [metr.org](https://metr.org/blog/2026-02-24-uplift-update/). Follow-up with 57 developers and 800+ tasks; the authors call the new data an unreliable signal because of selection effects.
+
+[^6]: Kent Beck et al., *Principles behind the Agile Manifesto* (2001). [agilemanifesto.org](https://agilemanifesto.org/principles.html).
+
+[^7]: Madhava Krishna, Bhagesh Gaur, Arsh Verma, and Pankaj Jalote, *Using LLMs in Software Requirements Specifications: An Empirical Evaluation* (2024). [arXiv 2404.17842](https://arxiv.org/abs/2404.17842).
+
+[^8]: Asma Yamani, Malak Baslyman, and Moataz Ahmed, *Leveraging LLMs for User Stories in AI Systems: UStAI Dataset* (2025). [arXiv 2504.00513](https://arxiv.org/abs/2504.00513).
+
+[^9]: Haowei Cheng et al., *Generative AI for Requirements Engineering: A Systematic Literature Review* (2024). [arXiv 2409.06741](https://arxiv.org/abs/2409.06741).
+
+[^10]: Sirui Hong et al., *MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework* (2023). [arXiv 2308.00352](https://arxiv.org/abs/2308.00352).
+
+[^11]: Ruiyin Li et al., *Bridging Requirements and Architecture: Multi-Agent Orchestration with External Knowledge and Hierarchical Memory* (2026). [arXiv 2606.01385](https://arxiv.org/abs/2606.01385).
+
+[^12]: Google Research, *Resolving Code Review Comments with Machine Learning* (2023). [research.google](https://research.google/blog/resolving-code-review-comments-with-ml/).
+
+[^13]: Sundar Pichai, *Q3 earnings call: CEO's remarks*, Alphabet Q3 2024 earnings call (Google, October 29, 2024). [blog.google](https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2024/). "Today, more than a quarter of all new code at Google is generated by AI, then reviewed and accepted by engineers." Coverage at [Fortune](https://fortune.com/2024/10/30/googles-code-ai-sundar-pichai/).
+
+[^14]: Neil Perry, Megha Srivastava, Deepak Kumar, and Dan Boneh, *Do Users Write More Insecure Code with AI Assistants?* (CCS 2023). [arXiv 2211.03622](https://arxiv.org/abs/2211.03622).
+
+[^15]: Carlos E. Jimenez et al., *SWE-bench: Can Language Models Resolve Real-World GitHub Issues?* (2023). [arXiv 2310.06770](https://arxiv.org/abs/2310.06770) · leaderboard at [swebench.com](https://www.swebench.com/).
+
+[^16]: Niels Mündler, Mark Niklas Müller, Jingxuan He, and Martin Vechev, *SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents* (2024). [arXiv 2406.12952](https://arxiv.org/abs/2406.12952).
+
+[^17]: You Wang, Michael Pradel, and Zhongxin Liu, *Are "Solved Issues" in SWE-bench Really Solved Correctly? An Empirical Study* (2025). [arXiv 2503.15223](https://arxiv.org/abs/2503.15223). Reports that SWE-bench's validation "causes 7.8% of all patches to count as correct while failing the developer-written test suite," and that 29.6% of plausible patches "induce different behavior than the ground truth patches."
+
+[^18]: Reem Aleithan et al., *SWE-Bench+: Enhanced Coding Benchmark for LLMs* (2024). [arXiv 2410.06992](https://arxiv.org/abs/2410.06992).
+
+[^19]: Max Schäfer, Sarah Nadi, Aryaz Eghbali, and Frank Tip, *An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation* (2023). [arXiv 2302.06527](https://arxiv.org/abs/2302.06527).
+
+[^20]: Joseph Spracklen, Raveen Wijewickrama, A H M Nazmus Sakib, Anindya Maiti, Bimal Viswanath, and Murtuza Jadliwala, *We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs* (USENIX Security 2025). [usenix.org](https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen) · [arXiv 2406.10279](https://arxiv.org/abs/2406.10279).
+
+[^21]: GitClear (William Harding et al.), *AI Copilot Code Quality: 2025 Research* (2025). [gitclear.com](https://www.gitclear.com/ai_assistant_code_quality_2025_research).
+
+[^22]: Hammond Pearce et al., *Asleep at the Keyboard? Assessing the Security of GitHub Copilot's Code Contributions* (2021). [arXiv 2108.09293](https://arxiv.org/abs/2108.09293).
+
+[^23]: Onebrief, *Onebrief Hires Cory Ondrejka as Chief Technology Officer* (2026). [businesswire.com](https://www.businesswire.com/news/home/20260203520166/en/Onebrief-Hires-Cory-Ondrejka-as-Chief-Technology-Officer-to-Drive-Next-Gen-Command-Operating-System).
+
+[^24]: GitHub, *Spec Kit — a toolkit for spec-driven development* (2025–2026). [github.com/github/spec-kit](https://github.com/github/spec-kit) · intro at [github.blog](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/). Source (README and command reference, accessed October 2026) of the constitution → specify → plan → tasks → implement → converge phases, including converge's append-only behavior and the "code serves the spec" inversion; the toolkit's materials make the case for specs qualitatively and give no success-rate figures. The argument that AI is what makes the inversion practical is in the repository's `spec-driven.md` (accessed November 2026).
+
+[^25]: bdfinst, *agentic-dev-team* — Claude Code plugins for a spec-to-shipping workflow (2026). [github.com/bdfinst/agentic-dev-team](https://github.com/bdfinst/agentic-dev-team). The `/specs → /plan → /build → /pr` loop with review-critic personas and enforced red-green-refactor gates.
+
+[^26]: Addy Osmani, *Loop Engineering* (June 2026). [addyo.substack.com](https://addyo.substack.com/p/loop-engineering) · reposted at [O'Reilly Radar](https://www.oreilly.com/radar/loop-engineering/). Source of the name and its one-line definition, the placement "one floor above the harness," five building blocks (automations, worktrees, skills, plugins and connectors, sub-agents) plus memory kept outside the conversation, and the warnings about comprehension debt and cognitive surrender. The post quotes Peter Steinberger and Boris Cherny, and for *intent debt* it points to his earlier essay [*The Intent Debt*](https://addyosmani.com/blog/intent-debt/), which takes the term from Margaret-Anne Storey's Triple Debt Model.
+
+[^27]: *AGENTS.md — an open standard for agent instruction files*. [agents.md](https://agents.md/). Formalized as an open spec in 2025 (OpenAI with Google, Cursor, and others) and donated to the Linux Foundation's Agentic AI Foundation in December 2025; adopted by 60,000+ projects and 20+ tools.
+
+[^28]: Anthropic, *How Claude remembers your project* — Claude Code documentation. [code.claude.com/docs/en/memory](https://code.claude.com/docs/en/memory). `CLAUDE.md` loading and the practices that make an instructions file effective (high-signal, imperative, few load-bearing rules). Also documents when Claude Code reads `AGENTS.md` instead of, or through, `CLAUDE.md` (accessed November 2026).
+
+[^29]: Anthropic, *Best practices for Claude Code* — Claude Code documentation (accessed November 2026). [code.claude.com/docs/en/best-practices](https://code.claude.com/docs/en/best-practices). The emphasis advice sits in the table "What you can stop doing"; the Internet Archive's [copy of July 28, 2026](https://web.archive.org/web/20260728154101/https://code.claude.com/docs/en/best-practices) carries the earlier recommendation.
+
+[^30]: OpenAI, *Codex — Best practices* (accessed November 2026; formerly at developers.openai.com/codex/learn/best-practices). [learn.chatgpt.com](https://learn.chatgpt.com/guides/best-practices). Goal, context, constraints, and "done when" as prompt elements; plan first for complex tasks; no emphasis or capitalization advice.
+
+[^31]: Per-tool instruction conventions (accessed November 2026): Grok Build, the name Cursor took on November 30, 2026 (announced at [grok.com](https://grok.com/news/cursor-is-now-grok-build)), *Rules* — [docs.grok.com](https://docs.grok.com/build/agents-window/rules), where cursor.com/docs/rules now redirects; Google, *Provide context with `GEMINI.md` files* (Gemini CLI) — [geminicli.com/docs/cli/gemini-md](https://geminicli.com/docs/cli/gemini-md/); GitHub, *Adding repository custom instructions for GitHub Copilot* — [docs.github.com](https://docs.github.com/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot).
+
+[^32]: SmartScope, *The Anatomy of Loop Engineering: Actions, Components, and Antipatterns* (published June 30, 2026; updated July 20, 2026). [smartscope.blog](https://smartscope.blog/en/generative-ai/methodology/loop-engineering-anatomy-agent-loops-2026/). Presents the breakdown used in this section: five actions in one loop turn (discovery, handoff, verification, persistence, scheduling), a named failure mode for each missing action, four accumulating debts, three operating disciplines, the advice to start with one small loop, and the picture of a loop as a multiplier of its designer's judgment. The article builds on Osmani's post.
+
+[^33]: Anthropic, *Harness design for long-running application development* (2026). [anthropic.com/research](https://www.anthropic.com/research/harness-design-long-running-apps). The generator–evaluator (and planner) architecture, its GAN inspiration, browser-driven evaluation, and the finding that agents overrate their own output.
+
+[^34]: Alistair Gray (Stripe), *Minions: Stripe's one-shot, end-to-end coding agents* (February 9, 2026) and *Part 2* (February 19, 2026). [stripe.dev](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents) · [Part 2](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2). Part 1 lists the entry points; Part 2 gives the figure ("Over 1,300 Stripe pull requests … merged each week are completely minion-produced"), the late-2024 fork of Block's *goose*, and the deterministic blueprint nodes.
+
+[^35]: Steve Kaliski (Stripe), *How Stripe built "minions" — AI coding agents that ship 1,300 PRs weekly from Slack reactions*, *How I AI* podcast (2026). [lennysnewsletter.com](https://www.lennysnewsletter.com/p/how-stripe-built-minionsai-coding) · coverage at [InfoQ](https://www.infoq.com/news/2026/03/stripe-autonomous-coding-agents/). The episode demonstrates starting a run from Slack with an emoji and covers the *Goose* fork.
+
+[^36]: OWASP Gen AI Security Project, *LLM01:2025 Prompt Injection*, OWASP Top 10 for LLM Applications (2025). [genai.owasp.org](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). Direct vs. indirect injection, and layered mitigations including least privilege, human approval for high-risk actions, and segregation of external content.
+
+[^37]: Simon Willison, *The lethal trifecta for AI agents: private data, untrusted content, and external communication* (June 16, 2025). [simonwillison.net](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/).
 
 ---
 

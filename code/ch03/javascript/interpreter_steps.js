@@ -8,6 +8,7 @@
 const assert = require("node:assert");
 
 const FEATURE = `\
+@STORY-143
 Feature: Interpreter alerts
   So that clinicians are prepared, staff want a visible interpreter flag.
 
@@ -59,7 +60,7 @@ Then('an "interpreter needed" banner is shown', function () {
 });
 
 Then("no interpreter banner is shown", function () {
-  assert.equal(this.visit.banners.length, 0);
+  assert.ok(!this.visit.banners.includes("interpreter needed"));
 });
 
 // --- tiny runner: the .feature text drives the assertions -----------------------

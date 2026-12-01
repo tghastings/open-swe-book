@@ -21,7 +21,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # Footnote-numbering hygiene: every [^N] defined and used, first-use order per file.
       # Mechanical repairs: tools/check-footnotes.py --fix
@@ -30,19 +30,28 @@ jobs:
 
       - name: Install mdBook + mdbook-mermaid
         run: |
+          # Checksums pin the exact release files (recorded 2026-10-11; upstream publishes
+          # none for these assets). Bumping a version means updating its hash too.
           MDBOOK_VERSION="0.4.40"
+          MDBOOK_SHA256="9ef07fd288ba58ff3b99d1c94e6d414d431c9a61fdb20348e5beb74b823d546b"
           MERMAID_VERSION="0.14.0"
-          curl -sSL "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-            | tar -xz --directory=/usr/local/bin
-          curl -sSL "https://github.com/badboy/mdbook-mermaid/releases/download/v${MERMAID_VERSION}/mdbook-mermaid-v${MERMAID_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-            | tar -xz --directory=/usr/local/bin
+          MERMAID_SHA256="37364965fb190cf9929d93c930c6b6c69b2fed05f7658ea2d312882ed59c645e"
+          curl -sSfL -o /tmp/mdbook.tar.gz "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -sSfL -o /tmp/mdbook-mermaid.tar.gz "https://github.com/badboy/mdbook-mermaid/releases/download/v${MERMAID_VERSION}/mdbook-mermaid-v${MERMAID_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          printf '%s  %s\n' "$MDBOOK_SHA256" /tmp/mdbook.tar.gz "$MERMAID_SHA256" /tmp/mdbook-mermaid.tar.gz \
+            | sha256sum -c -
+          tar -xzf /tmp/mdbook.tar.gz --directory=/usr/local/bin
+          tar -xzf /tmp/mdbook-mermaid.tar.gz --directory=/usr/local/bin
 
       # Prove the site builds (same toolchain as the release), but never deploy from here.
       - name: Build the book (no deploy)
         run: mdbook build
 
-      - name: Check internal Markdown links
-        uses: lycheeverse/lychee-action@v2
+      # Check links in the BUILT site, after mdBook's rewrites, so a link that 404s
+      # on the live site fails here. --offline keeps it to internal (file) links:
+      # external sites are flaky and must never block a build.
+      - name: Check internal links in the built HTML
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --offline --no-progress './**/*.md'
-          fail: false
+          args: --offline --no-progress --root-dir '${{ github.workspace }}/book-output' './book-output/**/*.html'
+          fail: true

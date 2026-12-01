@@ -25,8 +25,9 @@ Tags: **[warm‑up]** checks understanding · **[analysis]** asks you to reason.
    and propose two concrete team policies that keep reviewer trust (Chapter 9) from eroding
    when most code under review is machine-generated.
 7. **[analysis]** The security evidence (§13.3) shows users of AI assistants writing *less*
-   secure code while feeling *more* secure. Which cognitive bias from Chapter 4 does this
-   resemble, and what process safeguard would you add?
+   secure code while feeling *more* secure. Chapter 4 described anchoring (§4.2.1) and the
+   bandwagon effect. Does either bias describe this result, or is a different one at work?
+   Defend your answer, and say what process safeguard you would add.
 
 ## The o16g manifesto
 
@@ -57,16 +58,23 @@ Tags: **[warm‑up]** checks understanding · **[analysis]** asks you to reason.
     problem as the oracle problem (§13.2.7), and why swapping in a different model or agent
     helps where "asking the author to be more critical" does not.
 16. **[analysis]** Pick two of the four silent costs of a running loop (§13.7.3) —
-    verification debt, comprehension rot, cognitive surrender, token blowout. For each,
-    describe a concrete symptom you would expect to see first, and the specific discipline
-    (from this book) that guards against it.
-17. **[analysis]** Stripe's "Minions" ship ~1,300 PRs a week on a fork of a mid-tier
-    open-source harness, not a frontier model (§13.7.3). Explain, using the five moves, where
-    that pipeline's reliability actually comes from — and why "use a bigger model" would not
-    have produced it.
+    verification debt, comprehension rot, cognitive surrender, runaway token spending. For
+    each, describe a concrete symptom you would expect to see first, and the specific
+    discipline (from this book) that guards against it.
+17. **[analysis]** In early 2026 Stripe's "Minions" were writing more than 1,300 of the PRs the
+    company merged each week, on a fork of the open-source *Goose* harness (§13.7.3). A harness
+    is the scaffolding around a model — tools, context assembly, gates — not the model itself.
+    Explain, using the five moves, where that pipeline's reliability comes from, and why
+    swapping in a bigger model alone would not have produced it.
 18. **[analysis]** §13.6 argues that an `AGENTS.md` ports *facts* between tools but not *tone*
-    — Anthropic documents `IMPORTANT`/`YOU MUST` emphasis as a lever, while OpenAI's Codex
-    guide stresses verifiable, decomposed instructions instead. Take one rule from your team's
+    — Anthropic's guide recommended `IMPORTANT`-style emphasis in mid-2026 and by November 2026
+    listed it among the things to stop doing, while OpenAI's Codex guide stresses goals,
+    constraints, and a stated "done when" instead. Take one rule from your team's
     `AGENTS.md` and rewrite it two ways: once emphasis-first, once rationale-first ("do X
-    *because* Y"). Which version would you expect to survive being read by a *different* agent
-    than the one you wrote it for, and why?
+    *because* Y"). Which version would you expect to survive being read by a *different* agent,
+    or a later model, than the one you wrote it for, and why?
+19. **[analysis]** Your team wants a loop that reads new public issues each night, attempts a
+    fix, and opens a pull request (§13.7). Identify which legs of the *lethal trifecta*
+    (§13.7.4) the loop has under a naive setup with a personal access token. Then redesign
+    it so at least one leg is removed, and name the control that enforces each remaining
+    limit outside the model.

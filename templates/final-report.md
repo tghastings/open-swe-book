@@ -1,9 +1,10 @@
-# Final Report — <Team / Project Name>
+# Final Report — [Team / Project Name]
 
 > **How to use this template.** Copy this file into your repository (for example,
 > `docs/final-report.md`), delete these instruction blockquotes, and replace every _italic
 > prompt_ with your own content. This is your capstone artifact and the main thing you are
-> assessed on — see [Appendix A, §A.5](../chapters/appendix-a-team-project/). It
+> assessed on — see
+> [Appendix A, §A.5](../chapters/appendix-a-team-project/#a5-comprehensive-final-report). It
 > should tie the whole course together: requirements (Ch. 3–5), architecture (Ch. 6–7),
 > process (Ch. 2), testing (Ch. 10), and metrics (Ch. 12). Reward comes from working
 > software, real engineering evidence, and honest reflection.
@@ -15,7 +16,7 @@
 | Date | _YYYY-MM-DD_ |
 | Repository | _URL_ |
 | How to run / try it | _URL or steps_ |
-| Demo | _link to video or slides, if any_ |
+| Demo | _link to video, if any_ |
 
 ## 1. Problem and users
 
@@ -107,9 +108,8 @@ again, we would…". Insight is rewarded here, not spin._
 ## 8. AI use and provenance
 
 _Where and how AI assisted the work, per the running log your README kept all term
-(Chapter 13, §13.2.10): the kinds of tasks you delegated, links to the transcripts, and —
-most importantly — how each AI-assisted change was verified (tests, review) before it
-shipped. One honest paragraph plus the log link beats a list of tools._
+(Chapter 13, §13.2.11): the kinds of tasks you delegated and — most importantly — how each
+AI-assisted change was verified (tests, review) before it shipped. One honest paragraph plus the log link beats a list of tools._
 
 - **README AI log:** _link_
 - **What we delegated vs. owned:** _…_
@@ -130,5 +130,5 @@ Keep it factual._
 
 ## 10. Appendix (optional)
 
-_Links to the proposal, both status reports, the backlog, and any supporting data or
-diagrams._
+_Links to the proposal, your status or sprint reports, the backlog, and any supporting
+data or diagrams._

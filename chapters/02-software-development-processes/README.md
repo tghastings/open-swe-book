@@ -76,10 +76,11 @@ because they are *values*, not procedures — they tell you what to prefer when 
 runs out.
 
 The **Unix philosophy**, distilled from the culture that built the Unix operating system,
-values small tools that each do one thing well and compose through clean interfaces. Its
-maxims — *write programs that do one thing well; expect the output of one program to become
-the input of another; build a prototype as soon as possible; prefer clarity over
-cleverness* — are really a philosophy of **decomposition and iteration**.[^1] The connection to
+values small tools that each do one thing well and compose through clean interfaces. Doug
+McIlroy's 1978 maxims — *make each program do one thing well; expect the output of every
+program to become the input to another; build software to be tried early, ideally within
+weeks* — and Eric Raymond's later *clarity is better than cleverness* are really a
+philosophy of **decomposition and iteration**.[^1] The connection to
 process is direct: build small, integrate through narrow interfaces, and get something
 running early so reality can correct you. Those instincts reappear in every good modern
 process.
@@ -136,16 +137,17 @@ tells you how to *organize the team's time and decisions* so that you deliver wo
 software in short, regular cycles and improve as you go. You supply the engineering
 practices (Section 2.3 covers a strong set); Scrum supplies the rhythm.
 
-The heartbeat of Scrum is the **sprint**: a fixed-length iteration, usually one to four
-weeks, that produces a potentially shippable increment of the product.[^4] Everything else in
-Scrum exists to plan a sprint, keep it on track, ship its result, and learn from it.
+The heartbeat of Scrum is the **sprint**: a fixed-length iteration of one month or less
+(two weeks is a common choice) that produces a usable increment of the product.[^4]
+Everything else in Scrum exists to plan a sprint, keep it on track, ship its result, and
+learn from it.
 
 ```mermaid
 flowchart TD
     PB[(Product Backlog)] -->|Sprint Planning| SB[(Sprint Backlog)]
-    SB --> S{{Sprint<br/>1–4 weeks}}
+    SB --> S{{Sprint<br/>≤ 1 month}}
     S <-->|each day| DS([Daily Scrum])
-    S --> INC[Potentially shippable increment]
+    S --> INC[Usable increment]
     INC -->|Sprint Retrospective| S
     INC -->|Sprint Review| PB
     classDef art fill:#eef,stroke:#66a,color:#000;
@@ -194,14 +196,15 @@ them as empty ritual is a classic failure.
 
 - **Sprint Planning** opens the sprint. The team and Product Owner agree on a **sprint goal**
   and select backlog items the team believes it can complete, breaking them into a plan of
-  work — the sprint backlog. The output answers two questions: *what* will we deliver, and
-  *how* will we approach it.
+  work — the sprint backlog. The 2020 Scrum Guide frames it as three topics: *why* this
+  sprint is valuable, *what* can be done, and *how* the chosen work will get done.[^4]
 - The **Daily Scrum** (or standup) is a short, time-boxed check-in — fifteen minutes — where
   the Developers synchronize and re-plan the next day's work toward the sprint goal.[^4] It is
   for the *team*, not a status report to a manager. The useful frame is "are we still on
   track for the goal, and what is in our way?" rather than "what did I do yesterday" theater.
-- The **Sprint Review** closes the sprint's *product* loop. The team demonstrates the working
-  increment to stakeholders and gathers feedback, which flows back into the product backlog.
+- The **Sprint Review** closes the sprint's *product* loop. It is a working session: the team
+  and stakeholders inspect the increment together, discuss what has changed around the
+  product, and decide what to do next, which can mean revising the product backlog.[^4]
   This is where requirements get corrected by contact with reality.
 - The **Sprint Retrospective** closes the sprint's *process* loop. The team reflects on how it
   worked — what to keep, what to change — and commits to one or two concrete improvements for
@@ -219,12 +222,13 @@ The **Sprint Backlog** is the subset the team pulls in for the current sprint, p
 for delivering it. It is owned by the Developers and updated daily. Its commitment is the
 **Sprint Goal**.
 
-Some teams — especially XP-influenced ones — keep a third scope between those two: the
-**release backlog**, the subset of the product backlog targeted at a specific release. It
-sits between the product backlog (everything the product might ever do) and the sprint
-backlog (what the team is doing *this* iteration), and it is the natural artifact of
-release planning: you group stories by the release that will carry them, so everyone can
-see what "version 2.0" actually means without wading through the whole product backlog.
+Some teams — especially XP-influenced ones — keep one more scope between those two, outside
+Scrum's three artifacts: the **release backlog**, the subset of the product backlog targeted
+at a specific release. It sits between the product backlog (everything the product might
+ever do) and the sprint backlog (what the team is doing *this* iteration), and it is the
+natural artifact of release planning: you group stories by the release that will carry
+them, so everyone can see what "version 2.0" actually means without wading through the
+whole product backlog.
 
 The **Increment** is the sum of completed backlog items — actual working software that meets
 the team's **Definition of Done**, a shared, explicit checklist of what "finished" means
@@ -402,6 +406,10 @@ test("back-to-back slots do not conflict", () => {
 // Red: each test fails with "ReferenceError: slotsOverlap is not defined".
 ```
 
+Once the function exists as a stub — for instance, a placeholder that always returns
+false — rerun the tests and confirm that the overlap assertion fails before you implement
+the rule.
+
 The least code that makes both tests pass turns the run *green*:
 
 ```generic
@@ -455,8 +463,8 @@ the red you are looking for.
 
 Why work this way? Three reasons. First, tests written *first* are honest — they cannot be
 quietly shaped to match whatever the code happens to do. Second, the growing suite is a
-**regression net**: it lets you change code fearlessly, because a break announces itself
-immediately, which is what makes continuous refactoring safe. Third, writing the
+**regression net**: it lets you change code fearlessly, because a break in tested behavior
+announces itself immediately, which is what makes continuous refactoring safe. Third, writing the
 test first forces you to use your own interface before you build it, which surfaces awkward
 designs early. Testing, in XP, is less about catching bugs at the end and more about
 *driving* the design and *enabling* change — the very properties Chapter 1 said good
@@ -570,11 +578,15 @@ xychart-beta
     bar [1, 5, 10, 20, 100]
 ```
 
-The exact multipliers vary by study and context, and modern tooling flattens the curve
-considerably — automated tests and fast deploys make late fixes cheaper than they once were.
-But the *shape* is robust and it drives process design: if late changes are dramatically more
-expensive than early ones, then a process that *defers* discovery of problems to the end is
-economically backwards. Every iterative method is, in part, a strategy for sliding discovery
+The exact multipliers vary by study and context, and the curve itself is contested. Much
+of the classic data comes from large plan-driven projects of the 1970s and 1980s; a study of
+171 projects run between 2006 and 2014 found that issues resolved in later phases took no
+consistently greater effort than those resolved soon after they were introduced.[^14] Modern
+tooling flattens the curve further — automated tests and fast deploys make late fixes cheaper
+than they once were. A more defensible working assumption is narrower: a mistake gets more
+expensive as more work is built on top of it before anyone notices, and waterfall stacks a
+great deal of work on early decisions. Under that assumption, a process that *defers*
+discovery of problems to the end is economically backwards. Every iterative method is, in part, a strategy for sliding discovery
 leftward — finding your mistakes while they are still cheap.
 
 ### 2.4.3 Managing the Risks of Waterfall Processes
@@ -598,7 +610,7 @@ for waterfall's problems are the defining features of the methods that replaced 
 
 Waterfall's simplicity is seductive and its structure is treacherous: by deferring
 integration and testing to the end, it concentrates risk exactly where you can least afford
-it, and the cost-of-change curve makes late discovery of mistakes brutally expensive. The
+it, and the more work stacked on an undiscovered mistake, the more it costs to undo. The
 model is defensible mainly when requirements are genuinely stable and well understood, or
 when contract or regulation forces its shape — and even then, incremental integration and
 phase reviews are cheap insurance.
@@ -643,8 +655,8 @@ Getting these distinct is one of the most useful mental models in all of softwar
 engineering, and every level maps back to a decision made on the left arm.
 
 - **Unit testing** checks the smallest pieces — a single function, class, or module — in
-  isolation, usually by the developer who wrote them. Its question: *does this piece do what
-  its detailed design says?* Unit tests are fast, numerous, and the backbone of TDD.
+  isolation, usually by the developer who wrote them. Its question: *does this piece of code
+  do what its implementer intended?* Unit tests are fast, numerous, and the backbone of TDD.
 - **Integration testing** checks that units work *together* — that the interfaces and
   assumptions between modules actually line up. Its question: *do these pieces fit?* This is
   precisely the risk that big-bang integration mishandles; doing it incrementally is how you
@@ -653,9 +665,10 @@ engineering, and every level maps back to a decision made on the left arm.
   including non-functional qualities like performance, security, and reliability. Its
   question: *does the complete system meet its specification?*
 - **Acceptance testing** checks the system against the *customer's* needs, ideally with the
-  customer involved. Its question: *did we build the right thing?* Passing system tests proves
-  you built the system right; passing acceptance tests proves you built the right system — and
-  the two can diverge when the specification itself was wrong.
+  customer involved. Its question: *did we build the right thing?* Passing system tests is
+  evidence that you built the system right; passing acceptance tests is evidence that you built
+  the right system. Evidence, not proof: as §1.4.2 notes, tests can show bugs but never their
+  absence. And the two can diverge when the specification itself was wrong.
 
 These levels are not tied to waterfall; agile teams run all four, just continuously rather
 than in a final phase. The V-model's lasting contribution is its *vocabulary*: it gives you
@@ -680,8 +693,8 @@ enumerate the likely ones in advance and attack the biggest first.
 
 You do not need a heavy methodology to reason about risk usefully. A rough assessment ranks
 risks by **exposure** — roughly, *probability × impact* — so you spend your limited attention
-where it matters.[^14] A defect that is very likely but trivial ranks below one that is unlikely
-but catastrophic.
+where it matters.[^15] A defect that is very likely but trivial can rank below one that is
+unlikely but catastrophic, so estimate both probability and impact.
 
 Common risk categories on software projects include:
 
@@ -699,9 +712,10 @@ choose a strategy — **avoid** it (change the plan so it cannot occur), **mitig
 technique in software is the one this whole chapter has been circling: **iterate**, so that
 you confront each risk early and cheaply instead of late and expensively.
 
-### 2.6.2 An Iterative Project That Succeeded
+### 2.6.2 A Hypothetical Iterative Project
 
-Consider how iteration handles risk in practice. Imagine a team building a new patient-portal
+Consider how iteration is meant to handle risk, using a composite sketch rather than a
+documented case. Imagine a team building a new patient-portal
 feature that lets people book their own clinic appointments — a genuinely uncertain project,
 since no one is sure patients will use self-service or that it will integrate cleanly with the
 existing scheduling system.
@@ -713,30 +727,29 @@ questions almost immediately — *will patients use it?* and *does the integrati
 the cost of being wrong is two weeks, not two quarters. Each subsequent sprint adds a slice
 (more appointment types, reminders, cancellations), and each sprint review lets real usage
 reshape the backlog. Requirements that looked important on paper get dropped when usage data
-contradicts them; unforeseen needs get added. The team did not predict the final system at
-the start. Short feedback cycles let it identify mistakes early, revise the product at low
-cost, and converge on a useful result. This is the grow-it culture paying off exactly
-as advertised.
+contradicts them; unforeseen needs get added. The team never has to predict the final system
+at the start. Short feedback cycles let it identify mistakes early, revise the product at low
+cost, and converge on a useful result — which is what the grow-it culture promises when the
+team actually acts on the feedback.
 
 ### 2.6.3 A Troubled Project
 
 Now a cautionary tale, drawn from a widely discussed episode in the history of web browsers. In
-the mid-1990s, a leading browser maker shipped a hugely successful early version of its product.
-For the next major version, rather than evolving the working codebase, the organization
-undertook a sweeping rewrite of large parts of the system at once — a big, ambitious, mostly
-up-front effort to build the successor.[^15]
+April 2000, version 6.0 of the Netscape browser was heading into its first public beta. Almost
+three years had passed since the last major release, version 4.0, with no version 5.0 in
+between. Rather than evolving the working codebase, the company had decided to rewrite the
+code from scratch.[^16]
 
-The rewrite proved far harder and slower than planned. Because so much was rebuilt
-simultaneously, the familiar big-bang pathology appeared: integration was painful, the new
-system was unstable for a long stretch, and the release slipped badly while competitors kept
-shipping steady improvements to their own products. By the time the ambitious successor
-stabilized, the organization had bled schedule, quality, and market position. Commentators
-later treated the episode as a textbook argument against throwing away working software for a
-grand rewrite — you discard hard-won knowledge embedded in code that already handles a thousand
-edge cases, and you take on enormous integration and schedule risk all at once.[^15]
+Joel Spolsky, writing that month, blamed the long gap on that decision and called it "the
+single worst strategic mistake that any software company can make."[^16] While a rewrite runs,
+he argued, a company can ship only its old code and cannot respond to the market, and
+Netscape's market share fell sharply during those years. He treated the episode as a textbook
+argument against throwing away working software for a grand rewrite — you discard hard-won
+knowledge embedded in code that already handles a thousand edge cases, and you hand your
+competitors the years the rewrite takes.[^16]
 
-The contrast with Section 2.6.2 shows how process choices affected the outcome. The
-successful project reduced risk by evolving a
+The contrast with Section 2.6.2 shows how process choices shape the risk a project carries.
+The sketched project reduces risk by evolving a
 working system in small, validated steps. The troubled one *concentrated* risk into a single
 large leap — the same mistake, structurally, as big-bang integration and strict waterfall.
 Whether the risk is technical, schedule, or requirements, the pattern repeats: large,
@@ -750,7 +763,7 @@ late-validated bets are dangerous; small, early-validated ones are far safer.
 
 ### 2.7.1 Overview of the Spiral Framework
 
-The **spiral model** is an explicitly **risk-driven** process framework.[^16] Its central claim is
+The **spiral model** is an explicitly **risk-driven** process framework.[^17] Its central claim is
 that the *risks* of your particular project — not a fixed schedule — should decide what you do
 next. It is best understood as a meta-framework rather than a rival to waterfall or agile: at
 each turn it tells you *which* approach to apply based on where your biggest uncertainties lie.
@@ -792,10 +805,11 @@ process is, above all, a machine for reducing risk early.
 
 Scrum, XP, and the spiral all iterate in short cycles and carry unfinished work forward on
 a backlog. **Shape Up** — the method Basecamp published as a free online book — keeps the
-fixed cadence but makes three sharp bets that set it apart: it fixes *time* and flexes
-*scope*, it refuses to keep a backlog, and it hands a team a whole shaped problem rather
-than a list of tasks.[^17] It belongs in this chapter because it questions assumptions the
-other models share.
+fixed cadence but makes three sharp bets that set it apart: it fixes time for the whole
+*project*, not only the iteration, so scope flexes until the work fits the cycle and
+nothing rolls over; it refuses to keep a backlog; and it hands a team a whole shaped
+problem rather than a list of tasks.[^18] It belongs in this chapter because it questions
+assumptions the other models share.
 
 Shape Up runs in three phases that overlap across the calendar:
 
@@ -819,12 +833,12 @@ judgment), **solved** (the main elements are worked out, not vague), and **bound
 says explicitly what is *out* of scope). The output is a **pitch**: problem, appetite,
 solution sketch, rabbit holes to avoid, and no-gos. Shaping is where **rabbit holes** —
 unsolved design problems or untested technical assumptions — get found and removed *before*
-anyone commits.[^18]
+anyone commits.[^19]
 
 Appetites come in two standard batch sizes. A **small batch** is a designer and one or two
 programmers for one to two weeks; a **big batch** is that same small team for the full
 six-week cycle. An idea that will not fit even a big batch is not given more time — it is
-narrowed until it fits, because the appetite, not the idea, is fixed.[^18]
+narrowed until it fits, because the appetite, not the idea, is fixed.[^19]
 
 Shaping itself follows four steps, in order:
 
@@ -845,7 +859,7 @@ sketches will make promises the appetite cannot keep.
 **Betting (deciding, without a backlog).** During the two-week **cool-down** between
 cycles, a small **betting table** of senior people reviews the shaped pitches and *bets* on
 a few for the next cycle. A **bet** commits one team to one project for the whole cycle,
-uninterrupted, with the expectation of finishing.[^19]
+uninterrupted, with the expectation of finishing.[^20]
 
 > **Principle — bets, not backlogs.** Shape Up keeps *no backlog*. Unchosen ideas simply
 > lapse; if one really matters, it comes back and gets re-pitched. This trades the comfort
@@ -860,11 +874,11 @@ poker face even about ideas you love — visible enthusiasm commits you before a
 checked for rabbit holes. Bugs get no privileged lane either; Shape Up handles them three
 ways: fix them during cool-down (that slack time exists partly for this), pitch a big
 bug at the betting table like any other project, or run an occasional dedicated
-**bug-smash** cycle where the whole team pays down accumulated defects.[^19]
+**bug-smash** cycle where the whole team pays down accumulated defects.[^20]
 
 **Building (hand over the whole problem).** The team gets the pitch, *not* a task
 breakdown — "splitting the project into tasks up front is like putting the pitch through a
-paper shredder."[^20] They define their own tasks and own how the pieces fit. Three building
+paper shredder."[^21] They define their own tasks and own how the pieces fit. Three building
 practices are worth borrowing regardless of your process:
 
 - **Get one piece done.** Finish one *vertically integrated* slice early — front end wired
@@ -876,16 +890,17 @@ practices are worth borrowing regardless of your process:
   Scopes become the shared language for status.
 - **Hill charts for progress.** Track each scope as a dot on a hill: **uphill** is
   *figuring it out* (unknowns remain), **downhill** is *just execution* (all unknowns
-  solved). A dot that stops moving is a raised hand. This exposes uncertainty in a way a
-  to-do list cannot — see [§12.3](../12-quality-metrics/#123-graphical-displays-of-data-sets).
+  solved). In Shape Up's words, "A dot that doesn't move is effectively a raised
+  hand."[^21] This exposes uncertainty in a way a to-do list cannot — see
+  [§12.3](../12-quality-metrics/#123-graphical-displays-of-data-sets).
 
 **The circuit breaker.** When the cycle ends, the project ships or it is *dropped* — it does
 **not** automatically get an extension. The most you can lose is one cycle. Extending is
 allowed only if what remains is genuine must-have work that is *entirely downhill*; any
 remaining uphill work means the shaping was wrong, so the project goes back to shaping
-rather than dragging on.[^21]
+rather than dragging on.[^22]
 
-**Shape Up vs. Scrum.** The contrast sharpens both. Scrum re-plans every 1–4-week sprint
+**Shape Up vs. Scrum.** The contrast sharpens both. Scrum re-plans every sprint of a month or less
 and rolls unfinished stories forward on a *backlog*; Shape Up makes a *one-shot bet* over a
 longer six-week cycle with *no* backlog and *no* auto-extension. Scrum layers daily
 standups, reviews, and retrospectives; Shape Up gives one integrated team full autonomy for
@@ -893,15 +908,79 @@ the whole cycle and reads status from hill charts instead of ceremonies. Neither
 universally right — but Shape Up is a clean demonstration of this chapter's theme that a
 process is a set of *bets about where your risk lives*.
 
-## 2.9 Conclusion
+## 2.9 Kanban: Managing the Flow of Work
+
+Scrum and Shape Up organize work into fixed time boxes. **Kanban** organizes it around
+*flow*: items move continuously across a board, and the team manages how many are in motion
+at once instead of what fits in a sprint. David J. Anderson adapted the idea from lean
+manufacturing to software teams in the mid-2000s and presented it as a way to start from
+whatever process a team already runs and improve it in small, evolutionary steps.[^23] The
+Kanban Guide condenses the practice into three activities — define and visualize the
+workflow, actively manage the items in it, and improve it — plus four flow measures.[^24]
+
+**Visualize the work.** A **Kanban board** has one column per workflow state the team
+actually uses, and every work item is a card. A visible board shows what a status meeting
+tends to hide: the review column that keeps filling, the card that has not moved in nine
+days.
+
+**Limit work in progress.** Each active column carries a **WIP limit**, the maximum number
+of cards allowed in it. When Review is at its limit, a developer who finishes coding does
+not start a new item; they help clear Review. A full column becomes a signal to swarm on the
+bottleneck instead of stacking more work in front of it.
+
+**Pull, don't push.** Work enters a column only when there is room under its limit, so each
+stage *pulls* from the one before it. Nobody hands a developer a fifth task while four are
+open; capacity frees up first, and then the next most valuable item is pulled from Ready.
+
+```mermaid
+flowchart LR
+    R["Ready<br/>(ordered by value)"] -->|pull| P["In progress<br/>WIP ≤ 3"]
+    P -->|pull| V["Review<br/>WIP ≤ 2"]
+    V -->|pull| D["Done"]
+```
+
+**Measure the flow.** The Kanban Guide names four measures:[^24]
+
+- **WIP** — items started but not finished.
+- **Throughput** — items finished per unit of time.
+- **Cycle time** — elapsed time from when an item started to when it finished.
+- **Work item age** — elapsed time since an unfinished item started. Age is the early
+  warning: you can see a card getting old long before its cycle time exists.
+
+The first three are tied together by **Little's Law**, a queuing-theory result: over a
+period in which the system is roughly stable (work arrives about as fast as it leaves), the
+*average* number of items in the system equals the *average* throughput times the *average*
+time each item spends there.[^25] Rearranged for a board:
+
+$$
+\text{average cycle time} = \frac{\text{average WIP}}{\text{average throughput}}
+$$
+
+A team averaging 12 items in progress and finishing 4 per week should expect items to take
+about three weeks on average. Cut WIP to 6 and, if throughput holds near 4, the average falls
+toward a week and a half. That is the quantitative case for WIP limits: in a stable system,
+extra work in progress shows up as waiting time rather than as output. Read the law as a
+relationship among averages over a period, not a forecast for any single card — one item can
+still take a month. And if the team keeps starting work faster than it finishes, the
+stability assumption is broken; the board is growing, and the first fix is to stop starting.
+
+**Where Kanban fits.** Kanban prescribes no iterations, accountabilities, or planning events,
+which suits work that arrives unpredictably — support, operations, maintenance — where a
+two-week commitment would be overturned by Wednesday. It also layers onto other methods: many
+Scrum teams run the sprint on a board with WIP limits. Because nothing in the board forces a
+pause, Kanban teams usually schedule their own regular replenishment and review meetings;
+without them, a smoothly flowing board can still be delivering the wrong things.
+
+## 2.10 Conclusion
 
 Strip away the terminology and every process in this chapter is answering one question:
 **how do you find out you were wrong while being wrong is still cheap?** Plan-driven models —
 waterfall and the V — bet on getting the answer right up front and pay dearly when the bet
-fails, because they defer integration and testing to the end where the cost-of-change curve is
-steepest. Agile frameworks — Scrum for cadence, XP for engineering discipline — bet instead on
-short cycles that expose mistakes constantly, while the spiral makes that same instinct
-explicit by steering each loop toward the biggest remaining risk.
+fails, because they defer integration and whole-system testing to the end, when the most work
+is stacked on any early mistake. The V plans each level of tests early, alongside the matching
+design, but keeps that late schedule. Agile frameworks — Scrum for cadence, XP for engineering
+discipline — bet instead on short cycles that expose mistakes constantly, while the spiral
+makes that same instinct explicit by steering each loop toward the biggest remaining risk.
 
 The practical takeaways connect straight back to Chapter 1's four pressures:
 
@@ -925,30 +1004,34 @@ addresses them early, and adapt that process as conditions change.
 
 ### Sources
 
-[^1]: M. D. McIlroy's Unix maxims (1978), as collected in Eric S. Raymond, *The Art of Unix Programming*, ch. 1 (2003). [catb.org](http://www.catb.org/esr/writings/taoup/html/ch01s06.html).
+[^1]: M. D. McIlroy's Unix maxims (1978) and Raymond's Rule of Clarity, both in Eric S. Raymond, *The Art of Unix Programming*, ch. 1 (2003). [catb.org](http://www.catb.org/esr/writings/taoup/html/ch01s06.html).
 [^2]: Kent Beck et al., *Manifesto for Agile Software Development* (2001). [agilemanifesto.org](https://agilemanifesto.org/).
 [^3]: *Principles behind the Agile Manifesto* (2001). [agilemanifesto.org](https://agilemanifesto.org/principles.html).
 [^4]: Ken Schwaber and Jeff Sutherland, *The Scrum Guide* (2020). [scrumguides.org](https://scrumguides.org/scrum-guide.html).
 [^5]: Ken Schwaber and Jeff Sutherland, *Scrum Guide Revisions* (2020). [scrumguides.org](https://scrumguides.org/revisions.html).
 [^6]: Kent Beck with Cynthia Andres, *Extreme Programming Explained: Embrace Change*, 2nd ed. (2004). [informit.com](https://www.informit.com/store/extreme-programming-explained-embrace-change-9780321278654).
 [^7]: Ron Jeffries, *Essential XP: Card, Conversation, Confirmation* (2001); the phrase "a promise for a conversation" is Alistair Cockburn's. [ronjeffries.com](https://ronjeffries.com/xprog/articles/expcardconversationconfirmation/).
-[^8]: Bill Wake, *INVEST in Good Stories, and SMART Tasks* (2003). [xp123.com](https://xp123.com/articles/invest-in-good-stories-and-smart-tasks/).
+[^8]: Bill Wake, *INVEST in Good Stories, and SMART Tasks* (2003). [xp123.com](https://xp123.com/invest-in-good-stories-and-smart-tasks/).
 [^9]: Kent Beck, *Test-Driven Development: By Example* (2002). [informit.com](https://www.informit.com/store/test-driven-development-by-example-9780321146533).
 [^10]: Martin Fowler, *Yagni* (2015). [martinfowler.com](https://martinfowler.com/bliki/Yagni.html).
 [^11]: Martin Fowler, *Continuous Integration* (2024 revision). [martinfowler.com](https://martinfowler.com/articles/continuousIntegration.html).
 [^12]: Winston W. Royce, *Managing the Development of Large Software Systems*, Proceedings of IEEE WESCON (1970). [cs.umd.edu](https://www.cs.umd.edu/class/spring2003/cmsc838p/Process/waterfall.pdf).
 [^13]: Barry Boehm and Victor R. Basili, *Software Defect Reduction Top 10 List*, IEEE Computer 34(1) (2001), summarizing data reported in Barry W. Boehm, *Software Engineering Economics* (Prentice-Hall, 1981). [cs.umd.edu](https://www.cs.umd.edu/projects/SoftEng/ESEG/papers/82.78.pdf).
-[^14]: Barry W. Boehm, *Software Risk Management: Principles and Practices*, IEEE Software 8(1) (1991). [cs.virginia.edu](https://www.cs.virginia.edu/~sherriff/papers/Boehm%20-%201991.pdf).
-[^15]: Joel Spolsky, *Things You Should Never Do, Part I* (2000). [joelonsoftware.com](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/).
-[^16]: Barry W. Boehm, *A Spiral Model of Software Development and Enhancement*, IEEE Computer 21(5) (1988). [cse.msu.edu](https://www.cse.msu.edu/~cse435/Homework/HW3/boehm.pdf).
-[^17]: Ryan Singer, *Shape Up: Stop Running in Circles and Ship Work that Matters* (Basecamp, 2019). [basecamp.com/shapeup](https://basecamp.com/shapeup).
-[^18]: Ryan Singer, *Shape Up*, Part One: Shaping, chs. 2–6 (2019). [basecamp.com](https://basecamp.com/shapeup/1.1-chapter-02).
-[^19]: Ryan Singer, *Shape Up*, Part Two: Betting, chs. 7–9 (2019). [basecamp.com](https://basecamp.com/shapeup/2.1-chapter-07).
-[^20]: Ryan Singer, *Shape Up*, Part Three: Building, chs. 10–13 (2019). [basecamp.com](https://basecamp.com/shapeup/3.1-chapter-10).
-[^21]: Ryan Singer, *Shape Up*, ch. 14, "Decide When to Stop" (2019). [basecamp.com](https://basecamp.com/shapeup/3.5-chapter-14).
+[^14]: Tim Menzies, William Nichols, Forrest Shull & Lucas Layman, *Are Delayed Issues Harder to Resolve? Revisiting Cost-to-Fix of Defects throughout the Lifecycle*, Empirical Software Engineering 22(4), pp. 1903–1935 (2017). [arxiv.org](https://arxiv.org/abs/1609.04886).
+[^15]: Barry W. Boehm, *Software Risk Management: Principles and Practices*, IEEE Software 8(1) (1991). [cs.virginia.edu](https://www.cs.virginia.edu/~sherriff/papers/Boehm%20-%201991.pdf).
+[^16]: Joel Spolsky, *Things You Should Never Do, Part I* (2000). [joelonsoftware.com](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/).
+[^17]: Barry W. Boehm, *A Spiral Model of Software Development and Enhancement*, IEEE Computer 21(5) (1988). [cse.msu.edu](https://www.cse.msu.edu/~cse435/Homework/HW3/boehm.pdf).
+[^18]: Ryan Singer, *Shape Up: Stop Running in Circles and Ship Work that Matters* (Basecamp, 2019). [basecamp.com/shapeup](https://basecamp.com/shapeup).
+[^19]: Ryan Singer, *Shape Up*, Part One: Shaping, chs. 2–6 (2019). [basecamp.com](https://basecamp.com/shapeup/1.1-chapter-02).
+[^20]: Ryan Singer, *Shape Up*, Part Two: Betting, chs. 7–9 (2019). [basecamp.com](https://basecamp.com/shapeup/2.1-chapter-07).
+[^21]: Ryan Singer, *Shape Up*, Part Three: Building, chs. 10–13 (2019). [basecamp.com](https://basecamp.com/shapeup/3.1-chapter-10).
+[^22]: Ryan Singer, *Shape Up*, ch. 14, "Decide When to Stop" (2019). [basecamp.com](https://basecamp.com/shapeup/3.5-chapter-14).
+[^23]: David J. Anderson, *Kanban: Successful Evolutionary Change for Your Technology Business* (Blue Hole Press, 2010). [kanbanbooks.com](https://kanbanbooks.com/kanban-successful-evolutionary-change-for-your-technology-business/).
+[^24]: *The Kanban Guide*, v2025.5 (May 2025). [kanbanguides.org](https://kanbanguides.org/the-kanban-guide/).
+[^25]: John D. C. Little, *Little's Law as Viewed on Its 50th Anniversary*, Operations Research 59(3) (2011), revisiting his 1961 proof of the queuing formula. [cs.umass.edu](https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf).
 
 ---
 
-- **Key takeaways** are summarized above in §2.9.
+- **Key takeaways** are summarized above in §2.10.
 - Continue to the [Exercises](exercises.md).
 - Go deeper with the [Open Resources](resources.md) for this chapter.

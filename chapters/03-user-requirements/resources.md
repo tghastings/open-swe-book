@@ -1,6 +1,6 @@
 # Chapter 3 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types: 📘 open
+Free or openly accessible materials that reinforce this chapter. Types: 📘 open
 text · 🎓 course · 📄 primary source/standard · 🎥 video. Licenses vary and are noted where known.
 
 ## User stories, features, and BDD
@@ -8,11 +8,13 @@ text · 🎓 course · 📄 primary source/standard · 🎥 video. Licenses vary
 - 🎓 **UC Berkeley — Engineering Software as a Service (ESaaS), ch. 7 (BDD & User
   Stories)** — [saasbook.info](https://saasbook.info/). Develops user stories,
   behavior-driven development, and the Connextra "as a…I want…so that" template with
-  worked examples. Course materials are freely available; the associated MOOC runs on edX.
+  worked examples. Not openly licensed: the site links a free personal-use PDF (a 2021 beta
+  of the second edition); print and Kindle editions are sold. Lecture videos and slides are
+  free, and the associated MOOC has run on edX.
 - 📄 **INVEST in Good Stories** — Agile Alliance glossary,
   [agilealliance.org/glossary/invest](https://www.agilealliance.org/glossary/invest/).
-  The canonical short definition of Independent/Negotiable/Valuable/Estimable/Small/Testable
- , with links to Bill Wake's original 2003 article.
+  The canonical short definition of Independent/Negotiable/Valuable/Estimable/Small/Testable,
+  with links to Bill Wake's original 2003 article.
 - 📄 **Bill Wake — "INVEST in Good Stories, and SMART Tasks" (2003)** —
   [xp123.com](https://xp123.com/invest-in-good-stories-and-smart-tasks/). The original
   article that coined the INVEST checklist (§3.4.1). Free to read on the author's site.
@@ -28,7 +30,7 @@ text · 🎓 course · 📄 primary source/standard · 🎥 video. Licenses vary
   [mountaingoatsoftware.com/agile/user-stories](https://www.mountaingoatsoftware.com/agile/user-stories).
   Free articles on story structure, splitting epics, and acceptance criteria.
 - 📄 **Mike Cohn — "Why the Three-Part User Story Template Works So Well"** —
-  [mountaingoatsoftware.com](https://www.mountaingoatsoftware.com/blog/why-the-three-part-user-story-template-works-so-well).
+  [mountaingoatsoftware.com](https://www.mountaingoatsoftware.com/agile/why-the-three-part-user-story-template-works-so-well).
   Free article on the *as a… I want… so that* template; credits its origin to Rachel
   Davies and the team at Connextra (§3.4.1).
 
@@ -45,7 +47,8 @@ text · 🎓 course · 📄 primary source/standard · 🎥 video. Licenses vary
   [dannorth.net/introducing-bdd](https://dannorth.net/introducing-bdd/). The essay that
   named BDD and the Given/When/Then form.
 - 🎓 **Berkeley ESaaS — BDD & user stories chapter** — [saasbook.info](https://saasbook.info/).
-  Ties Gherkin/Cucumber scenarios to acceptance testing in a full course.
+  Ties Gherkin/Cucumber scenarios to acceptance testing in a full course (ch. 7, §7.6; same
+  access terms as the entry above).
 
 ## Traceability
 
@@ -84,11 +87,11 @@ text · 🎓 course · 📄 primary source/standard · 🎥 video. Licenses vary
   The book that defined *contextual inquiry*, the field-observation technique behind
   §3.3.2. The book is commercial; the ACM listing and many summaries are freely accessible.
 - 🎓 **Interaction Design Foundation — user research & personas (free article set)** —
-  [interaction-design.org/literature](https://www.interaction-design.org/literature).
+  [interaction-design.org/literature](https://ixdf.org/literature).
   Open articles on contextual inquiry, interviews, and persona/scenario writing that back
   §3.3 and §3.5.
 - 🎓 **Interaction Design Foundation — "What are Storyboards?"** —
-  [interaction-design.org/literature/topics/storyboards](https://www.interaction-design.org/literature/topics/storyboards).
+  [interaction-design.org/literature/topics/storyboards](https://ixdf.org/literature/topics/storyboards).
   Open topic page on storyboarding in design, including its film origins at Walt Disney
   Studios in the 1930s (§3.5.3).
 
@@ -116,7 +119,8 @@ text · 🎓 course · 📄 primary source/standard · 🎥 video. Licenses vary
   Explains the six threat categories (Spoofing, Tampering, Repudiation, Information
   disclosure, Denial of service, Elevation of privilege) used in §3.7.2. Freely accessible.
 - 📄 **OWASP — Threat Modeling & Application Security Verification Standard (ASVS)** —
-  [owasp.org/www-community/Threat_Modeling](https://owasp.org/www-community/Threat_Modeling).
+  [community.owasp.org/Threat_Modeling](https://community.owasp.org/Threat_Modeling) and
+  [asvs.owasp.org](https://asvs.owasp.org/).
   Free, community-licensed guidance and checklists for turning threats into concrete
   security requirements.
 

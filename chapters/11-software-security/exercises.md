@@ -16,9 +16,10 @@ source, scoring a real package — not just prose. Show the work, not only the a
    patient's record; (b) a search box that runs `SELECT … WHERE name = '` + input + `'`; (c) a
    password-reset flow that emails a token but never expires it (§11.2).
 
-3. **[warm‑up]** In one sentence each, distinguish **SAST**, **DAST**, and **SCA**, and say which of
-   the three would have had the best chance of flagging the Log4Shell dependency *before* it was
-   exploited (§11.3, §11.4).
+3. **[warm‑up]** In one sentence each, distinguish **SAST**, **DAST**, and **SCA**. Then say which
+   of the three would flag a vulnerable Log4j version in your build *once CVE-2021-44228 was
+   published*, and explain why none of them was likely to flag it the week before disclosure
+   (§11.3, §11.4).
 
 4. **[warm‑up]** Explain "shift left" to a teammate who thinks security is the penetration test the
    week before launch. Give one concrete practice from an *earlier* phase that catches a class of

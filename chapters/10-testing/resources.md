@@ -1,6 +1,6 @@
 # Chapter 10 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types: 📘 open
+Free or openly accessible materials that reinforce this chapter. Types: 📘 open
 text · 🎓 course · 📄 primary source / standard · 🎥 video. Each entry notes its license or access terms; when in doubt, check the linked page.
 
 ## Foundations: what to test and how
@@ -14,8 +14,8 @@ text · 🎓 course · 📄 primary source / standard · 🎥 video. Each entry 
   [saasbook.info](https://www.saasbook.info/). Test-driven development, mocks/stubs, and
   the testing pyramid in a full-stack context. *License: book is free to read online;
   see the site for terms.*
-- 📘 **Software Engineering at Google — testing chapters** (Ch. 12 "Testing Overview",
-  Ch. 13 "Unit Testing", Ch. 10 "Test Doubles", Ch. 14 "Larger Testing") —
+- 📘 **Software Engineering at Google — testing chapters** (Ch. 11 "Testing Overview",
+  Ch. 12 "Unit Testing", Ch. 13 "Test Doubles", Ch. 14 "Larger Testing") —
   [abseil.io/resources/swe-book](https://abseil.io/resources/swe-book). Industrial
   perspective on test size, flakiness, hermeticity, and scaling a suite. *License: CC
   BY-NC-ND 4.0 (free to read; no derivatives).*
@@ -34,7 +34,7 @@ text · 🎓 course · 📄 primary source / standard · 🎥 video. Each entry 
   free author copy at the University of Maryland.*
 - 📄 **Barr, Harman, McMinn, Shahbaz & Yoo — "The Oracle Problem in Software Testing: A
   Survey"**, IEEE TSE 41(5), 2015 — [doi.org](https://doi.org/10.1109/TSE.2014.2372785).
-  The definitive survey behind §10.1.4's oracle strategies. *Access: abstract free; full
+  The survey behind §10.1.4's oracle strategies. *Access: abstract free; full
   text via IEEE Xplore (paywalled); author preprints circulate freely.*
 - 📄 **DeMillo, Lipton & Sayward — "Hints on Test Data Selection: Help for the Practicing
   Programmer"**, IEEE Computer 11(4), 1978 —
@@ -53,14 +53,12 @@ text · 🎓 course · 📄 primary source / standard · 🎥 video. Each entry 
 
 ## Coverage criteria, white-box, and MC/DC
 
-- 📘 **Ammann & Offutt — "Introduction to Software Testing" companion site** —
-  [cs.gmu.edu/~offutt/softwaretest](https://cs.gmu.edu/~offutt/softwaretest/). Slides,
-  examples, and tools for graph coverage, logic coverage (including MC/DC), and
-  input-space partitioning — the academic backbone of §§10.3–10.6. *Access: teaching
-  materials free on the author's site.*
+- 📘 **Ammann & Offutt — "Introduction to Software Testing"**, 2nd ed. (2016) — graph
+  coverage, logic coverage (including MC/DC), and input-space partitioning — the academic
+  backbone of §§10.3–10.6. *Access: commercial book.*
 - 📄 **NASA/DOT-FAA — "A Practical Tutorial on Modified Condition/Decision Coverage"**
   (Hayhurst, Veerhusen, Chilenski, Rierson), NASA/TM-2001-210876 —
-  [ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20010057789). The definitive, worked
+  [ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20010057789). A detailed, worked
   explanation of MC/DC, independence pairs, and the N + 1 minimum test count. *License:
   U.S. government work, public domain.*
 - 📄 **RTCA DO-178C** (software considerations in airborne systems) —
@@ -79,6 +77,10 @@ text · 🎓 course · 📄 primary source / standard · 🎥 video. Each entry 
   [sei.cmu.edu](https://www.sei.cmu.edu/documents/1625/1997_002_001_16523.pdf). Source of
   the conventional cyclomatic-complexity risk bands (1–10, 11–20, 21–50, >50) quoted in
   §10.3.1. *Access: free PDF from the SEI.*
+- 📄 **Savoia — "This Code Is CRAP"** (Google Testing Blog, 2011) —
+  [testing.googleblog.com](https://testing.googleblog.com/2011/02/this-code-is-crap.html).
+  The co-creator's own account of the CRAP formula, its threshold of 30, and how the curve
+  was fit, behind §10.3.3. *Access: free blog post.*
 
 ## Black-box and combinatorial testing
 
@@ -133,18 +135,18 @@ text · 🎓 course · 📄 primary source / standard · 🎥 video. Each entry 
 - 🎥 **"TDD, Where Did It All Go Wrong" — Ian Cooper** (conference talk, freely on
   YouTube). A widely-cited critique of testing implementation details instead of behavior;
   a good companion to the pyramid and oracle discussions. *Access: free to view.*
-- 📄 **McConnell — "Daily Build and Smoke Test"**, IEEE Software 13(4), 1996 —
-  [stevemcconnell.com](https://stevemcconnell.com/ieeesoftware/bp04.htm). The classic
-  best-practices column on gating every build with a smoke test (§10.2.3). *Access: free
-  on the author's site.*
+- 📄 **McConnell — "Daily Build and Smoke Test"**, IEEE Software 13(4), 1996 — the
+  classic best-practices column on gating every build with a smoke test (§10.2.3).
+  *Access: IEEE Xplore (subscription or library access).*
 - 📄 **Fowler — "TestPyramid"** (martinfowler.com bliki) —
   [martinfowler.com/bliki/TestPyramid.html](https://martinfowler.com/bliki/TestPyramid.html).
   A short, free summary of the testing pyramid, crediting Mike Cohn's *Succeeding with
   Agile* (2009), where the model appeared (§10.2.4). *Access: free to read.*
 - 📄 **Ottinger & Schuchert — "F.I.R.S.T." (Agile in a Flash, 2009)** —
   [agileinaflash.blogspot.com](https://agileinaflash.blogspot.com/2009/02/first.html). The
-  originators' write-up of the FIRST properties of §10.2.1, popularized in Robert C.
-  Martin's *Clean Code* (2008), ch. 9. *Access: free blog post.*
+  originators' write-up of the FIRST properties of §10.2.1, devised while they were improving
+  unit-testing course materials at Object Mentor and detailed in Robert C. Martin's *Clean
+  Code* (2008), ch. 9. *Access: free blog post.*
 - 📄 **Luo, Hariri, Eloussi & Marinov — "An Empirical Analysis of Flaky Tests"**, FSE
   2014 — [doi.org](https://doi.org/10.1145/2635868.2635920). The empirical taxonomy of
   flaky-test root causes (async waits, concurrency, order dependence) behind §10.2.4.

@@ -1,6 +1,6 @@
 # Chapter 7 — Open Resources
 
-Free, openly-licensed or freely-readable materials that reinforce this chapter. Types:
+Free or openly accessible materials that reinforce this chapter. Types:
 📘 open text/report · 🎓 course · 📄 primary source/catalog · 🎥 video. Each entry notes
 how freely it can be reused; unless stated, a resource is *free to read* but remains under
 its author's copyright.
@@ -65,7 +65,7 @@ its author's copyright.
   [usenix.org](https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia).
   The Spark paper: how later engines generalized MapReduce into arbitrary dataflow graphs
   (§7.4.4). *Open access via USENIX.*
-- 🎥 **Tyler Akidau — "The World Beyond Batch: Streaming"** (talk/companion articles) —
+- 📄 **Tyler Akidau — "The World Beyond Batch: Streaming"** (talk/companion articles) —
   a free, accessible introduction to windows, event time, and late data that underpins
   §7.4.3. O'Reilly Radar:
   [Streaming 101](https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/).
@@ -129,10 +129,9 @@ its author's copyright.
   book record for *Software Architecture: Perspectives on an Emerging Discipline* (1996) is
   at [dl.acm.org](https://dl.acm.org/doi/book/10.5555/231003).
   *Free to read; © the authors.*
-- 📄 **Trygve Reenskaug — "MVC: Xerox PARC 1978–79"** —
-  [folk.uio.no](https://folk.uio.no/trygver/themes/mvc/mvc-index.html).
-  The inventor's own notes on the origin of Model-View-Controller (§7.3.2). *Free to read;
-  © the author.*
+- 📄 **Trygve Reenskaug — "MVC: Xerox PARC 1978–79"** — the inventor's own notes on the
+  origin of Model-View-Controller (§7.3.2). *Access: no longer hosted on the author's
+  university page; search by title.*
 - 📄 **ISO/IEC 7498-1:1994 — the OSI Basic Reference Model** —
   [iso.org](https://www.iso.org/standard/20269.html). The seven-layer model used as the
   textbook case of layering in §7.1.1. *Catalog page free to read; the standard text is

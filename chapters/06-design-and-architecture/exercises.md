@@ -28,7 +28,8 @@ Mermaid block is fine — the thinking is what is graded.
    `formatCurrency`, `retryWithBackoff`, `parseCsvFile`, and `MAX_UPLOAD_SIZE`. Diagnose its
    cohesion (name the type), explain the specific maintenance problems this module will
    cause, and propose a re-decomposition into cohesive modules. State the responsibility of
-   each new module in a single "and"-free sentence.
+   each new module in a single "and"-free sentence, and name the one kind of change request
+   (and who would make it) that would send you back into that module.
 
 6. **[analysis]** Read the following code and critique its coupling and cohesion.
 

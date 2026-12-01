@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate footnote numbering in the book's Markdown sources.
 
-    tools/check-footnotes.py            # check every chapter + templates, report issues
+    tools/check-footnotes.py            # check every page in SUMMARY.md (plus all chapter,
+                                        #   template, and curriculum files), report issues
     tools/check-footnotes.py --fix      # additionally renumber to first-use order (1..n)
     tools/check-footnotes.py <file>...  # check only the given files
 
@@ -25,7 +26,7 @@ import sys
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REF = re.compile(r"\[\^(\d+)\](?!:)")
+REF = re.compile(r"\[\^(\d+)\]")   # a marker followed by ":" in prose is still a use
 DEF = re.compile(r"^\[\^(\d+)\]:")
 
 
@@ -110,18 +111,27 @@ def renumber(path, text, use_order):
         m = DEF.match(mlines[i])
         if m:
             j = i + 1
-            while j < len(mlines) and not DEF.match(mlines[j]) and (
-                mlines[j].startswith((" ", "\t")) or mlines[j].strip() == ""
-            ):
-                j += 1
+            while j < len(mlines) and not DEF.match(mlines[j]):
+                if mlines[j].startswith((" ", "\t")) or mlines[j].strip() == "":
+                    j += 1              # indented continuation, or a blank line
+                elif mlines[j - 1].strip() != "":
+                    j += 1              # lazy continuation: unindented text directly below
+                else:
+                    break               # unindented text after a blank line ends the block
             blocks.append((i, j, int(m.group(1))))
             i = j
         else:
             i += 1
     if blocks:
         first, last = blocks[0][0], blocks[-1][1]
-        contiguous = all(b[0] >= first and b[1] <= last for b in blocks)
-        if contiguous:
+        covered = {k for (s, e, _) in blocks for k in range(s, e)}
+        stray = [k for k in range(first, last) if k not in covered and out[k].strip()]
+        if stray:
+            # Re-sorting rebuilds the region from the definitions alone, so any other
+            # line in it would be deleted. Keep the renumbering and leave the order.
+            print(f"  note: {path.name} line {stray[0] + 1} sits between footnote "
+                  "definitions but belongs to none; definitions left unsorted")
+        else:
             chunks = []
             for (s, e, n) in blocks:
                 chunk = out[s:e]
@@ -144,7 +154,13 @@ def main():
     if args:
         files = [pathlib.Path(a).resolve() for a in args]
     else:
-        files = sorted(ROOT.glob("chapters/*/*.md")) + sorted(ROOT.glob("templates/*.md"))
+        # Every published page: what SUMMARY.md links (front page, curriculum,
+        # CONTRIBUTING, ...) plus every chapter/template/curriculum file on disk.
+        listed = re.findall(r"\]\(([^)#\s]+\.md)\)", (ROOT / "SUMMARY.md").read_text(encoding="utf-8"))
+        files = {(ROOT / f).resolve() for f in listed}
+        for pattern in ("chapters/*/*.md", "templates/*.md", "curriculum/*.md"):
+            files.update(ROOT.glob(pattern))
+        files = sorted(files)
     total = 0
     for path in files:
         if not path.exists():

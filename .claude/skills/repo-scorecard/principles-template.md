@@ -26,7 +26,7 @@ $project_context
 ### Requirements and acceptance criteria (Ch. 3–5)
 
 - Write the need from the user's side before writing code:
-  **As a `<role>`, I want `<capability>`, so that `<benefit>`** (Connextra form, §3.3).
+  **As a `<role>`, I want `<capability>`, so that `<benefit>`** (Connextra form, §3.4.1).
 - Every story carries **acceptance criteria** that a test can check. "Works correctly" is
   not a criterion; "returns 401 for an expired token" is.
 - Apply **INVEST** — independent, negotiable, valuable, estimable, small, testable. A story
@@ -58,7 +58,7 @@ $project_context
   ever been green is not yet evidence — it may be asserting nothing (§10.1.5).
 - **Pick the oracle deliberately** — exact value, property, or cross-check against a
   trusted implementation. Most weak tests are weak because nobody chose how they would
-  know the answer was right (§10.2).
+  know the answer was right (§10.1.4).
 - Test **behavior, not implementation**. A test that breaks on every refactor is testing
   the wrong thing.
 - Cover the **failure paths**: empty input, boundary values, expired or malformed data,
@@ -91,7 +91,7 @@ $project_context
 - Write messages that answer "why", not "what" — the diff already says what. Use
   **Conventional Commits**: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 - Branch per unit of work; open a pull request; get a review before merging to the main
-  branch. Review is a defect-removal technique, not a formality (§9.2).
+  branch. Review is a defect-removal technique, not a formality (§§9.2–9.3).
 - **Never commit secrets.** No `.env`, no keys, no tokens, no `master.key`. Add them to
   `.gitignore` *before* the first commit — an ignore rule added later does not untrack a
   file that is already in history.
@@ -114,7 +114,8 @@ $project_context
 - Validate and sanitize at every trust boundary. Parameterize queries; never build SQL,
   shell commands, or file paths by string concatenation.
 - **Pin dependencies with a lockfile** and keep them updated — enable Dependabot or
-  Renovate. Most breaches arrive through a dependency, not your code (§11.5).
+  Renovate. Most of the code you ship is other people's, and its vulnerabilities are your
+  vulnerabilities (§11.4).
 - Run dependency scanning (SCA) and static security analysis (SAST) in CI.
 - Treat the OWASP Top 10 as a review checklist for anything handling untrusted input.
 - Fail closed: on error, deny access rather than allowing it.

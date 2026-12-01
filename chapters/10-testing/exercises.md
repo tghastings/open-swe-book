@@ -18,8 +18,9 @@ answer.
 
 3. **[warm‑up]** For the `apply_discount` function in §10.2.1, classify each of these as an
    *exact-value*, *property*, or *cross-check* oracle: (a) `assert apply_discount(100, 50)
-   == 50`; (b) `assert apply_discount(p, 0) == p for all p >= 0`; (c) comparing the result
-   against last year's pricing engine. Which is strongest, and why?
+   == 50`; (b) `assert apply_discount(p, 0) == p` for every price `p >= 0` given in whole
+   cents; (c) comparing the result against last year's pricing engine. Which is strongest for
+   this function, and why?
 
 4. **[warm‑up]** Give one defect that a *unit* test cannot catch but an *integration* test
    can, and one that an *integration* test cannot catch but a *system* test can. Explain
@@ -30,12 +31,13 @@ answer.
 5. **[analysis]** A teammate proudly reports "95% statement coverage." Describe two
    distinct ways the code could still contain a serious, easily-triggered defect despite
    that number. For each, name the coverage criterion (from §10.3 or §10.5) that would have
-   forced a test to catch it.
+   forced a test to exercise it.
 
 6. **[analysis]** Explain, with a two-test example of your own construction, why 100%
    *condition* coverage does not imply 100% *decision* coverage. Then give a different
    two-test example showing the reverse (100% decision, less than 100% condition). (See
-   §10.5.1 — but use a decision *other* than `A || B`.)
+   §10.5.1 — but use a decision *other* than `A || B`, and treat conditions as truth-table
+   inputs, as that section does.)
 
 7. **[analysis]** A team has inverted the testing pyramid into an "ice-cream cone": 200
    slow end-to-end tests and 30 unit tests. Describe three concrete symptoms they will
@@ -45,7 +47,8 @@ answer.
 8. **[analysis]** Combinatorial (pairwise) testing "reduces 27 runs to 9" in §10.6. Under
    what circumstance does a pairwise suite *provably* miss a defect? Construct a small
    three-parameter example where the bug appears only under a specific three-way
-   combination, and state what coverage strength you would need to guarantee catching it.
+   combination, and state what coverage strength you would need to guarantee that some test
+   exercises it.
 
 ## Do the work
 
@@ -177,9 +180,18 @@ answer.
     coverage? (c) Explain the exponential-vs-linear gap and what it implies about when path
     coverage is worth attempting.
 
-13. **[analysis]** *Test the test* (§10.1.5). Select one test from your project that has
-    always passed. Introduce the smallest deliberate defect the test should detect, run the
-    test, and record three things: whether it fails, whether it fails *for the expected
-    reason*, and whether any unrelated tests fail first. Restore the implementation
-    afterward. If the test stayed green, it was not testing what you thought — strengthen it
+13. **[analysis]** *Test the test* (§10.1.5). Take one test from the `apply_discount`
+    suite in §10.2.1 (or another test you have written that has always passed). Introduce
+    the smallest deliberate defect the test should detect, run the test, and record three
+    things: whether it fails, whether it fails *for the expected reason*, and whether any
+    unrelated tests fail first. Restore the implementation afterward. If the test stayed green, it was not testing what you thought — strengthen it
     and repeat the experiment until a real defect turns it red for the right reason.
+
+14. **[analysis]** *Debug with a test first* (§10.1.7). A user reports that
+    `median([4, 1, 3, 2])` returns `2` while the documentation promises the upper median.
+    (a) Write the smallest failing test that reproduces the report, and say what it
+    asserts. (b) State two competing hypotheses about the cause and, for each, one
+    observation that would rule it out. (c) Which property from §10.1.4 would have caught
+    this defect on generated inputs, and why do order independence and "the result is one
+    of the inputs" both miss it? (d) Where does the test live after the fix, and what does
+    it protect against?

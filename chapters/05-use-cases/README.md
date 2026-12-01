@@ -92,10 +92,10 @@ estimate and schedule — one use case at a time.
 
 ### 5.1.2 Flows and Basic Flows
 
-A **flow** is a numbered sequence of steps describing an interaction. Each step is a
-single, complete exchange: either the actor does something the system can perceive, or the
-system responds. The steps alternate like a conversation, and each one moves the goal
-forward.
+A **flow** is a numbered sequence of steps describing an interaction. In each step an
+actor does something the system can perceive, the system responds, or both, and each step
+moves the goal forward. Keep steps short, name who acts, and put decision points where
+alternatives (§5.2) can refer to them.
 
 The most important flow is the **basic flow** — also called the *main success scenario*
 or the *happy path*.[^3] It describes what happens when everything goes right: the card is
@@ -119,9 +119,10 @@ Here is the basic flow for *Withdraw Cash from ATM*, written the way a use case 
 6. The system prompts for an amount.
 7. The Cardholder enters an amount.
 8. The system confirms with the Bank Authorization System that the account holds
-   sufficient funds and that the amount is within limits.
-9. The system dispenses the requested cash.
-10. The system returns the card.
+   sufficient funds and that the amount is within limits, and the Bank Authorization
+   System debits the account.
+9. The system returns the card.
+10. The system dispenses the requested cash.
 11. The system prints a receipt and records the completed transaction.
 
 Read those steps and notice their properties. Each is a whole interaction (not "the system
@@ -129,6 +130,11 @@ sends a byte to the card reader" — that is design). Each names *who* acts. Non
 screen layout, a database table, or a programming language. And the sequence tells a story
 a bank customer could read and confirm: *yes, that is how I withdraw money.* A basic
 flow must be clear enough for the domain expert to verify and correct.
+
+Steps 9 and 10 answer the question the chapter opened with: the card comes out *before*
+the cash. A customer who already has the money tends to walk away and leave the card in the
+slot, which is why many ATMs hand the card back first. That ordering is a real requirement,
+and a numbered flow is where a domain expert can spot it and push back.
 
 > **Pitfall.** Steps that describe the system's *internals* ("the controller polls the
 > dispenser queue") make a use case impossible for stakeholders to validate and tie your
@@ -159,12 +165,13 @@ next to that step and nowhere else.
 Continuing the ATM example:
 
 **A1. Incorrect PIN** *(at step 4)*
-> If the Bank Authorization System reports the PIN is invalid:
+> If the Bank Authorization System reports the PIN is invalid and attempts remain:
 > 1. The system tells the Cardholder the PIN was not recognized and how many attempts
 >    remain.
 > 2. The system prompts for the PIN again.
 > 3. The Cardholder re-enters a PIN, and the flow resumes at **step 4**.
-> After three failed attempts, the flow continues at alternative **A2** (*Three incorrect
+>
+> On the third failed attempt, alternative **A2** applies instead (*Three incorrect
 > PINs*: retain the card and end the use case — shown in the full template in §5.3.1).
 
 **A3. Insufficient funds** *(at step 8)*
@@ -182,16 +189,16 @@ from step 6 onward behaves exactly as already written.
 
 Sometimes you want to say "at this moment, additional behavior *may* occur" without
 committing, in the basic flow, to what that behavior is. An **extension point** is a named
-location in a flow where such optional behavior can be attached.[^4] It is a labeled hook: the
+location in a flow where such additional behavior can be attached.[^4] It is a labeled hook: the
 basic flow declares "here is a place where things may branch," and one or more extending
 use cases (§5.5.3) plug in at that label.
 
-Extension points shine when the extra behavior is optional and conceptually
-separate. In the ATM, after the amount is confirmed but before cash is dispensed, you
-might declare an extension point named `AmountConfirmed`. A separate use case, *Assess
-Withdrawal Fee* — relevant only for out-of-network cards — hooks onto that point. The core
-withdrawal flow stays clean; the fee logic lives in its own use case and attaches only
-where and when it applies.
+Extension points shine when the extra behavior is conditional and conceptually
+separate. In the ATM, after the amount is entered but before the bank approves it, you
+might declare an extension point named `AmountEntered`. A separate use case, *Assess
+Withdrawal Fee* — relevant only for out-of-network cards — hooks onto that point, early
+enough for the funds check at step 8 to cover the fee. The core withdrawal flow stays
+clean; the fee logic lives in its own use case and attaches only where and when it applies.
 
 The value is *separation of concerns in the requirements themselves*. The moment you find
 yourself writing "and if this is a premium customer, also do X, unless it's a holiday, in
@@ -213,9 +220,11 @@ simply discovered at step 8:
 
 **B1. Authorization link lost** *(at any step from 4 through 8)*
 > If the connection to the Bank Authorization System is lost:
-> 1. The system cancels the pending transaction.
-> 2. The system displays an "out of service" message.
-> 3. The system returns the card and ends the use case; no cash is dispensed.
+> 1. The system cancels the pending transaction and dispenses no cash.
+> 2. If a step-8 request went unanswered, the system records the transaction as incomplete
+>    and queues a reversal to send when the link returns.
+> 3. The system displays an "out of service" message.
+> 4. The system returns the card and ends the use case.
 
 Without the bound, you would repeat this handling under steps 4, 5, 6, 7, and 8 — five
 copies that drift out of sync the first time someone edits one. The bounded flow states
@@ -225,7 +234,7 @@ exactly which step you were on.
 
 > **Principle.** Choose the *narrowest* structure that fits the condition. A condition
 > that can arise at exactly one step is a specific alternative; one that ranges over
-> several is a bounded alternative; optional behavior you would rather describe elsewhere
+> several is a bounded alternative; conditional behavior you would rather describe elsewhere
 > gets an extension point. Matching the structure to the condition keeps each flow short
 > and keeps duplication out.
 
@@ -257,7 +266,7 @@ example, so you see a complete artifact rather than an empty form:[^3]
 > **Level:** User goal — a single sitting at the machine.
 >
 > **Brief:** A cardholder authenticates at an ATM, requests an amount of cash, and — if
-> the account and machine can satisfy the request — receives the cash, their card, and a
+> the account and machine can satisfy the request — receives their card, the cash, and a
 > receipt.
 >
 > **Stakeholders and interests:**
@@ -281,19 +290,22 @@ example, so you see a complete artifact rather than an empty form:[^3]
 > 6. The system prompts for an amount.
 > 7. The Cardholder enters an amount.
 > 8. The system confirms sufficient funds and within-limit amount with the Bank
->    Authorization System.
-> 9. The system dispenses the cash.
-> 10. The system returns the card.
+>    Authorization System, which debits the account.
+> 9. The system returns the card.
+> 10. The system dispenses the cash.
 > 11. The system prints a receipt and records the completed transaction.
 >
 > **Alternative flows:**
-> - **A1. Incorrect PIN** *(step 4)* — inform the Cardholder, re-prompt; resume at step 4.
+> - **A1. Incorrect PIN** *(step 4)* — while attempts remain, inform the Cardholder,
+>   re-prompt; resume at step 4.
 > - **A2. Three incorrect PINs** *(step 4)* — retain the card, end the use case.
 > - **A3. Insufficient funds** *(step 8)* — inform the Cardholder; resume at step 6.
-> - **A4. Amount exceeds machine cash on hand** *(step 9)* — inform the Cardholder, offer
->   a smaller amount; resume at step 6.
-> - **B1. Authorization link lost** *(steps 4–8)* — cancel, show "out of service", return
->   the card, end the use case.
+> - **A4. Amount exceeds machine cash on hand** *(step 7)* — inform the Cardholder, offer
+>   a smaller amount; resume at step 6. (Checking before step 8 means no authorization is
+>   left behind for an amount the machine cannot pay.)
+> - **B1. Authorization link lost** *(steps 4–8)* — cancel and dispense nothing, queue a
+>   reversal for any unanswered step-8 request, show "out of service", return the card,
+>   end the use case.
 >
 > **Postconditions (on success):**
 > - The requested amount has been debited from the account exactly once.
@@ -301,7 +313,10 @@ example, so you see a complete artifact rather than an empty form:[^3]
 > - The transaction is recorded in the bank's ledger.
 >
 > **Postconditions (on failure):**
-> - No money has left the machine and no debit has been recorded.
+> - No money has left the machine.
+> - Any authorization the system could not confirm, or confirmed without then dispensing
+>   the cash, is recorded as incomplete and queued for reversal, so reconciliation can
+>   remove a debit the bank applied.
 > - The Cardholder holds the card, unless it was retained under **A2**.
 
 ---
@@ -313,12 +328,21 @@ the bank cares about far more than the happy path. Writing both forces you to de
 advance, what must remain true even when things go wrong — precisely the invariant your
 error handling and your tests will have to enforce.
 
-The failure guarantee is testable before any real bank or dispenser exists — drop the
-authorization link at step 8 and check the postcondition, word for word:
+Writing it also forces honesty about what the system can know. A tempting failure
+guarantee is "no debit has been recorded," but the ATM cannot promise that: if the link
+drops after the bank commits the request and before its reply arrives, the bank has a debit
+the ATM never heard about. The guarantee the ATM *can* keep is about what it controls —
+no cash out, and every unconfirmed authorization queued for reversal — and the bank's
+reconciliation does the rest.
+
+The failure guarantee is testable before any real bank or dispenser exists. Make the fake
+bank take the worst case at step 8 — record a debit, then lose the reply — and check the
+first two failure postconditions:
 
 ```generic
-// the fake bank's link drops at step 8, so authorize always fails
+// the fake bank records a debit at step 8, then its reply is lost
 function authorize(bank, amount)
+  append amount to bank.debits
   fail "link lost"
 function dispense(atm, amount)
   atm.dispensed <- atm.dispensed + amount
@@ -327,68 +351,90 @@ function withdraw(atm, bank, amount)          // steps 8–11
   try
     authorize(bank, amount)
   on failure
-    return                                     // B1 — cancel, return the card
+    append amount to atm.reversals             // B1 — outcome unknown: queue a reversal,
+    return                                     //      dispense nothing, return the card
   dispense(atm, amount)
-  append amount to bank.debits
 
-atm <- new Atm with dispensed <- 0
-bank <- new LostLinkBank with debits <- empty list
+atm <- new Atm with dispensed <- 0, reversals <- empty list
+bank <- new LostReplyBank with debits <- empty list
 withdraw(atm, bank, 200)
-// the failure postcondition, verbatim
-if atm.dispensed != 0 or bank.debits is not empty then
+// the failure postcondition: no cash out, and every possible debit is queued for reversal
+if atm.dispensed != 0 or atm.reversals != bank.debits then
   fail "failure postcondition violated"
 ```
 
 ```go
 package main
 
-import "errors"
+import (
+	"errors"
+	"slices"
+)
 
-type LostLinkBank struct{ debits []int }           // the fake — the link drops at step 8
-func (b *LostLinkBank) authorize(amount int) error { return errors.New("link lost") }
+type LostReplyBank struct{ debits []int } // the fake — records a debit, then the reply is lost
+func (b *LostReplyBank) authorize(amount int) error {
+	b.debits = append(b.debits, amount)
+	return errors.New("link lost")
+}
 
-type Atm struct{ dispensed int }   // cash actually dispensed
+type Atm struct {
+	dispensed int   // cash actually dispensed
+	reversals []int // unconfirmed authorizations queued for reversal
+}
+
 func (a *Atm) dispense(amount int) { a.dispensed += amount }
 
-func withdraw(atm *Atm, bank *LostLinkBank, amount int) { // steps 8–11 of the basic flow
+func withdraw(atm *Atm, bank *LostReplyBank, amount int) { // steps 8–11 of the basic flow
 	if err := bank.authorize(amount); err != nil {
-		return // B1 — cancel, return the card
+		atm.reversals = append(atm.reversals, amount) // B1 — outcome unknown: queue a reversal,
+		return                                        // dispense nothing, return the card
 	}
 	atm.dispense(amount)
-	bank.debits = append(bank.debits, amount)
 }
 
 func main() {
-	atm, bank := &Atm{}, &LostLinkBank{}
+	atm, bank := &Atm{}, &LostReplyBank{}
 	withdraw(atm, bank, 200)
-	if atm.dispensed != 0 || len(bank.debits) != 0 { // the failure postcondition, verbatim
+	// the failure postcondition: no cash out, and every possible debit is queued for reversal
+	if atm.dispensed != 0 || !slices.Equal(atm.reversals, bank.debits) {
 		panic("failure postcondition violated")
 	}
 }
 ```
 
 ```java
+import java.util.ArrayList;
+import java.util.List;
+
 public class FailureGuarantee {
-  static class LostLinkBank {               // the fake — the link drops at step 8
-    java.util.List<Integer> debits = new java.util.ArrayList<>();
-    void authorize(int amount) { throw new IllegalStateException("link lost"); }
+  static class LostReplyBank {              // the fake — records a debit, then the reply is lost
+    List<Integer> debits = new ArrayList<>();
+    void authorize(int amount) {
+      debits.add(amount);
+      throw new IllegalStateException("link lost");
+    }
   }
   static class Atm {
-    int dispensed = 0;
+    int dispensed = 0;                      // cash actually dispensed
+    List<Integer> reversals = new ArrayList<>();  // unconfirmed authorizations to reverse
     void dispense(int amount) { dispensed += amount; }
   }
-  static void withdraw(Atm atm, LostLinkBank bank, int amount) {  // steps 8–11
+  static void withdraw(Atm atm, LostReplyBank bank, int amount) {  // steps 8–11
     try { bank.authorize(amount); }
-    catch (IllegalStateException e) { return; }  // B1 — cancel, return the card
+    catch (IllegalStateException e) {       // B1 — outcome unknown: queue a reversal,
+      atm.reversals.add(amount);            //      dispense nothing, return the card
+      return;
+    }
     atm.dispense(amount);
-    bank.debits.add(amount);
   }
-  public static void main(String[] args) {  // run with java -ea (assertions on)
+  public static void main(String[] args) {
     Atm atm = new Atm();
-    LostLinkBank bank = new LostLinkBank();
+    LostReplyBank bank = new LostReplyBank();
     withdraw(atm, bank, 200);
-    // the failure postcondition, verbatim
-    assert atm.dispensed == 0 && bank.debits.isEmpty();
+    // the failure postcondition: no cash out, and every possible debit is queued for reversal
+    if (atm.dispensed != 0 || !atm.reversals.equals(bank.debits)) {
+      throw new AssertionError("failure postcondition violated");
+    }
   }
 }
 ```
@@ -396,99 +442,125 @@ public class FailureGuarantee {
 ```javascript
 const assert = require("node:assert");
 
-class LostLinkBank {                        // the fake — the link drops at step 8
+class LostReplyBank {                       // the fake — records a debit, then the reply is lost
   debits = [];
-  authorize(amount) { throw new Error("link lost"); }
+  authorize(amount) {
+    this.debits.push(amount);
+    throw new Error("link lost");
+  }
 }
 
 class Atm {
-  dispensed = 0;
+  dispensed = 0;                            // cash actually dispensed
+  reversals = [];                           // unconfirmed authorizations to reverse
   dispense(amount) { this.dispensed += amount; }
 }
 
 function withdraw(atm, bank, amount) {      // steps 8–11 of the basic flow
   try { bank.authorize(amount); }
-  catch { return; }                         // B1 — cancel, return the card
+  catch {                                   // B1 — outcome unknown: queue a reversal,
+    atm.reversals.push(amount);             //      dispense nothing, return the card
+    return;
+  }
   atm.dispense(amount);
-  bank.debits.push(amount);
 }
 
-const atm = new Atm(), bank = new LostLinkBank();
+const atm = new Atm(), bank = new LostReplyBank();
 withdraw(atm, bank, 200);
-// the failure postcondition, verbatim
-assert(atm.dispensed === 0 && bank.debits.length === 0);
+// the failure postcondition: no cash out, and every possible debit is queued for reversal
+assert.equal(atm.dispensed, 0);
+assert.deepEqual(atm.reversals, bank.debits);
 ```
 
 ```python
-class LostLinkBank:                         # the fake — the link drops at step 8
-  debits = []
-  def authorize(self, amount): raise ConnectionError("link lost")
+class LostReplyBank:                        # the fake — records a debit, then the reply is lost
+  def __init__(self): self.debits = []
+  def authorize(self, amount):
+    self.debits.append(amount)
+    raise ConnectionError("link lost")
 
 class Atm:
-  dispensed = 0
+  def __init__(self):
+    self.dispensed = 0                      # cash actually dispensed
+    self.reversals = []                     # unconfirmed authorizations to reverse
   def dispense(self, amount): self.dispensed += amount
 
 def withdraw(atm, bank, amount):            # steps 8–11 of the basic flow
   try: bank.authorize(amount)
-  except ConnectionError: return          # B1 — cancel, return the card
+  except ConnectionError:                   # B1 — outcome unknown: queue a reversal,
+    atm.reversals.append(amount)            #      dispense nothing, return the card
+    return
   atm.dispense(amount)
-  bank.debits.append(amount)
 
-atm, bank = Atm(), LostLinkBank()
+atm, bank = Atm(), LostReplyBank()
 withdraw(atm, bank, 200)
-assert atm.dispensed == 0 and bank.debits == []  # the failure postcondition, verbatim
+# the failure postcondition: no cash out, and every possible debit is queued for reversal
+assert atm.dispensed == 0 and atm.reversals == bank.debits
 ```
 
 ```ruby
-class LostLinkBank                          # the fake — the link drops at step 8
+class LostReplyBank                         # the fake — records a debit, then the reply is lost
   attr_reader :debits
   def initialize = @debits = []
-  def authorize(amount) = raise(IOError, "link lost")
+  def authorize(amount)
+    @debits << amount
+    raise IOError, "link lost"
+  end
 end
 
 class Atm
-  attr_reader :dispensed
-  def initialize = @dispensed = 0
+  attr_reader :dispensed, :reversals        # cash dispensed; authorizations to reverse
+  def initialize
+    @dispensed = 0
+    @reversals = []
+  end
   def dispense(amount) = @dispensed += amount
 end
 
 def withdraw(atm, bank, amount)             # steps 8–11 of the basic flow
   bank.authorize(amount)
   atm.dispense(amount)
-  bank.debits << amount
-rescue IOError                              # B1 — cancel, return the card
+rescue IOError                              # B1 — outcome unknown: queue a reversal,
+  atm.reversals << amount                   #      dispense nothing, return the card
 end
 
-atm, bank = Atm.new, LostLinkBank.new
+atm, bank = Atm.new, LostReplyBank.new
 withdraw(atm, bank, 200)
-# the failure postcondition, verbatim
-raise "postcondition violated" unless atm.dispensed == 0 && bank.debits.empty?
+# the failure postcondition: no cash out, and every possible debit is queued for reversal
+raise "postcondition violated" unless atm.dispensed == 0 && atm.reversals == bank.debits
 ```
 
 ```typescript
 import assert from "node:assert";
 
-class LostLinkBank {                        // the fake — the link drops at step 8
+class LostReplyBank {                       // the fake — records a debit, then the reply is lost
   debits: number[] = [];
-  authorize(amount: number): void { throw new Error("link lost"); }
+  authorize(amount: number): void {
+    this.debits.push(amount);
+    throw new Error("link lost");
+  }
 }
 
 class Atm {
-  dispensed = 0;
+  dispensed = 0;                            // cash actually dispensed
+  reversals: number[] = [];                 // unconfirmed authorizations to reverse
   dispense(amount: number): void { this.dispensed += amount; }
 }
 
-function withdraw(atm: Atm, bank: LostLinkBank, amount: number): void {
+function withdraw(atm: Atm, bank: LostReplyBank, amount: number): void {
   try { bank.authorize(amount); }          // steps 8–11 of the basic flow
-  catch { return; }                        // B1 — cancel, return the card
+  catch {                                  // B1 — outcome unknown: queue a reversal,
+    atm.reversals.push(amount);            //      dispense nothing, return the card
+    return;
+  }
   atm.dispense(amount);
-  bank.debits.push(amount);
 }
 
-const atm = new Atm(), bank = new LostLinkBank();
+const atm = new Atm(), bank = new LostReplyBank();
 withdraw(atm, bank, 200);
-// the failure postcondition, verbatim
-assert(atm.dispensed === 0 && bank.debits.length === 0);
+// the failure postcondition: no cash out, and every possible debit is queued for reversal
+assert.equal(atm.dispensed, 0);
+assert.deepEqual(atm.reversals, bank.debits);
 ```
 
 ### 5.3.2 From Actor Intentions to System Interactions
@@ -536,16 +608,16 @@ system at a glance — and it is cheap enough to redo daily as understanding shi
 
 **Pass 2 — The basic flow.** Pick one goal and write only its happy path: the numbered
 main success scenario, assuming everything cooperates. Resist every temptation to handle
-errors here. Output: a spine of 3–10 steps that a domain expert can read and confirm. If
-the basic flow runs past a dozen steps, your use case is probably two use cases wearing a
-trench coat — split it.
+errors here. Output: a spine of roughly 3–12 steps (the ATM flow has eleven) that a domain
+expert can read and confirm. If the basic flow runs well past a dozen steps, your use case
+is probably two use cases wearing a trench coat — split it.
 
 **Pass 3 — The alternatives.** Now walk the basic flow step by step and, at each one, ask:
-*what else could happen here?* Wrong PIN at step 4. Empty account at step 8. Empty machine
-at step 9. Dead network across steps 4–8. Each answer becomes a specific alternative
-flow, a bounded alternative flow, or behavior attached at an extension point (§5.2). This
-pass is where the use case becomes trustworthy, because it is a systematic sweep for
-failure rather than a hope that you thought of everything.
+*what else could happen here?* Wrong PIN at step 4. Too little cash in the machine at
+step 7. Empty account at step 8. Dead network across steps 4–8. Each answer becomes a specific
+alternative flow, a bounded alternative flow, or behavior attached at an extension point
+(§5.2). This pass is where the use case becomes trustworthy, because it is a systematic
+sweep for failure rather than a hope that you thought of everything.
 
 This order is not arbitrary. It moves from *breadth* (all goals) to *depth on one goal*
 (the spine) to *robustness* (every deviation) — and at each pass you have something
@@ -571,7 +643,9 @@ A use-case diagram uses a tiny visual vocabulary. **Actors** are drawn as stick 
 (or labeled boxes for non-human systems). **Use cases** are ovals labeled with a goal.
 An **association** is a plain line connecting an actor to each use case in which it
 participates.[^4] This minimal notation keeps the diagram focused on *scope and
-relationships*; the detailed flows remain in the use-case text.
+relationships*; the detailed flows remain in the use-case text. The figure below is a
+Mermaid approximation of that notation: rounded boxes stand for actors, circles for use
+cases, and the `ATM System` frame for the system boundary.
 
 ```mermaid
 flowchart LR
@@ -594,20 +668,21 @@ flowchart LR
     Employee --- UC6
     UC1 -. "«include»" .-> UC4
     UC2 -. "«include»" .-> UC4
+    UC3 -. "«include»" .-> UC4
     UC5 -. "«extend»" .-> UC1
     UC1 --- Bank
     UC2 --- Bank
 ```
 
-Read that diagram as an index, not a specification. It tells you the `Cardholder` has
-three goals (`Deposit Funds`, the third goal in §5.1.1's actor–goal list, is omitted here
-to keep the diagram readable, as is the Bank Employee's `Retrieve captured cards`), that
-`Withdraw Cash` and `Check Balance` both depend on `Authenticate Cardholder` (the dashed
-`«include»` arrows), and that `Assess Withdrawal Fee` optionally attaches to `Withdraw
-Cash` (the `«extend»` arrow). It does *not* tell you what happens on
-a wrong PIN — for that you read the text. A common and costly mistake is to encode control
-flow, loops, and conditions into the diagram with dozens of arrows; the result is an
-unreadable tangle that says less than the plain list of use cases it replaced.
+Read that diagram as an index, not a specification. It tells you three of the
+`Cardholder`'s four goals (`Deposit Funds`, the third goal in §5.1.1's actor–goal list, is
+omitted here to keep the diagram readable, as is the Bank Employee's `Retrieve captured
+cards`), that `Withdraw Cash`, `Check Balance`, and `Change PIN` all depend on
+`Authenticate Cardholder` (the dashed `«include»` arrows), and that `Assess Withdrawal Fee`
+conditionally attaches to `Withdraw Cash` (the `«extend»` arrow). It does *not* tell you
+what happens on a wrong PIN — for that you read the text. A common and costly mistake is to
+encode control flow, loops, and conditions into the diagram with dozens of arrows; the
+result is an unreadable tangle that says less than the plain list of use cases it replaced.
 
 > **Pitfall.** A use-case diagram is not a flowchart and not a data-flow diagram. If your
 > diagram has arrows showing the *order* steps happen in, you are misusing the notation.
@@ -642,13 +717,13 @@ use cases invoke. When use case A `«include»`s use case B, it means "at this p
 performs all of B, then continues."[^4] It is textual composition across use-case boundaries —
 the same idea as calling a shared function, raised to the level of requirements.
 
-Use `«include»` when several use cases share the same stretch of behavior. Both
-`Withdraw Cash` and `Check Balance` begin by authenticating the cardholder; rather than
-copy the PIN-entry-and-validation steps into each, you extract them into an
-`Authenticate Cardholder` use case and have both includers invoke it:
+Use `«include»` when several use cases share the same stretch of behavior.
+`Withdraw Cash`, `Check Balance`, and `Change PIN` all begin by authenticating the
+cardholder; rather than copy the PIN-entry-and-validation steps into each, you extract
+them into an `Authenticate Cardholder` use case and have all three includers invoke it:
 
 - In *Withdraw Cash*, steps 2–4 become: "**Include** *Authenticate Cardholder*."
-- In *Check Balance*, the same line appears.
+- In *Check Balance* and *Change PIN*, the same line appears.
 
 Now the authentication rules — retry limits, card capture, lockout — live in exactly one
 place. Change them once and every including use case inherits the change. The tell-tale
@@ -659,15 +734,15 @@ runs every time the base one reaches that point; inclusion is not optional.
 ### 5.5.3 Extensions of Use Cases «extend»
 
 An **extend** relationship is the mirror image of include. Where include is
-*mandatory behavior pulled out of* a base use case, extend is *optional behavior added
+*mandatory behavior pulled out of* a base use case, extend is *conditional behavior added
 onto* one — and the base use case does not know its extender exists. When use
 case E `«extend»`s use case A at extension point P, it means "*if* E's condition holds when
 A reaches point P, then E's steps run; otherwise A proceeds unchanged."[^4] The base flow is
-complete and sensible on its own; the extension is an optional overlay.
+complete and sensible on its own; the extension is a conditional overlay.
 
-This is the `AmountConfirmed` extension point from §5.2.2. `Withdraw Cash` is a
+This is the `AmountEntered` extension point from §5.2.2. `Withdraw Cash` is a
 complete, correct use case with no fee logic in it at all. The *Assess Withdrawal Fee*
-use case extends it at `AmountConfirmed`, contributing its steps only when the card is
+use case extends it at `AmountEntered`, contributing its steps only when the card is
 out-of-network. If tomorrow the bank drops all fees, you delete one extending use case and
 never touch `Withdraw Cash`.
 
@@ -685,7 +760,7 @@ add-on you would like to keep separable, use `«extend»`. Choosing correctly ke
 common cases readable and your rare cases out of the way.
 
 > **Principle.** Reach for a relationship only to remove real duplication or to isolate
-> genuinely optional behavior — never for its own sake. Three well-chosen `«include»`s
+> genuinely conditional behavior — never for its own sake. Three well-chosen `«include»`s
 > can clarify a system; twenty speculative ones bury it. If a relationship does not save
 > you from maintaining the same steps in two places, delete it and inline the steps.
 

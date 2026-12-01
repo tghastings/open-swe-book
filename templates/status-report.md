@@ -1,11 +1,12 @@
-# Status Report <1 | 2> — <Team / Project Name>
+# Status Report [1 | 2] — [Team / Project Name]
 
 > **How to use this template.** Copy this file into your repository (for example,
 > `docs/status-1.md`), delete these instruction blockquotes, and fill in every _italic
 > prompt_. Use **Report 1** for the *skeletal system* / walking skeleton
-> ([Appendix A, §A.3](../chapters/appendix-a-team-project/)) and **Report 2** for
-> the *viable system* / MVP ([§A.4](../chapters/appendix-a-team-project/)). Be
-> honest: graders reward a clear-eyed status over an optimistic one.
+> ([Appendix A, §A.3](../chapters/appendix-a-team-project/#a3-skeletal-system-status-report-1))
+> and **Report 2** for the *viable system* / MVP
+> ([§A.4](../chapters/appendix-a-team-project/#a4-viable-system-status-report-2)). Be honest:
+> graders reward a clear-eyed status over an optimistic one.
 
 | Field | Value |
 |-------|-------|
@@ -60,8 +61,9 @@ _How the team worked this period (Chapter 2)._
 _See Chapters 9–10._
 
 - **CI status:** _passing? link to the pipeline_
-- **Tests:** _how many, what kind (unit / integration / end-to-end)_
-- **Coverage:** _target and current number_ (Report 1: at least one real end-to-end test)
+- **Tests:** _how many, what kind (unit / integration / end-to-end)_ (Report 1: at least
+  one real end-to-end test)
+- **Coverage:** _target and current number_
 
 ## 6. Metrics so far (Report 2)
 

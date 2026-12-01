@@ -5,9 +5,13 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 
 async function fetchAppointments(baseUrl: string): Promise<Buffer | never[]> {
-  const resp = await fetch(baseUrl + "/appointments");
-  if (!resp.ok) return [];               // fallback: empty schedule, not a crash
-  return Buffer.from(await resp.arrayBuffer());
+  try {
+    const resp = await fetch(baseUrl + "/appointments");
+    if (!resp.ok) return [];             // error status: empty schedule, not a crash
+    return Buffer.from(await resp.arrayBuffer());
+  } catch {
+    return [];                           // no connection: same fallback
+  }
 }
 
 const stub = http.createServer((req, res) => res.writeHead(500).end());

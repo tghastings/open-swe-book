@@ -29,7 +29,7 @@ Throughout, we reuse the **clinic scheduling app** from Chapters 1 and 3.
    > **Junior dev:** "Yeah, that sounds about right, half a day."
 
    Identify the cognitive bias at work, explain how Planning Poker's *private,
-   simultaneous* voting (§4.3.1) would have prevented it, and describe what the junior dev
+   simultaneous* voting (§4.3.1) guards against it, and describe what the junior dev
    *should* have done differently.
 
 ## Estimation and forecasting
@@ -45,9 +45,9 @@ Throughout, we reuse the **clinic scheduling app** from Chapters 1 and 3.
    b. Forecast the number of sprints remaining (round up) and the calendar weeks.
    c. Give an *optimistic* and a *pessimistic* forecast using the fastest and slowest of
       the four sprints, and state the completion range you would tell a sponsor.
-   d. Mid-Sprint-5, the sponsor adds 30 points of new "must-have" work. Redo the
-      most-likely forecast. In one sentence, explain what this shows about fixed-scope
-      promises.
+   d. Mid-Sprint-5, before any Sprint 5 story is done, the sponsor adds 30 points of new
+      "must-have" work. Redo the forecast from part (b). In one sentence, explain what this
+      shows about fixed-scope promises.
 
 5. **[analysis]** At sprint's end, a 13-point story is "almost finished — just needs
    testing." Your teammate argues it should count as, say, 11 points toward velocity since
@@ -81,8 +81,8 @@ Throughout, we reuse the **clinic scheduling app** from Chapters 1 and 3.
    - Waitlist with automatic promotion when a slot opens
    - Multi-language interface
 
-   Then explain why keeping *Musts* to roughly 60% of the effort (§4.4.1) protects your
-   release date — what specifically goes wrong if 95% of the work is "Must"?
+   Then explain why keeping *Musts* to no more than about 60% of the effort (§4.4.1) protects
+   your release date — what specifically goes wrong if 95% of the work is "Must"?
 
 8. **[analysis]** Rank these features by **value ÷ cost** and give the build order. Show
    the ratio for each.

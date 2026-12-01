@@ -32,8 +32,8 @@ reason.
    response explaining what the tool would catch, what it would miss, and why review and
    analysis are complementary rather than substitutes.
 
-7. **[analysis]** Your team's static analyzer has 95% recall but a 55% false-positive rate;
-   developers have started dismissing its warnings without reading them. Explain, using
+7. **[analysis]** Your team's static analyzer has 95% recall, but 55% of its warnings are false
+   alarms; developers have started dismissing its warnings without reading them. Explain, using
    precision/recall, why the *high recall* is now worthless in practice, and describe two
    concrete changes you would make to restore the team's trust in the tool. Would you accept
    *lower recall* to get there? Justify it.
@@ -178,8 +178,8 @@ reason.
     breaks out. As the moderator, what rule is being violated, what do you say, and where does
     that redesign work properly belong? Explain *why* the meeting protects this boundary.
 
-11. **[analysis]** The §9.2.2 case study found that raising the preparation rate above ~1,000
-    lines/hour cut defect yield from ~8 to ~2 per thousand lines. A manager reads this as "great
-    news — the faster reviews find fewer problems, so the code must be getting cleaner." Explain
-    why this interpretation is exactly backwards, and describe the one metric you would add to
-    the team's dashboard to expose the real story.
+11. **[analysis]** In the illustrative §9.2.2 case study, defect yield fell from ~8 to ~2 per
+    thousand lines once the preparation rate rose above ~1,000 lines/hour. A manager reads this
+    as "great news — the faster reviews find fewer problems, so the code must be getting
+    cleaner." Explain why this interpretation is exactly backwards, and describe the one metric
+    you would add to the team's dashboard to expose the real story.

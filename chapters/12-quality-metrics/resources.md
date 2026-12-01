@@ -1,8 +1,9 @@
 # Chapter 12 — Open Resources
 
-Free, open-licensed, or freely accessible materials that reinforce this chapter. Types: 📘 open
+Free or openly accessible materials that reinforce this chapter. Types: 📘 open
 text · 🎓 course · 📄 primary source / standard · 🎥 video. Licenses vary and are noted where
-known; linked resources remain under their own terms.
+known; linked resources remain under their own terms. A few cited sources need a library
+or a purchase, and each of those entries says so.
 
 ## Statistics foundations (§§12.6–12.9)
 
@@ -32,8 +33,9 @@ known; linked resources remain under their own terms.
   goal-first framing of measurement.
 - 📄 **Goodhart — "Problems of Monetary Management: The U.K. Experience" (1975)** —
   [link.springer.com](https://link.springer.com/chapter/10.1007/978-1-349-17295-5_4).
-  The origin of Goodhart's Law (§12.1.2), reprinted in *Monetary Theory and Practice*
-  (Palgrave, 1984). The chapter is paywalled; the popular phrasing — "when a measure
+  The origin of Goodhart's Law (§12.1.2), first published in the Reserve Bank of
+  Australia's *Papers in Monetary Economics* and reprinted in *Monetary Theory and Practice*
+  (Macmillan, 1984, pp. 91–121). The chapter is paywalled; the popular phrasing — "when a measure
   becomes a target, it ceases to be a good measure" — is Marilyn Strathern's, from
   "'Improving Ratings'" (*European Review*, 1997), also paywalled but widely summarized.
 - 📄 **Reichheld — "The One Number You Need to Grow"** (*Harvard Business Review*,
@@ -57,9 +59,10 @@ known; linked resources remain under their own terms.
 - 📄 **DORA — DevOps Research and Assessment metrics** — [dora.dev](https://dora.dev/).
   The five delivery metrics — throughput (change lead time, deployment frequency,
   failed-deployment recovery time) and instability (change fail rate, deployment rework
-  rate; the "four keys" until 2024) — and the annual *State of DevOps* reports. An excellent,
-  evidence-based example of goal-directed, hard-to-game operational metrics (§12.2,
-  §12.5). Reports free to read.
+  rate; the "four keys" until 2024) — and the annual *State of DevOps* reports. An
+  evidence-based example of goal-directed operational metrics paired so that gaming one
+  tends to show in another (§12.2.3); the guide's "Common pitfalls" section warns against
+  using them as targets. Reports free to read.
 - 📄 **ISO/IEC 25010 — Systems and software Quality Requirements and Evaluation
   (SQuaRE): Product quality model** —
   [iso25000.com/en/iso-25000-standards/iso-25010](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010).

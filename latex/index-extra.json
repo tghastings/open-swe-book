@@ -128,7 +128,7 @@
   ["for Claude Code, or the tool-neutral", "CLAUDE.md"],
   ["formalized as an open specification", "AGENTS.md"],
   ["Anthropic's Claude Code guide", "Claude Code"],
-  ["OpenAI's Codex guide says nothing", "Codex (OpenAI)"],
+  ["OpenAI's Codex", "Codex (OpenAI)"],
   ["The bdfinst", "agentic-dev-team (bdfinst)"]
  ],
 

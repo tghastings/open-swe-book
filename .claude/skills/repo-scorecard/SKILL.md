@@ -23,19 +23,25 @@ Install the book's SDLC practices into a project's agent-instructions file, so t
 are in context for every future session rather than living in a book nobody re-reads.
 
 The default target is **`AGENTS.md`** — the open, tool-neutral convention
-(<https://agents.md/>) that Claude Code, Cursor, Copilot, Codex, Gemini CLI, Aider and
-others read, and the practice Chapter 13 recommends. Nothing about the output is
-vendor-specific; it is Markdown stating the book's principles.
+(<https://agents.md/>) and the practice Chapter 13 recommends. As of November 2026, Codex,
+Cursor (now Grok Build), and Copilot's agent features read it directly, Claude Code reads
+it when the project has no `CLAUDE.md`, and Gemini CLI and Aider read it once a setting
+names it (`context.fileName` in `.gemini/settings.json`, `read:` in `.aider.conf.yml`).
+Nothing about the output is vendor-specific; it is Markdown stating the book's principles.
 
 For a tool that reads only its own filename, either target it directly
 (`--file CLAUDE.md`, `--file GEMINI.md`, `--file .github/copilot-instructions.md`) or keep
-`AGENTS.md` as the single source and add a redirect stub with `--pointer`. Prefer the
-pointer: two full copies drift, a one-line redirect cannot.
+`AGENTS.md` as the single source and add a one-line import with `--pointer`. The pointer
+file holds the line `@AGENTS.md`, which Claude Code (in `CLAUDE.md`) and Gemini CLI (in
+`GEMINI.md`) expand into the real instructions. A prose link would load nothing. A project
+that already has a `CLAUDE.md` needs the pointer as well, because Claude Code then reads
+`CLAUDE.md` only, and `--pointer CLAUDE.md` appends the import to the existing file.
+Prefer the pointer: two full copies drift, a one-line import cannot.
 
 ```bash
 python3 <skill-dir>/adopt-principles.py /path/to/project        # merge into AGENTS.md
 python3 <skill-dir>/adopt-principles.py . --file CLAUDE.md      # any other target
-python3 <skill-dir>/adopt-principles.py . --pointer CLAUDE.md   # + redirect stub
+python3 <skill-dir>/adopt-principles.py . --pointer CLAUDE.md   # + @AGENTS.md import
 python3 <skill-dir>/adopt-principles.py . --dry-run             # report, write nothing
 python3 <skill-dir>/adopt-principles.py . --print               # stdout only
 ```
@@ -190,7 +196,7 @@ A finding ships only if it survives all three passes.
 
 **Pass 3 — Actionability.** Name the edit and the teacher. "Testing is weak" fails.
 "`auth.py` has no test for the expired-token path — add a case asserting 401, and see
-§10.2 on choosing oracles" passes. Every finding cites a book section; if you cannot find
+§10.1.4 on choosing oracles" passes. Every finding cites a book section; if you cannot find
 one, the finding probably belongs to a different area, or does not belong in the book's
 frame at all.
 
@@ -292,7 +298,7 @@ genuine strengths named will trust the criticism.
 **Why it matters:** A red test that cannot block a merge is a notification, not a gate —
 the failure reaches main anyway.
 **Do this:** Remove `continue-on-error`, then require the check in branch protection.
-**Book:** §14.3 (deployment pipeline), §10.1 (what a test is for)
+**Book:** §14.2 (CI pipelines), §10.1 (what a test is for)
 **Effort:** S
 
 ## Considered and dropped

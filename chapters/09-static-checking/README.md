@@ -99,8 +99,8 @@ different question entirely: *did the architecture actually deliver what we hope
 reality diverge from the design? Which assumptions held and which broke? A retrospective
 review is about *learning* rather than blame, both to guide the next iteration of this
 system and to make the *team* better at designing. The Therac-25 disaster from Chapter 1 is,
-among other things, a story of a team that never conducted an honest retrospective on its own
-assumptions about software reliability.[^1]
+among other things, a story of a manufacturer that kept its assumptions about software
+reliability through repeated incidents.[^1]
 
 ```mermaid
 flowchart TD
@@ -134,8 +134,9 @@ from someone "taking a look" is that it is repeatable and its effectiveness can 
 
 ### 9.2.1 The Phases of a Traditional Inspection
 
-A traditional inspection moves through six phases.[^4] The discipline is in *not skipping any of
-them*, because each guards against a specific way that informal review fails.
+A traditional inspection moves through six phases.[^4] The discipline is in *not skipping
+them* (the overview, phase 2 below, is the one exception), because each guards against a
+specific way that informal review fails.
 
 ```mermaid
 flowchart TD
@@ -198,9 +199,10 @@ whether the process is healthy — and the numbers are often surprising.
 > to 2 per thousand. The defects did not vanish; the reviewers simply moved too fast to see
 > them. Armed with this data, the team sets a policy: no inspection meeting proceeds unless
 > every reviewer's preparation rate was under 500 lines per hour. Their post-release defect
-> rate on inspected modules drops by half.
+> rate on inspected modules drops by half, and the slower pace is the likeliest reason.
 
-The lesson generalizes. A too-high preparation or review rate means reviewers are skimming,
+The lesson generalizes. As a working rule, a too-high preparation or review rate means
+reviewers are skimming,
 and a suspiciously *low* defect count is then bad news, not good — it usually means the
 review was shallow, not that the code was clean.[^5] By recording review rates, defect densities,
 and where in the lifecycle each defect was found, a team can answer questions that opinion
@@ -245,8 +247,8 @@ escape.
 ## 9.3 Code Reviews: Check Intent and Trust
 
 Full Fagan inspection is heavyweight, and most teams do not inspect every change that way —
-the cost is justified only for the riskiest material. What virtually every professional team
-*does* do, on nearly every change, is a lighter-weight **code review**: before a change is
+the cost is usually justified only for the riskiest material. What most professional teams
+*do* practice on nearly every change is a lighter-weight **code review**: before a change is
 merged, at least one engineer other than the author reads it and must approve it. This is one
 of the most widely practiced static-checking techniques in the industry, and it is the daily
 face of everything the inspection literature discovered.[^8]
@@ -331,8 +333,8 @@ Human review is expensive and imperfect at mechanical checks — people are bad 
 noticing that *every* code path closes a file handle, but computers are excellent at it.
 **Automated static analysis** is the use of tools that examine source code (or compiled
 artifacts) *without running it* and report likely defects, style violations, or dangerous
-patterns. These tools run in seconds on every change, never get tired, and never skip the
-boring parts — which is why they complement human review rather than competing with it.
+patterns. These tools usually run in seconds on every change, never get tired, and never skip
+the boring parts — which is why they complement human review rather than competing with it.
 Let the machine catch the mechanical faults so the humans can spend their attention on
 intent and design.
 
@@ -345,9 +347,10 @@ different question. It helps to know the categories so you can assemble the righ
   don't add a number to a string, call a method that doesn't exist, or pass an argument of the
   wrong type. In statically typed languages (Java, Rust, Go) the compiler *is* a type checker,
   and it rejects whole classes of defect before the program ever runs. Bolt-on type checkers
-  bring the same guarantees to dynamically typed languages — for example, gradual type checkers
-  for Python and JavaScript-family code. A type error caught at compile time is a failure that
-  can never reach a user. Here a price arrives as a string and flows into arithmetic:
+  bring much of that protection to dynamically typed languages — for example, gradual
+  type checkers for Python and JavaScript-family code — by checking what is annotated or
+  inferred and trusting the rest. A type error caught at compile time is a failure that can
+  never reach a user. Here a price arrives as a string and flows into arithmetic:
 
   ```generic
   function line_total(price, quantity)
@@ -389,7 +392,7 @@ different question. It helps to know the categories so you can assemble the righ
       System.out.println(total);  // never runs: javac rejects the call
     }
   }
-  // javac: argument mismatch; String cannot be converted to double
+  // javac: incompatible types: String cannot be converted to double
   ```
 
   ```javascript
@@ -430,7 +433,8 @@ different question. It helps to know the categories so you can assemble the righ
 
   price = "9.99"              # read from a CSV row, still a string
   total = line_total(price, 3)
-  puts total                  # untyped Ruby prints 9.999.999.99, no crash
+  puts total                  # untyped Ruby (no Sorbet lines) prints 9.999.999.99, no crash
+  # with sorbet-runtime loaded, the sig raises TypeError at the call instead
   # srb tc: Expected `Float` but found `String("9.99")` for argument `price`
   ```
 
@@ -453,6 +457,13 @@ different question. It helps to know the categories so you can assemble the righ
   true. Individually minor, these findings keep a codebase consistent and readable, and they
   catch the occasional real bug hiding as a typo. Linters are the cheapest static analysis to
   adopt and usually the first a team turns on.
+- **Formatters** go one step further on style: instead of reporting layout problems, they
+  rewrite the file into one canonical layout of indentation, line breaks, and spacing.
+  `gofmt` ships with Go, and Prettier, Black, and google-java-format do the same job for
+  other languages. A team that formats every change stops debating layout in review, and its
+  diffs show real edits rather than whitespace churn that can manufacture merge conflicts
+  (§8.5.4). In CI a formatter usually runs in check mode (`prettier --check`, or `gofmt -l`
+  with a step that fails when it lists a file), failing any change whose layout has drifted.
 - **Data-flow analyzers** trace how values move through a program to find defects that span
   multiple lines: a variable used before it is assigned, a resource opened on one path but not
   closed on another, a value that can be null reaching a dereference, tainted user input
@@ -566,7 +577,8 @@ different question. It helps to know the categories so you can assemble the righ
     out.close
     path
   end
-  # rubocop: C: Style/AutoResourceCleanup: Use the block version of File.open.
+  # rubocop --only Style/AutoResourceCleanup (off by default as of RuboCop 1.93):
+  #   C: Style/AutoResourceCleanup: Use the block version of File.open.
   ```
 
   ```typescript
@@ -647,16 +659,24 @@ once. Make a tool more aggressive so it catches more real bugs (higher recall) a
 also flag more innocent code (lower precision). Tune it to only report what it is sure about
 (higher precision) and it will stay silent about defects it can't prove (lower recall).
 
+Watch one term that tool vendors and practitioners use loosely. Read off the matrix, the
+**false-positive rate** is $FP/(FP + TN)$: the share of *defect-free* code the tool wrongly
+flags. When people say a checker "has a 30% false-positive rate," though, they usually mean
+that 30% of its *warnings* are false alarms, $FP/(FP + TP)$, which is $1 - \text{precision}$
+(statisticians call it the **false discovery rate**). The second number is the one a
+developer feels, because it describes the warnings they actually read.
+
 Why does this trade-off decide whether a tool succeeds in practice? Because **false positives
 have a human cost that compounds**. If a tool floods reviewers with false alarms, people stop
 reading its output — and once ignored, it also misses the *real* defects buried in the noise.
-A checker with 90% recall is worthless if its 60% false-positive rate trains the whole team to
-click "dismiss" reflexively. This is why practical static-analysis tools often deliberately
-sacrifice recall for precision: a tool that reports *fewer* defects but is *right* almost every
-time earns the team's trust and gets acted upon, while a "thorough" tool that is frequently
-wrong gets turned off. Google's experience with static analysis is explicit about this — they
-target a false-positive rate low enough (roughly one in ten or better) that developers treat
-warnings as worth fixing rather than as noise.[^11]
+A checker with 90% recall is worth little if 60% of its warnings are false alarms and the team
+learns to click "dismiss" reflexively. This is why practical static-analysis tools often
+deliberately sacrifice recall for precision: a tool that reports *fewer* defects but is
+*right* almost every time earns the team's trust and gets acted upon, while a "thorough" tool that is frequently
+wrong gets turned off. Google's experience with static analysis is explicit about this. They
+count an "effective false positive" whenever developers take no action on a reported issue,
+and they allow checks shown in code review at most about one in ten of those, so that
+developers treat warnings as worth fixing rather than as noise.[^11]
 
 > **Principle.** For a static analyzer, *trust is the scarce resource*. A tool the team
 > trusts gets acted upon; a tool the team distrusts gets suppressed, and then even its

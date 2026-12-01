@@ -2,7 +2,7 @@
 [book]
 title = "Software Engineering: Standing on the Shoulders of Giants"
 description = "A living, open body of knowledge for software engineering: process, requirements, design, quality, metrics, AI, delivery, and evolution."
-authors = ["Thomas Hastings and the open contributors of this repository"]
+authors = ["Thomas Hastings"]
 language = "en"
 # Use the repository root as the source so chapters/ and curriculum/ resolve directly.
 src = "."
@@ -29,11 +29,17 @@ level = 1
 [output.html.search]
 enable = true
 
-# Optional: enable if you add MathJax-style equations in Chapter 10.
 [output.html.playground]
 editable = false
 
 [preprocessor]
+
+# Rewrites $...$ / $$...$$ math for MathJax and gives footnote ids a per-file
+# prefix (unique in print.html). HTML only; the LaTeX build reads the source.
+[preprocessor.swebook]
+command = "python3 tools/mdbook-preprocess.py"
+renderers = ["html"]
+before = ["mermaid"]
 
 [preprocessor.mermaid]
 command = "mdbook-mermaid"

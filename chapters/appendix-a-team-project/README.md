@@ -65,7 +65,10 @@ does not.
 
 **Roles.** A team of four or five does not need a rigid hierarchy, but it does need
 *ownership* so that every important responsibility has exactly one name attached to it. A
-lightweight set of roles that maps onto the process in Chapter 2:
+lightweight set of roles that maps onto the process in Chapter 2 (these are project roles,
+separate from Scrum's three *accountabilities* in
+[§2.2.2](../02-software-development-processes/#222-scrum-accountabilities); a Scrum team
+can hold both):
 
 - A **coordinator** (or Scrum-style facilitator) who runs standups, keeps the board
   honest, and unblocks people. It is a servant job that rotates well, not a boss.
@@ -119,7 +122,7 @@ Uneven *contribution* is the harder problem, and every team hits some version of
 with it early, factually, and kindly. When someone is behind, the first assumption should
 be a fixable cause — they are blocked, over-committed in another course, or unclear on the
 task — not a character flaw. Make work *visible* (a board where every task has an owner and
-a status makes contribution impossible to fake or to overlook), so that "who is doing what"
+a status makes contribution hard to fake or to overlook), so that "who is doing what"
 is a matter of record rather than resentment. If a genuine imbalance persists after you
 have raised it directly, escalate to your instructor *early* rather than absorbing it into
 a bitter final week. Most course rubrics — including the final report in this appendix —
@@ -139,7 +142,7 @@ later*. Understanding that shape will help you plan your semester.
 For the first four weeks the tracks move in lockstep, because that is when a mistake is
 cheapest to correct and when you most need the theory to steer the project. In week 1 you
 form teams alongside Chapter 1. In week 2 you choose a process and stand up your
-repository and board alongside Chapter 2. In week 3 you write your **proposal** while
+repository and board alongside Chapters 2 and 8. In week 3 you write your **proposal** while
 Chapter 3 teaches user requirements, so the requirements you write are the *real* ones for
 *your* system, not exercises. In week 4 you build and estimate a backlog while Chapter 4
 teaches analysis and prioritization. The lecture on Monday is the technique; the project on
@@ -147,8 +150,9 @@ Friday is the practice. Learning and doing reinforce each other while the stakes
 
 After the requirements are stable, the coupling loosens on purpose. The concepts track
 keeps advancing on its own schedule — design and patterns (Chapters 6–7), static checking
-and testing (Chapters 9–10), metrics (Chapter 12) — while your team iterates at whatever
-cadence fits your process and your lives. You will pull each concept into the project as
+and testing (Chapters 9–10), security (Chapter 11), metrics (Chapter 12), maintenance
+(Chapter 15) — while your team iterates at whatever cadence fits your process and your
+lives. You will pull each concept into the project as
 you need it rather than exactly the week it is lectured, which is how real engineering
 works: you learn a technique when a problem demands it. The **status reports** in weeks 7
 and 11 are the checkpoints that keep the loosely-coupled tracks from drifting too far
@@ -163,23 +167,29 @@ overlays these same four milestones on a two-week rhythm.
 ```mermaid
 gantt
     title Team project across ~15 weeks (deliverables in bold)
-    dateFormat  X
-    axisFormat  W%d
+    dateFormat  YYYY-MM-DD
+    axisFormat  W%-U
+    tickInterval 1week
     section Concepts (tightly coupled)
-    Ch.1 Intro / teams        :done, 0, 1
-    Ch.2 Process              :done, 1, 1
-    Ch.3 Requirements         :active, 2, 1
-    Ch.4 Analysis / estimate  :3, 1
+    Ch.1 Intro / teams        :done, 2023-01-01, 7d
+    Ch.2 Process              :done, 2023-01-08, 7d
+    Ch.8 Version control      :done, 2023-01-08, 7d
+    Ch.3 Requirements         :active, 2023-01-15, 7d
+    Ch.4 Analysis / estimate  :2023-01-22, 7d
     section Concepts (loosely coupled)
-    Ch.5 Use cases            :4, 1
-    Ch.6-7 Design & patterns  :5, 2
-    Ch.9-10 Checking & testing :8, 3
-    Ch.12 Metrics             :11, 2
+    Ch.5 Use cases            :2023-01-29, 7d
+    Ch.6-7 Design & patterns  :2023-02-05, 14d
+    Midterm                   :2023-02-19, 7d
+    Ch.9-10 Checking & testing :2023-02-26, 21d
+    Ch.11 Security            :2023-03-19, 7d
+    Ch.12 Metrics             :2023-03-26, 7d
+    Ch.15 Maintenance         :2023-04-02, 7d
+    Ch.13-14 AI and delivery (woven in) :2023-01-08, 91d
     section Project deliverables
-    Proposal (A.2)            :milestone, crit, 3, 0
-    Skeletal — Status 1 (A.3) :milestone, crit, 7, 0
-    Viable — Status 2 (A.4)   :milestone, crit, 11, 0
-    Final report + demo (A.5) :milestone, crit, 14, 0
+    Proposal (A.2)            :milestone, crit, 2023-01-20, 0d
+    Skeletal — Status 1 (A.3) :milestone, crit, 2023-02-17, 0d
+    Viable — Status 2 (A.4)   :milestone, crit, 2023-03-17, 0d
+    Final report + demo (A.5) :milestone, crit, 2023-04-07, 0d
 ```
 
 ## A.2 Project Proposal
@@ -324,9 +334,9 @@ discipline. It should cover:
 How it is assessed: rubrics vary, but a strong report is judged on the **quality of the
 shipped system** (does it work, for a real user?), the **engineering evidence** (are the
 requirements, architecture, tests, and metrics real and coherent, or decorative?), and the
-**honesty and depth of reflection** (do you understand *why* things went as they did?). A
-modest system reported on with rigor and insight routinely outscores an ambitious one
-reported on with hand-waving. Use the
+**honesty and depth of reflection** (do you understand *why* things went as they did?).
+Under a rubric like that, a modest system reported on with rigor and insight usually
+outscores an ambitious one reported on with hand-waving. Use the
 [final report template](../../templates/final-report.md) as your structure.
 
 > **Tip.** Write the retrospective for the *next* team — yourselves in a future course, or
@@ -355,11 +365,14 @@ than retrofitted in week 14. It works just as well on a project already underway
 tailors itself — it fills in your actual test and lint commands and flags practices it did
 not find, so the block reads as a backlog rather than a fiction.
 
-`AGENTS.md` is a **tool-neutral convention** (<https://agents.md/>): the same file is read
-by Claude Code, Cursor, Copilot, Codex, Gemini CLI, and others, so your team is not locked
-to whichever assistant you started with. If a tool insists on its own filename, keep
-`AGENTS.md` as the single source of truth and leave a one-line file pointing at it —
-two full copies drift apart within a sprint; a redirect cannot.
+`AGENTS.md` is a **tool-neutral convention** (<https://agents.md/>): as of November 2026
+the same file is read directly by Codex, Cursor (now Grok Build), Copilot's agent features,
+and others, by Claude Code when the repository has no `CLAUDE.md`, and by Gemini CLI once
+a setting names it, so your team is not locked to whichever assistant you started with. If
+a tool insists on its own filename, keep `AGENTS.md` as the single source of truth and
+leave a one-line file that imports it: for Claude Code or Gemini CLI, a `CLAUDE.md` or
+`GEMINI.md` containing the single line `@AGENTS.md`. A sentence that only points at
+`AGENTS.md` loads nothing. Two full copies drift apart within a sprint; an import cannot.
 
 **Score** then audits what the repository actually does, reporting a letter grade per area
 with specific findings. A grade you cannot trace to a chapter is not worth much; every
@@ -368,8 +381,9 @@ finding cites the section that teaches the fix.
 You will find both under `.claude/skills/repo-scorecard/` in the
 [book's repository](https://github.com/tghastings/open-swe-book), with setup instructions
 in that repository's `AGENTS.md`. Copy the folder into your own project, then ask your
-agent to set the project up with the book's principles, or to score the repository. It is
-plain Python and runs offline; nothing is uploaded.
+agent to set the project up with the book's principles, or to score the repository. The
+scripts are plain Python, run offline, and upload nothing, but the agent running them sends
+what it reads to its own model provider, as any coding agent does.
 
 > **Principle.** Adopt sets the standard; score measures against it. Writing the practices
 > down before you need them is what makes the later grade meaningful — a team that agrees

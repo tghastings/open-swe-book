@@ -1,12 +1,12 @@
-# Individual Write-up — <Your Name>
+# Individual Write-up — [Your Name]
 
 > **How to use this template.** Copy this file, delete these instruction blockquotes, and
 > fill in every _italic prompt_. This is an **individual** deliverable: write it alone, in
 > your own voice, without coordinating the content with teammates. It complements the
 > team's [final report](final-report.md) (see
-> [Appendix A, §A.5](../chapters/appendix-a-team-project/)). Graders reward **honesty over
-> polish** — a clear-eyed account of what went wrong teaches more, and scores better, than
-> a varnished one. One to three pages.
+> [Appendix A, §A.5](../chapters/appendix-a-team-project/#a5-comprehensive-final-report)).
+> Graders reward **honesty over polish** — a clear-eyed account of what went wrong teaches
+> more, and scores better, than a varnished one. One to three pages.
 
 | Field | Value |
 |-------|-------|

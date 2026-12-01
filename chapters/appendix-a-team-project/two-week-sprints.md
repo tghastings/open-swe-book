@@ -81,25 +81,33 @@ skeletal-system checkpoint (§A.3); the end of Sprint 2 should look like the via
 
 ```mermaid
 gantt
-    title A 16-week semester on two-week sprints
-    dateFormat  X
-    axisFormat  W%d
+    title A 16-week semester on two-week sprints (Variant B)
+    dateFormat  YYYY-MM-DD
+    axisFormat  W%-U
+    tickInterval 1week
     section Onboarding
-    Sprint 0-0 pitches        :done, 2, 1
-    Sprint 0-1 swap and selection :done, 3, 1
-    Sprint 0-2 stories and UI :4, 1
-    Sprint 0-3 deploy         :5, 1
+    Sprint 0-0 pitches            :2023-01-15, 7d
+    Sprint 0-1 swap and selection :2023-01-22, 7d
+    Sprint 0-2 stories and UI     :2023-01-29, 7d
+    Sprint 0-3 deploy             :2023-02-05, 7d
     section Building
-    Sprint one (CI, tests, deploy)   :6, 2
-    Sprint two (add CD)              :8, 2
-    Sprint three (lint, dep scans)   :10, 2
-    Sprint four (fix all, ship)      :12, 2
+    Sprint one (CI, tests, deploy) :2023-02-12, 14d
+    Sprint two (add CD)            :2023-02-26, 21d
+    Sprint three (lint, dep scans) :2023-03-19, 14d
+    Sprint four (pay debt, ship)   :2023-04-02, 14d
+    Final presentations            :2023-04-16, 7d
+    section Calendar
+    Test 1                  :2023-02-19, 7d
+    Spring break            :2023-03-05, 7d
+    Test 2                  :2023-04-09, 7d
     section Milestones
-    Skeletal (A.3)          :milestone, crit, 6, 0
-    Viable / MVP (A.4)      :milestone, crit, 10, 0
-    Final report and demo (A.5) :milestone, crit, 14, 0
+    Skeletal (A.3)              :milestone, crit, 2023-02-11, 0d
+    Viable / MVP (A.4)          :milestone, crit, 2023-03-18, 0d
+    Final report and demo (A.5) :milestone, crit, 2023-04-22, 0d
 ```
 
+The chart follows the Variant B schedule in the
+[course plans](../../curriculum/course-plan.md#variant-b-16-week-semester-on-two-week-sprints).
 The exact weeks flex with a given calendar (breaks, exams); what does not flex is the
 *order* and the rule that every build sprint ends with a demo of deployed software.
 
@@ -110,7 +118,7 @@ The exact weeks flex with a given calendar (breaks, exams); what does not flex i
 | **0-0** | **Idea pitches — customer hat.** Every member pitches at least one project idea in Shape Up pitch form: problem, appetite, rough solution, rabbit holes, no-gos.[^4] You are writing the pitch **another team will build**; you will be its customer. | [§2.8](../02-software-development-processes/#28-shape-up-fixed-time-variable-scope) on pitches and appetite | Each [idea pitch](../../templates/idea-pitch.md) names a real, reachable user, fits on a page, and is clear enough for strangers to build from. |
 | **0-1** | **The swap + selection.** Pitches are exchanged across teams (however your course assigns them). The developer team reads its assigned pitch, meets its customer, and records scope decisions — what the first version will and won't attempt, and why ([§4.4.3](../04-requirements-analysis/#443-balancing-value-cost-and-risk)) — then completes the proposal (§A.2) *with the customer's sign-off*. | [§3.1](../03-user-requirements/#31-what-is-a-requirement) — you are now on the far side of the requirements gap | [Project proposal](../../templates/project-proposal.md) + decision notes, acknowledged by the customer team. |
 | **0-2** | **User stories + lo-fi UI — elicited, not invented.** The first backlog as INVEST-shaped stories with **Gherkin acceptance criteria** ([§3.4.1](../03-user-requirements/#341-guidelines-for-effective-user-stories)), plus storyboards of the main flows ([§3.5.3](../03-user-requirements/#353-storyboards-drawing-the-scenario)) — built from interviews with your customer team, and walked past them before it counts. | [§3.3](../03-user-requirements/#33-eliciting-user-needs) on elicitation; [§§3.4–3.5](../03-user-requirements/#34-writing-requirements-stories-and-features) | Must-have stories are testable and customer-prioritized; a stranger can follow the sketched flow. |
-| **0-3** | **Initial view, DEPLOYED — through a pipeline.** The walking skeleton of §A.3: one thin path, end to end, live on a real URL — "get one piece done" ([§2.8](../02-software-development-processes/#28-shape-up-fixed-time-variable-scope)).[^5] Stand up the **CI skeleton** in the same sprint: a pipeline that builds and deploys on every merge, even before there is much to test — wiring it around one thin path is far easier than retrofitting it later ([§14.2](../14-delivery/#142-continuous-integration-pipelines)). | §A.3; [Chapter 14](../14-delivery/) on deployment and pipelines | [Status report](../../templates/status-report.md) 1; a grader can open the URL and exercise one real path. |
+| **0-3** | **Initial view, DEPLOYED — with a CI pipeline.** The walking skeleton of §A.3: one thin path, end to end, live on a real URL — "get one piece done" ([§2.8](../02-software-development-processes/#28-shape-up-fixed-time-variable-scope)).[^5] Stand up the **CI skeleton** in the same sprint: a pipeline that builds and runs the checks on every pull request, even before there is much to test — wiring it around one thin path is far easier than retrofitting it later ([§14.2](../14-delivery/#142-continuous-integration-pipelines)). Deploying by hand is enough at this stage, and automatic deployment on every merge arrives in Sprint 2. | §A.3; [Chapter 14](../14-delivery/) on deployment and pipelines | A grader can open the URL and exercise one real path. |
 
 ## Sprints 1–4: build cycles with a hardening arc
 
@@ -123,7 +131,7 @@ Sprint 3 team is still running everything it set up in Sprints 1 and 2.
 | **1** | **Test-driven features, coverage, CI, production deploy.** Every feature lands with unit/integration tests (TDD, and BDD with executable Gherkin scenarios); the suite holds a coverage floor (~80%); a **CI pipeline** runs the tests and reports coverage on every commit and performs automated (e.g., AI-assisted) review on every pull request; the app is live in production. | TDD/BDD: [§2.3.2](../02-software-development-processes/#232-testing-make-it-central-to-development), [§3.4.1](../03-user-requirements/#341-guidelines-for-effective-user-stories), [§10.2.3](../10-testing/#1023-functional-system-and-acceptance-testing) · coverage: [§10.3](../10-testing/#103-code-coverage-i-white-box-testing) with the [§10.1.3](../10-testing/#1013-test-adequacy-deciding-when-to-stop) pitfall · CI: [§14.2](../14-delivery/#142-continuous-integration-pipelines) · review on PRs: [§9.3](../09-static-checking/#93-code-reviews-check-intent-and-trust), AI review [§13.2.6](../13-ai-across-the-lifecycle/#1326-static-checking-and-code-review-chapter-9) | Velocity established |
 | **2** | **Continuous deployment.** Merging to main *is* the release: a **CD pipeline** automatically deploys every merged change to production. This is the sprint where the team feels why the pipeline's checks exist — read the two §14.3 case studies *before* wiring it up. | [§14.3](../14-delivery/#143-continuous-deployment) — delivery vs. deployment, and the Knight Capital / CrowdStrike case studies | ≈ Viable system (§A.4) |
 | **3** | **Static analysis + supply-chain security.** The pipeline gains **linting** with reports and **dependency-vulnerability scanning** (Dependabot-style); the deployment gets production polish (e.g., a real domain). Findings are triaged, not ignored — they become backlog items. | linting & analyzers: [§9.4](../09-static-checking/#94-automated-static-analysis) · supply-chain security: [§11.4](../11-software-security/#114-the-software-supply-chain-a-world-of-weak-links), enforced as pipeline gates in [§14.6](../14-delivery/#146-continuous-security-pipelines) · triage & false positives: [§9.4.2](../09-static-checking/#942-false-positives-and-false-negatives) | Quality data flowing |
-| **4** | **Pay the debt, ship the story.** Close out: **all** open vulnerability and linter findings fixed — a real, bounded exercise in technical-debt paydown — plus a short **marketing video** that sells the product to its users, and the final demo path polished. | debt paydown: [§15.5](../15-maintenance-evolution/#155-technical-debt) · refactoring under green tests: [§15.3](../15-maintenance-evolution/#153-refactoring-under-green-tests) · communicating value: §A.5 | Final report & presentations |
+| **4** | **Pay the debt, ship the story.** Close out: **every** open vulnerability and linter finding resolved — fixed, or dismissed with a recorded, evidence-backed reason ([§9.4.2](../09-static-checking/#942-false-positives-and-false-negatives), §A.6) — a real, bounded exercise in technical-debt paydown — plus a short **marketing video** that sells the product to its users, and the final demo path polished. | debt paydown: [§15.5](../15-maintenance-evolution/#155-technical-debt) · refactoring under green tests: [§15.3](../15-maintenance-evolution/#153-refactoring-under-green-tests) · communicating value: §A.5 | Final report & presentations |
 
 > **Why this order.** It is the argument of Chapters 14 and 15 enacted: first make the checks
 > automatic (CI), then make release boring (CD), then widen the net (lint, dependencies),
@@ -162,10 +170,9 @@ These run every sprint, regardless of number — each is a book discipline in mi
 - **Release discipline.** Tag the repository at each sprint boundary (and push the tags);
   the tag is the auditable "what shipped this sprint."
 - **Document your AI use.** Keep a running record (e.g., in the README) of where AI
-  assisted the work, with links to the transcripts — provenance and honest verification
+  assisted the work and how you verified the result — provenance and honest verification
   are part of professional AI-assisted engineering
-  ([§13.2.10](../13-ai-across-the-lifecycle/#13210-the-team-project-appendix-a) and the
-  AI-use-policy exercise in Chapter 13).
+  ([§13.2.11](../13-ai-across-the-lifecycle/#13211-the-team-project-appendix-a)).
 - **Peer evaluations** after every sprint — honest, specific, delivered to teammates
   (§A.1.2; recorded via the [team review](../../templates/team-review.md)).
 
@@ -215,15 +222,15 @@ cycle, actually carried out, beats five that evaporate.
 
 > **Graduate research track.** Courses that attach a graduate research component to the
 > project can align it to the same cadence: the **research topic and thesis statement**
-> are due with Sprint 0-3, so the investigation runs alongside the build sprints instead
-> of colliding with finals. For topics on AI and software engineering, the
-> [open resources for Chapter 13](../13-ai-across-the-lifecycle/resources.md) — capability
+> are due with Sprint 0-3 and the paper in the final week, so the investigation runs
+> alongside the build sprints instead of colliding with finals. For topics on AI and
+> software engineering, the [open resources for Chapter 13](../13-ai-across-the-lifecycle/resources.md) — capability
 > evaluations, delivery-performance research, coding benchmarks — make a solid starter
 > bibliography.
 
 ## End of term
 
-The final two weeks reconverge on §A.5: teams give **final presentations** with a live
+After Sprint 4 the term reconverges on §A.5: teams give **final presentations** with a live
 demo of the deployed system, submit the comprehensive final report, and each member
 submits an [individual write-up](../../templates/individual-writeup.md) — what you built,
 what you learned, and an honest self-assessment. The marketing video from Sprint 4 doubles
