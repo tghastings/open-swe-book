@@ -477,7 +477,7 @@ Two lesser categories round out the model: **Indifferent** (customers don't care
 
 ```mermaid
 graph LR
-    subgraph Kano["Kano categories at a glance (planning order)"]
+    subgraph Kano["Kano categories at a glance"]
         direction LR
         M["Must-be<br/>absent: fury<br/>present: neutral"]
         P["Performance<br/>more is better,<br/>roughly in proportion"]

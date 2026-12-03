@@ -1,7 +1,7 @@
 # Chapter 7 — Open Resources
 
 Free or openly accessible materials that reinforce this chapter. Types:
-📘 open text/report · 🎓 course · 📄 primary source/catalog · 🎥 video. Each entry notes
+📘 open text · 🎓 course · 📄 primary source · 🎥 video. Each entry notes
 how freely it can be reused; unless stated, a resource is *free to read* but remains under
 its author's copyright.
 

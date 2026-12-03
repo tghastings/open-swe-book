@@ -218,8 +218,8 @@ The **Product Backlog** is the single, ordered list of everything that might be 
 to the product — features, fixes, improvements. It is never "done"; it evolves as you learn.
 Its commitment is the **Product Goal**, the longer-term objective the backlog serves.
 
-The **Sprint Backlog** is the subset the team pulls in for the current sprint, plus the plan
-for delivering it. It is owned by the Developers and updated daily. Its commitment is the
+The **Sprint Backlog** is the Sprint Goal (why), the subset the team pulls in for the current
+sprint (what), plus the plan for delivering it (how). It is owned by the Developers and updated daily. Its commitment is the
 **Sprint Goal**.
 
 Some teams — especially XP-influenced ones — keep one more scope between those two, outside
@@ -901,7 +901,7 @@ remaining uphill work means the shaping was wrong, so the project goes back to s
 rather than dragging on.[^22]
 
 **Shape Up vs. Scrum.** The contrast sharpens both. Scrum re-plans every sprint of a month or less
-and rolls unfinished stories forward on a *backlog*; Shape Up makes a *one-shot bet* over a
+and returns unfinished stories to the *backlog* to be re-ordered; Shape Up makes a *one-shot bet* over a
 longer six-week cycle with *no* backlog and *no* auto-extension. Scrum layers daily
 standups, reviews, and retrospectives; Shape Up gives one integrated team full autonomy for
 the whole cycle and reads status from hill charts instead of ceremonies. Neither is

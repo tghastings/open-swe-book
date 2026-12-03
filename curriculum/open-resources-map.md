@@ -239,7 +239,7 @@ Covers: what makes code legacy, characterization tests, refactoring under green 
 technical debt, strangler fig versus big-bang rewrite. (Feathers' *Working Effectively
 with Legacy Code* is the standard commercial citation.)
 
-## Appendix A — A Team Project
+## Appendix A — The Team Project
 
 | Type | Resource | Notes |
 |------|----------|-------|

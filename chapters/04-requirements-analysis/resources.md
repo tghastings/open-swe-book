@@ -4,7 +4,7 @@ Curated materials for going deeper on requirements analysis: estimation, consens
 techniques, prioritization, satisfaction modeling, and algorithmic cost models. Most are
 free to read in full. For the commercial books and paywalled papers, the link goes to a
 free catalog page or abstract.
-Legend: 📘 reading/article · 🎓 course/courseware · 📄 paper/standard · 🎥 video. Each entry
+Types: 📘 open text · 🎓 course · 📄 primary source · 🎥 video. Each entry
 notes access terms; "free to read" means available at no cost, though not always under an
 open license. Prefer the free entries over paywalled textbooks.
 

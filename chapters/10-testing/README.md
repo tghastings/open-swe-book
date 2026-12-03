@@ -791,7 +791,9 @@ assert.equal(svc.quote("bowl"), 12.0);           // unknown item: no discount
 Unit tests are the workhorses of a suite because they are *fast*, *precise*, and *stable*:
 fast because they touch no network or disk, precise because a failure points at one unit,
 and stable because they do not break when an unrelated part of the system changes. Here is
-a unit under test and a small suite:
+a unit under test and a small suite. Its contract: for finite inputs, round to the nearest
+cent, with a half cent rounding up. (Floating-point money keeps the example short; billing
+code uses a decimal type or integer cents.)
 
 ```generic
 // reduce price by percent (0..100); reject bad input
@@ -802,7 +804,7 @@ function apply_discount(price, percent)
   if percent < 0 or percent > 100 then
     error "percent must be in 0..100"
   end if
-  return round(price * (1 - percent / 100) to 2 decimals)
+  return round(price * (1 - percent / 100) to 2 decimals, half up)
 end function
 ```
 
@@ -845,7 +847,8 @@ def apply_discount(price, percent):
     raise ValueError("price must be non-negative")
   if percent < 0 or percent > 100:
     raise ValueError("percent must be in 0..100")
-  return round(price * (1 - percent / 100), 2)
+  # int(x + 0.5) rounds a half cent up; Python's round() would send ties to the even digit
+  return int(price * (1 - percent / 100) * 100 + 0.5) / 100
 ```
 
 ```ruby

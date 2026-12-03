@@ -1,7 +1,7 @@
 # Chapter 1 — Open Resources
 
 Free or openly accessible materials that reinforce this chapter, plus one commercial book
-that is marked as such. Types: 📘 book/book chapter · 🎓 course · 📄 primary source · 🎥 video.
+that is marked as such. Types: 📘 open text · 🎓 course · 📄 primary source · 🎥 video.
 Licenses vary and are noted where known.
 
 ## What software engineering is

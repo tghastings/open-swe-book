@@ -38,7 +38,7 @@ drafts of tests, "how do I call this API" friction. It is far weaker against *es
 complexity: deciding what the system should actually do, resolving conflicting goals,
 choosing an architecture whose likely changes are cheap. That boundary is the single most
 important idea in this chapter. **Delegate the toil; own the essence.** The first half is
-the o16g manifesto's phrase, from the fifth principle in §13.4.[^1]
+the o16g manifesto's phrase,[^1] from the fifth principle in §13.4.
 
 ### 13.1.2 The Four Pressures Still Hold
 
@@ -143,7 +143,7 @@ a ticket and open a pull request unattended, which strains the assumptions of Sc
   team; owning accountability for what ships.
 - **Human owns:** the definition of done, the choice of what to build next, and
   responsibility. The agile principle "working software is the primary measure of progress"
-  gets *sharper*, not softer — see the manifesto's "verified reality" in §13.4.[^6]
+  gets *sharper*, not softer — see the manifesto's "verified reality"[^6] in §13.4.
 
 ### 13.2.2 Requirements (Chapter 3)
 

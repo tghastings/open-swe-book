@@ -1,8 +1,8 @@
 # Chapter 2 — Open Resources
 
 Free or openly accessible material for going deeper on software
-development processes, plus two commercial books that are marked as such. Legend: 📘 book/book
-chapter · 🎓 course/courseware · 📄 paper or standard · 🎥 video/talk. Licenses vary and are
+development processes, plus two commercial books that are marked as such. Types: 📘 open
+text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are
 noted where known.
 
 ## Foundational values

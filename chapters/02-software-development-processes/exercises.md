@@ -82,6 +82,6 @@ trade-offs.
     the average cycle time. (b) The product owner wants an average under two weeks. What WIP
     limit would you propose, and what must stay true about throughput and arrivals for your
     estimate to hold? (c) One card has a work item age of seven weeks. What does Little's Law
-    tell you about that card, and what would you do about it? (d) New requests have been
-    arriving at 4 per week. Explain why the estimate in (a) is now unreliable and what the
+    tell you about that card, and what would you do about it? (d) The team has been
+    starting new requests at 4 per week. Explain why the estimate in (a) is now unreliable and what the
     board will show if nothing changes.

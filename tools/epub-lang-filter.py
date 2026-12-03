@@ -12,6 +12,7 @@
 Usage: epub-lang-filter.py rendered.html [all|python|...|ruby] [version]
 """
 import base64
+import posixpath
 import hashlib
 import os
 import re
@@ -220,11 +221,27 @@ def main() -> None:
                   body, flags=re.S)
     # Site-relative internal links (chapters/..., templates/..., curriculum/...)
     # have no target inside the EPUB — 177 epubcheck RSC-007 errors and dead
-    # taps in readers. Unwrap them to plain text; same-page #anchors and
-    # external http(s)/mailto links survive.
+    # taps in readers. Point them at the same page on the live site instead, so
+    # the link still works; language-switch links (?lang=...) have no meaning
+    # here and are unwrapped to plain text. Same-page #anchors and external
+    # http(s)/mailto links are left alone.
+    def _site_link(m):
+        href, text = m.group(1), m.group(2)
+        if href.startswith("?") or not href:
+            return text
+        path, _, frag = href.partition("#")
+        norm = posixpath.normpath(path) if path else ""
+        if norm.startswith(".."):
+            return text
+        if path.endswith("/") and norm not in ("", "."):
+            norm += "/"
+        if norm == ".":
+            norm = ""
+        url = "https://www.swebook.org/" + norm + ("#" + frag if frag else "")
+        return '<a href="' + url + '">' + text + "</a>"
     body = re.sub(
-        r'<a href="(?!#|[a-zA-Z][a-zA-Z0-9+.-]*:)[^"]*"[^>]*>((?:(?!</a>).)*)</a>',
-        r"\1", body, flags=re.S)
+        r'<a href="((?!#|[a-zA-Z][a-zA-Z0-9+.-]*:)[^"]*)"[^>]*>((?:(?!</a>).)*)</a>',
+        _site_link, body, flags=re.S)
     if target != "all":
         body = filter_language(body, target)
     # pandoc's highlighter keys on a bare language class ("python"), not

@@ -54,3 +54,18 @@ nav#TOC {
 nav#TOC a {
   text-decoration: none;
 }
+
+/* mdBook's print page already puts a page-break div before every chapter. With
+   the h1 rule above, the two breaks stacked up and left a blank page before
+   each chapter, exercise set and resource list. Keep the h1 rule only. */
+div[style*="break-before"] {
+  display: none;
+}
+
+/* A diagram taller than the page body (9.27in on Letter) was split across two
+   pages and drawn on both. Cap the height and keep the proportions. */
+img[alt="diagram"] {
+  max-height: 8.8in !important;
+  object-fit: contain;
+  object-position: left top;
+}

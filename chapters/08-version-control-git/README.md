@@ -166,7 +166,8 @@ You get a repository in one of two ways. If the project already exists on a serv
 and its whole history to your machine with `git clone <url>`.[^9] If you are starting fresh
 locally, run `git init` inside your project directory to create the hidden `.git/`
 subdirectory that holds the object database — then, when you are ready to share it, connect
-it to a remote with `git remote add origin <url>` and `git push -u origin main`.
+it to a remote with `git remote add origin <url>` and, once you have made a first commit
+(§8.2.2), `git push -u origin main`.
 
 A note on the default branch name. GitHub and most hosting services create new
 repositories with a first branch called `main`, but Git itself still calls it `master`
@@ -363,9 +364,10 @@ before you change branches.
 ### 8.3.2 Merging
 
 Eventually you want the work on a branch back in `main`. `git merge` does this, and it takes
-one of two shapes.[^18] If `main` has not moved since you branched, Git can simply slide the
-`main` pointer forward to your branch's latest commit — a **fast-forward**, no new commit
-needed. If `main` *has* moved (a teammate merged something meanwhile), Git performs a
+one of two shapes.[^18] If your branch already contains every commit on `main` (usually
+because `main` has not moved since you branched), Git can simply slide the `main` pointer
+forward to your branch's latest commit — a **fast-forward**, no new commit needed. If `main`
+has commits your branch lacks (a teammate merged something meanwhile), Git performs a
 **three-way merge**: it finds the common ancestor of the two branches, combines the two sets
 of changes, and records the result as a new **merge commit** with *two* parents — one on
 each branch.

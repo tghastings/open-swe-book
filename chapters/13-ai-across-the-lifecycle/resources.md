@@ -1,7 +1,7 @@
 # Chapter 13 — Open Resources
 
 Free or openly accessible primary sources behind this chapter. Types: 📘 open
-text · 🎓 course · 📄 primary source/paper · 🎥 video. Licenses vary and are noted where known.
+text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are noted where known.
 AI moves fast — prefer primary studies over vendor blogs, and check dates.
 
 ## The o16g manifesto (used in §13.4)

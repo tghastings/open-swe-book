@@ -728,7 +728,10 @@ dedicated **presenter/view-model** whose job is to pre-compute exactly what the 
 should show — moves it back under test.
 
 The clinic's overdue rule counts whole days: an unpaid invoice is overdue once more than 30
-have passed since it was sent, so 30 days and one hour still counts as 30.
+have passed since it was sent, so 30 days and one hour still counts as 30. Both values here
+are calendar dates with no time of day. With timestamps, the versions that divide elapsed
+hours would disagree with the calendar-date versions across a clock change, and you would
+have to pick one rule.
 In the clinic app's invoice list, a fat view buries the overdue rule where no unit test
 reaches it:
 

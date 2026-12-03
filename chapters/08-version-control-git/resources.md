@@ -90,3 +90,8 @@ text · 🎓 course · 📄 primary source · 🎥 video. Licenses vary and are 
   [writethedocs.org](https://www.writethedocs.org/guide/docs-as-code/) and **Make a README** —
   [makeareadme.com](https://www.makeareadme.com/). The philosophy behind keeping docs in the
   repo, and a template for the project README. *Access: free.*
+
+## License note
+
+Linked resources remain under their own licenses; check each before reuse. This page and
+all original prose in this chapter are licensed **CC BY-SA 4.0**.
