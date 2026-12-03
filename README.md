@@ -93,21 +93,29 @@ The chapters are organized into thematic arcs:
 ## Code examples in six languages
 
 The book's programming examples are provided in **Python, Java, JavaScript, Go, Ruby,
-and TypeScript**, plus a language-agnostic **Generic** tab written in pseudocode, behind
-language tabs — pick your language once and the whole site follows
-(or open any page with [`?lang=go`](?lang=go) to pre-select one; the single-page print view
-always shows every language). Nearly every snippet also
-lives in the repository's [`code/`](https://github.com/tghastings/open-swe-book/tree/main/code)
-directory as a runnable file with a test, executed by continuous integration whenever a file
-under `code/` changes.
-The page and the file are kept in step by hand, and a few files substitute small stand-ins
-for third-party libraries (Chapter 3's Cucumber step definitions, for instance), so CI
-catches a broken file but not a page that has drifted from it.
+and TypeScript**, plus a language-agnostic **Generic** version written in pseudocode. The
+website carries every language version of each example, and each EPUB and PDF edition shows
+one.
+
+<div class="web-only">
+
+On the site the versions sit behind language tabs — pick your language once and the whole
+site follows (or open any page with [`?lang=go`](?lang=go) to pre-select one; the
+single-page print view always shows every language).
+
+</div>
+
+Nearly every snippet also lives in the repository's
+[`code/`](https://github.com/tghastings/open-swe-book/tree/main/code) directory as a
+runnable file with a test, executed by continuous integration whenever a file under `code/`
+changes. The page and the file are kept in step by hand, and a few files substitute small
+stand-ins for third-party libraries (Chapter 3's Cucumber step definitions, for instance),
+so CI catches a broken file but not a page that has drifted from it.
 
 The book is also available as an **EPUB and a PDF**, one edition per language plus a
 **Generic (pseudocode)** edition — identical prose, published with each tagged release:
 
-EPUB:
+- **EPUB:**
 [Generic](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-generic.epub) ·
 [Python](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-python.epub) ·
 [Java](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-java.epub) ·
@@ -115,7 +123,7 @@ EPUB:
 [Go](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-go.epub) ·
 [Ruby](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-ruby.epub) ·
 [TypeScript](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-typescript.epub)
-&nbsp;&nbsp;PDF:
+- **PDF:**
 [Generic](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-generic.pdf) ·
 [Python](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-python.pdf) ·
 [Java](https://github.com/tghastings/open-swe-book/releases/latest/download/swebook-java.pdf) ·

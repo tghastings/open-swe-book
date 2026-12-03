@@ -517,18 +517,18 @@ you can read and becomes about the trust you extend.
 Start with your own habit. When you run `npm install` or `pip install`, you pull in not just
 the package you named but everything *it* depends on, and everything those depend on, down
 through a tree most developers never inspect. The numbers are stark. Hastings' 2024
-dissertation on supply-chain attacks reports that open-source software is used in 99% of
-software applications, that a simple "hello-world" Ruby on Rails application requires 966
-packages across three package managers, and that a React project pulls in 1,213 — before
-counting the packages those dependencies themselves depend on.[^18] Black Duck's
-2026 Open Source Security and Risk Analysis report, based on audits of hundreds of
-commercial codebases, puts hard current figures on the same picture: as of the 2026 report,
-open source appears in 98% of codebases, **64% of the components in a typical codebase are
-transitive** — pulled in indirectly, selected by no one on the team — and 93% of codebases
-contain components with no development activity in over two years.[^19] The same report found
-a *mean* of 581 known vulnerabilities per codebase but a *median* of 78: a long tail (one
-codebase had nearly 39,000) drags the mean far above the typical case, the skew that
-Chapter 12's advice to report medians guards against
+dissertation on supply-chain attacks, written by this book's author, reports that
+open-source software is used in 99% of software applications, that a simple "hello-world"
+Ruby on Rails application requires 966 packages across three package managers, and that a
+React project pulls in 1,213 — before counting the packages those dependencies themselves
+depend on.[^18] Black Duck's 2026 Open Source Security and Risk Analysis report, based on
+audits of hundreds of commercial codebases, puts hard current figures on the same picture:
+as of the 2026 report, open source appears in 98% of codebases, **64% of the components in a
+typical codebase are transitive** — pulled in indirectly, selected by no one on the team —
+and 93% of codebases contain components with no development activity in over two years.[^19]
+The same report found a *mean* of 581 known vulnerabilities per codebase but a *median* of
+78: a long tail (one codebase had nearly 39,000) drags the mean far above the typical case,
+the skew that Chapter 12's advice to report medians guards against
 ([§12.6.1](../12-quality-metrics/#1261-medians-and-quartiles)). More telling than either
 figure, 78% of codebases carried at least one high-risk vulnerability and 44% a critical
 one.[^19]

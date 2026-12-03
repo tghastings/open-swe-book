@@ -54,6 +54,11 @@ living resource, and clear, well‑sourced contributions are very welcome.
 - **Callouts:** use blockquotes with a bold lead‑in, e.g. `> **Principle.** …`,
   `> **Pitfall.** …`, `> **Case study.** …`.
 - **Terminology:** bold a term the first time you define it. Keep to US spelling.
+- **Code examples:** call the per-language copies of an example its *language versions*
+  and the pseudocode copy the *Generic version*, never "tabs", "fences", or "variants" —
+  each EPUB, PDF, and printed edition shows only one of them. Text that only makes sense on
+  the website (the tab row, `?lang=`) goes inside `<div class="web-only">` … `</div>`, with a
+  blank line after the opening tag and before the closing one; the edition builds drop it.
 - **Line length:** wrap prose around 90–100 columns to keep diffs reviewable.
 
 ## Making a change

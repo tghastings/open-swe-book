@@ -672,6 +672,8 @@ flowchart LR
     UC5 -. "«extend»" .-> UC1
     UC1 --- Bank
     UC2 --- Bank
+    UC3 --- Bank
+    UC4 --- Bank
 ```
 
 Read that diagram as an index, not a specification. It tells you three of the

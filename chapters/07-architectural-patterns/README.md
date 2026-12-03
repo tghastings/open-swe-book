@@ -1040,20 +1040,11 @@ filters communicate *only* through pipes and share no other state, a filter know
 about what comes before or after it; it only knows the shape of the data on its pipes.
 
 ```mermaid
-flowchart TD
-    subgraph R1 [" "]
-        direction LR
-        Src[(Source)] -->|pipe| F1["Filter: split"] -->|pipe| F2["Filter: transform"]
-    end
-    subgraph R2 [" "]
-        direction LR
-        F3["Filter: aggregate"] -->|pipe| Sink[(Sink)]
-    end
-    R1 -->|pipe| R2
+flowchart LR
+    Src[(Source)] -->|pipe| F1["Filter: split"] -->|pipe| F2["Filter: transform"]
+    F2 -->|pipe| F3["Filter: aggregate"] -->|pipe| Sink[(Sink)]
     classDef f fill:#efe,stroke:#6a6,color:#000;
     class F1,F2,F3 f;
-    style R1 fill:none,stroke:none
-    style R2 fill:none,stroke:none
 ```
 
 **A real example.** The Unix shell pipeline is the canonical case: six independent

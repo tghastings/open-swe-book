@@ -217,6 +217,9 @@ def main() -> None:
     body = re.sub(r'<div class="buttons">.*?</div>', "", body, flags=re.S)
     body = re.sub(r"<button[^>]*>.*?</button>", "", body, flags=re.S)
     body = drop_web_sections(body)
+    # Text marked <div class="web-only"> describes the site's language tabs; a
+    # single-language edition has none.
+    body = re.sub(r'<div class="web-only">.*?</div>\s*', "", body, flags=re.S)
     body = re.sub(r'<pre class="mermaid"[^>]*>(.*?)</pre>', mermaid_to_img,
                   body, flags=re.S)
     # Site-relative internal links (chapters/..., templates/..., curriculum/...)

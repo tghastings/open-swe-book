@@ -95,8 +95,8 @@ where known. Each entry notes its license or access terms; when in doubt, check 
   CC BY 4.0.*
 - 📄 **Hastings & Walcott, "Continuous Verification of Open Source Components in a World of Weak
   Links," ISSREW 2022** — [doi.org/10.1109/ISSREW55968.2022.00068](https://doi.org/10.1109/ISSREW55968.2022.00068).
-  The published paper behind §11.4's six-control framework. *Access: IEEE (publisher page; author
-  preprints are widely indexed).*
+  The published paper behind §11.4's six-control framework, by this book's author. *Access:
+  IEEE (publisher page; author preprints are widely indexed).*
 
 ## License note
 

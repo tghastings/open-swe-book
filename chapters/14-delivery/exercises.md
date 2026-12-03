@@ -37,7 +37,8 @@ work, not only the answer.
 6. **[analysis]** *Compute the DORA metrics.* A student team's combined git and deploy log
    for two weeks is below. A deploy is "failed" if it required a revert or hotfix;
    recovery time runs from the failed deploy to restored service (§14.7.1), and service was
-   restored at the revert or hotfix time shown. Note that the revert and the hotfix are
+   restored at the revert or hotfix time shown. Count every duration in elapsed wall-clock
+   hours, nights and weekends included. Note that the revert and the hotfix are
    themselves deployments — unplanned ones, shipped because production broke — so the log
    holds ten deployments, eight of them with a commit time.
 

@@ -34,6 +34,8 @@ def outside_fences(text, fn):
     return ''.join(p if i % 2 else fn(p) for i, p in enumerate(parts))
 
 # --- print cleanup: drop web-only paragraphs (six languages / tabs / ?lang) ---
+# blocks the source marks <div class="web-only"> (the site's language tabs)
+md = re.sub(r'(?ms)^<div class="web-only">[ \t]*$.*?^</div>[ \t]*\n?', '', md)
 md = re.sub(r'\n\n((?:[^\n]|\n(?!\n))*?'
             r'(?:appears in six languages|behind a row of tabs|\?lang=|'
             r'The others are worth your attention)'

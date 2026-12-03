@@ -69,3 +69,9 @@ img[alt="diagram"] {
   object-fit: contain;
   object-position: left top;
 }
+
+/* The cover page already carries the title, and pandoc's title block repeated it
+   above the contents list. */
+#title-block-header {
+  display: none;
+}

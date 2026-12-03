@@ -61,7 +61,7 @@ reason.
      discount <- lookup code in discounts     // returns nothing if code is unknown
      total <- total - total * discount.percent / 100
      if total < 0 then
-       total = 0
+       total <- 0
      end if
      cart.total <- total
      return total

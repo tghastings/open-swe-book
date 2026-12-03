@@ -176,14 +176,14 @@ PY
   if command -v pandoc >/dev/null; then
     pandoc "$OUT/filtered-$lang.html" -o "$html" -s -f html+tex_math_dollars --mathml \
       --resource-path "$OUT:$BOOK_DIR" \
-      --metadata title="$title" --toc --toc-depth=2 \
+      --metadata title="$title" --metadata toc-title="Contents" --toc --toc-depth=2 \
       --highlight-style tools/onelight.theme --syntax-definition tools/generic.xml \
       --css "file://$BOOK_DIR/tools/epub.css" --css "file://$BOOK_DIR/tools/pdf.css"
   else
     docker run --rm --user "$(id -u):$(id -g)" -v "$OUT:/data" -v "$BOOK_DIR:/book" pandoc/core \
       "/data/filtered-$lang.html" -o "/data/pdf-$lang.html" -s \
       -f html+tex_math_dollars --mathml \
-      --metadata title="$title" --toc --toc-depth=2 \
+      --metadata title="$title" --metadata toc-title="Contents" --toc --toc-depth=2 \
       --highlight-style /book/tools/onelight.theme --syntax-definition /book/tools/generic.xml \
       --css "file://$BOOK_DIR/tools/epub.css" --css "file://$BOOK_DIR/tools/pdf.css"
   fi

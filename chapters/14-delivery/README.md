@@ -594,10 +594,10 @@ function schedulerPageRollout(userId: string, flags: Flags): string { // same co
 
 One limit applies to the rollout code as printed: a user's bucket is stable within one
 language's version and can change between versions. The Go, JavaScript, and TypeScript
-versions all compute FNV-1a, yet they agree only for ASCII ids, because Go hashes a string's
-UTF-8 bytes while JavaScript and TypeScript hash its code points (`josé` lands in bucket 63
-in Go and 86 in the other two). A rollout that spans services written in different languages
-needs one agreed encoding and one agreed hash.
+language versions all compute FNV-1a, yet they agree only for ASCII ids, because Go hashes a
+string's UTF-8 bytes while JavaScript and TypeScript hash its code points (`josé` lands in
+bucket 63 in Go and 86 in the other two). A rollout that spans services written in different
+languages needs one agreed encoding and one agreed hash.
 
 How does a flip actually reach production? In real systems the flag's *state* lives
 outside the code, in a flag-management service — LaunchDarkly and Unleash are common

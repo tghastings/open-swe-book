@@ -118,17 +118,17 @@ refactoring, a real repository — not just prose. Show the work, not only the a
     }
     ```
 
-    All six tabs count length in characters (code points) and accept any Unicode letter or
-    number as alphanumeric, so on printable ASCII input (plus tabs and line breaks) they
-    agree on every input class below. They can still differ on other input, because each
-    language has its own whitespace and case-mapping rules (Java's and Ruby's `strip` keep
-    a non-breaking space that the other four tabs trim, and Go's `ToUpper` leaves `"ß"`
-    alone where the others turn it into `"SS"`). If you probe there, your pins describe
-    your tab only — which is what a characterization test is for.
+    All six language versions count length in characters (code points) and accept any
+    Unicode letter or number as alphanumeric, so on printable ASCII input (plus tabs and
+    line breaks) they agree on every input class below. They can still differ on other
+    input, because each language has its own whitespace and case-mapping rules (Java's and
+    Ruby's `strip` keep a non-breaking space that the other four trim, and Go's `ToUpper`
+    leaves `"ß"` alone where the others turn it into `"SS"`). If you probe there, your pins
+    describe your language only — which is what a characterization test is for.
 
     (a) Following §15.2, write a suite of characterization tests, in your language's
     test framework, that pins the current behavior for at least six input classes,
-    including a missing value (`None`, `null`, or `nil`, whichever your tab uses),
+    including a missing value (`None`, `null`, or `nil`, whichever your language uses),
     empty string, whitespace-only, over-length, hyphenated, and a non-alphanumeric input
     under both `strict` values. (b) Identify one behavior your probing reveals that looks
     like a bug, and explain — citing §15.2 — why you should pin it rather than fix it

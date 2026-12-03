@@ -449,8 +449,8 @@ different question. It helps to know the categories so you can assemble the righ
   // tsc: Argument of type 'string' is not assignable to parameter of type 'number'.
   ```
 
-  In each fence, the trailing comment quotes its checker's actual verdict — the same fault,
-  caught before the code ever runs.
+  In each language version, the trailing comment quotes its checker's actual verdict — the
+  same fault, caught before the code ever runs.
 
 - **Linters** flag stylistic issues, suspicious constructs, and small correctness hazards:
   unused variables, shadowed names, missing `break` in a switch, comparison that is always
@@ -610,12 +610,12 @@ different question. It helps to know the categories so you can assemble the righ
   //   Warning: Closing file descriptor 20 on garbage collection
   ```
 
-  The closing comment in each fence shows how the leak surfaces for that language — a linter
-  flagging the fragile acquisition, a path-sensitive analyzer reporting the leaking path
-  itself, or a runtime warning when the abandoned handle is finally collected. The acquisition
-  and the early return are the guilty pair. They sit a few lines apart here and are often a
-  screen or more apart in production code — a human tracing every path by eye misses the one
-  that skips the `close`, while an analyzer walks each path mechanically.
+  The closing comment in each language version shows how the leak surfaces for that language
+  — a linter flagging the fragile acquisition, a path-sensitive analyzer reporting the
+  leaking path itself, or a runtime warning when the abandoned handle is finally collected.
+  The acquisition and the early return are the guilty pair. They sit a few lines apart here
+  and are often a screen or more apart in production code — a human tracing every path by
+  eye misses the one that skips the `close`, while an analyzer walks each path mechanically.
 
 - **Bug-pattern finders** encode a catalog of known-bad code shapes and scan for them:
   ignoring a method's return value that must be checked, comparing strings with reference

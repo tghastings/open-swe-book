@@ -364,30 +364,37 @@ those pressures:
 
 A word about the code you will meet along the way. Concepts come first in this book and
 code second, but from Chapter 2 onward nearly every code-shaped idea is also shown as a
-short, runnable example — and each example appears in six languages — **Python, Java,
-JavaScript, Go, Ruby, and TypeScript** — plus a language-agnostic **Generic** tab written
-in pseudocode, for when you want the idea without any one language's syntax. They sit
-behind a row of tabs. Pick your language once and every
+short, runnable example, and each example comes in **language versions** for six languages
+— **Python, Java, JavaScript, Go, Ruby, and TypeScript** — plus a language-agnostic
+**Generic** version written in pseudocode, for when you want the idea without any one
+language's syntax. The website carries every version of each example, and each EPUB, PDF,
+and printed edition shows one; when the text compares language versions, the others are on
+the site. The examples are written to read cleanly even in a language you have never used.
+
+<div class="web-only">
+
+On the site the versions sit behind a row of tabs. Pick your language once and every
 example on every page follows; you can also open any page with [`?lang=go`](?lang=go)
 (or [`java`](?lang=java), [`javascript`](?lang=javascript), [`python`](?lang=python),
-[`ruby`](?lang=ruby), [`typescript`](?lang=typescript), [`generic`](?lang=generic)) to pre-select one.
-The tabs run alphabetically, so **Generic** leads the row; the **Ruby** tab is selected by
-default until you pick another — and the examples are written to read cleanly even in a
-language you have never used.
+[`ruby`](?lang=ruby), [`typescript`](?lang=typescript), [`generic`](?lang=generic)) to
+pre-select one. The tabs run alphabetically, so **Generic** leads the row; the **Ruby** tab
+is selected by default until you pick another.
+
+</div>
 
 The others are worth your attention even so, because some lessons only appear in the
-contrast: information hiding looks different as a Java interface, a Go implicit
-interface, Ruby duck typing, and a TypeScript `interface`; the same unit tests read
-differently in pytest, JUnit, `node:test`, `go test`, and Minitest — and each difference says something about
-the language's design. Nearly every snippet is also a runnable file with a test in the
+contrast: information hiding looks different as a Java interface, a Go implicit interface,
+Ruby duck typing, and a TypeScript `interface`; the same unit tests read differently in
+pytest, JUnit, `node:test`, `go test`, and Minitest — and each difference says something
+about the language's design. Nearly every snippet is also a runnable file with a test in the
 book's [`code/` directory](https://github.com/tghastings/open-swe-book/tree/main/code), and
 continuous integration runs those files whenever that directory changes, so an example that
-breaks gets noticed. The copy on the page is synced to its file by hand, though, some tabs
-print an excerpt and leave the imports and the entry point to the file, and a few files swap
-in small stand-ins for third-party libraries, so treat the `code/` file as the tested
-version. And when an example is *supposed* to fail — a type fault the
-compiler rejects in Chapter 9 — the error message printed beside it is the compiler's
-actual output, not a paraphrase.
+breaks gets noticed. The copy on the page is synced to its file by hand, though, some
+language versions print an excerpt and leave the imports and the entry point to the file,
+and a few files swap in small stand-ins for third-party libraries, so treat the `code/` file
+as the tested version. And when an example is *supposed* to fail — a type fault the compiler
+rejects in Chapter 9 — the error message printed beside it is the compiler's actual output,
+not a paraphrase.
 
 Keep the four cross-cutting principles in view as you read: *software is complex;
 requirements change; defects are inevitable; teams need coordination.* Nearly every

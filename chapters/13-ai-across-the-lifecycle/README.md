@@ -239,7 +239,7 @@ as evidence.
 
 Chapter 10's discount example makes the failure concrete: suppose the billing spec says
 half-cent prices round *up*, while the generated code trips a language-specific rounding
-or representation trap — named in each variant's leading comment — and the generated test
+or representation trap — named in each language version's leading comment — and the generated test
 asserts whatever the code already returns.
 
 ```generic
@@ -355,9 +355,9 @@ console.log(applyDiscount(17.15, 50));   // 8.57; the billing spec says 8.58 (ha
 
 Coverage looked great; the oracle was wrong. The suite agrees with the code because both
 encode the same mistake, and only a reviewer who knows the billing spec can see that the
-last cent rounded the wrong way: a half-cent tie sent to the even digit in most variants, a
-stored double just short of the half cent in the JavaScript and TypeScript ones. Each
-variant's final print line shows the value the code produced, and its comment gives the
+last cent rounded the wrong way: a half-cent tie sent to the even digit in most language versions,
+a stored double just short of the half cent in the JavaScript and TypeScript ones. Each
+language version's final print line shows the value the code produced, and its comment gives the
 value the spec required.
 
 - **Human owns:** the **oracle** — the specification of correct behavior — and the coverage

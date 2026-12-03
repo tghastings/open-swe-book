@@ -445,8 +445,8 @@ Feature: Interpreter alerts
 > and they double as your **acceptance tests** (Chapter 10, [§10.2.3](../10-testing/#1023-functional-system-and-acceptance-testing)).
 
 Your BDD framework binds each scenario line to a **step definition** — a function that
-calls the clinic app and asserts what the user would see (each tab below names its
-framework in its imports or comments):
+calls the clinic app and asserts what the user would see (each language version below
+names its framework in its imports or comments):
 
 ```generic
 // bind each scenario line to a step definition; a BDD framework maps text to these
