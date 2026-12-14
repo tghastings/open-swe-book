@@ -1,5 +1,7 @@
 # Citation metadata — GitHub renders this as the "Cite this repository" button.
 # Format: Citation File Format (CFF) 1.2.0 — https://citation-file-format.github.io/
+# Zenodo archives each GitHub release from .zenodo.json, not from this file, so keep
+# the title, authors, abstract, and keywords in the two files in step.
 cff-version: 1.2.0
 message: "If you use this book, please cite it using the metadata below."
 title: "Software Engineering: Standing on the Shoulders of Giants"
@@ -10,6 +12,8 @@ authors:
 license: CC-BY-SA-4.0
 repository-code: "https://github.com/tghastings/open-swe-book"
 url: "https://www.swebook.org/"
+# Zenodo concept DOI: covers every version and resolves to the latest.
+doi: "10.5281/zenodo.24702565"
 abstract: >-
   An open, chapter-based textbook for a junior/senior software-engineering
   course: process, requirements, design and architecture, static checking,
@@ -33,6 +37,9 @@ identifiers:
   - type: other
     value: "urn:isbn:9798185897058"
     description: "Print edition, hardcover (ISBN-13 979-8185897058)"
+  - type: doi
+    value: "10.5281/zenodo.24702565"
+    description: "Zenodo concept DOI: every version; resolves to the latest"
 preferred-citation:
   type: book
   title: "Software Engineering: Standing on the Shoulders of Giants"
@@ -45,3 +52,4 @@ preferred-citation:
   url: "https://www.swebook.org/"
   license: CC-BY-SA-4.0
   isbn: "979-8186535249"
+  doi: "10.5281/zenodo.24702565"

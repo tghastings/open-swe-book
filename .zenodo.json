@@ -1,0 +1,43 @@
+{
+  "title": "Software Engineering: Standing on the Shoulders of Giants",
+  "upload_type": "publication",
+  "publication_type": "book",
+  "creators": [
+    {
+      "name": "Hastings, Thomas",
+      "affiliation": "University of Colorado, Colorado Springs"
+    }
+  ],
+  "description": "<p>An open, chapter-based textbook for a junior/senior software-engineering course: process, requirements, design and architecture, static checking, testing, quality metrics, AI across the lifecycle, and delivery (CI/CD), with a team-project appendix. Read it online at <a href=\"https://www.swebook.org/\">www.swebook.org</a>; this archive holds the book's source for one release.</p>",
+  "notes": "To cite the book in general, use the concept DOI 10.5281/zenodo.24702565, which always resolves to the latest version. To cite the exact text of one release, use that version's DOI from the Versions list.",
+  "access_right": "open",
+  "license": "cc-by-sa-4.0",
+  "language": "eng",
+  "keywords": [
+    "software engineering",
+    "open textbook",
+    "open educational resources",
+    "agile",
+    "requirements",
+    "software architecture",
+    "testing",
+    "CI/CD"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://www.swebook.org/",
+      "relation": "isVariantFormOf",
+      "resource_type": "publication-book"
+    },
+    {
+      "identifier": "9798186535249",
+      "relation": "isVariantFormOf",
+      "resource_type": "publication-book"
+    },
+    {
+      "identifier": "9798185897058",
+      "relation": "isVariantFormOf",
+      "resource_type": "publication-book"
+    }
+  ]
+}

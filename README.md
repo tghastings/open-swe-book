@@ -249,11 +249,18 @@ project makes my week.
 
 ## Citing this book
 
-If you use this book in a course or reference it in your writing, please cite it.
-GitHub's **"Cite this repository"** button (from [`CITATION.cff`](CITATION.cff)) gives
-APA and BibTeX directly, or copy the BibTeX below.
+If you use this book in a course or reference it in your writing, please cite it. Every
+release is archived on Zenodo under one DOI,
+**[10.5281/zenodo.24702565](https://doi.org/10.5281/zenodo.24702565)**, which always
+resolves to the latest version. GitHub's **"Cite this repository"** button (from
+[`CITATION.cff`](CITATION.cff)) gives APA and BibTeX directly, or copy a citation below.
 
-Whole book:
+APA (7th edition):
+
+Hastings, T. (2026). *Software engineering: Standing on the shoulders of giants*.
+<https://doi.org/10.5281/zenodo.24702565>
+
+Whole book (BibTeX):
 
 ```bibtex
 @book{hastings2026swe,
@@ -262,6 +269,7 @@ Whole book:
   year      = {2026},
   publisher = {Self-published},
   isbn      = {979-8186535249},
+  doi       = {10.5281/zenodo.24702565},
   url       = {https://www.swebook.org/},
   note      = {Open textbook, licensed CC BY-SA 4.0. Source:
                \url{https://github.com/tghastings/open-swe-book}}
@@ -278,11 +286,17 @@ A single chapter (adjust `title`, `chapter`, and `url`):
   chapter   = {14},
   year      = {2026},
   publisher = {Self-published},
+  doi       = {10.5281/zenodo.24702565},
   url       = {https://www.swebook.org/chapters/14-delivery/}
 }
 ```
 
-The `isbn` is the print paperback's; the hardcover's is 979-8185897058.
+The DOI above follows the book as it changes. To cite the exact text you read, use that
+release's own DOI from the **Versions** list on the
+[Zenodo record](https://doi.org/10.5281/zenodo.24702565) — release 1.0b21, for example, is
+[10.5281/zenodo.25198444](https://doi.org/10.5281/zenodo.25198444) — and add its version
+number to the citation. The `isbn` is the print paperback's; the hardcover's is
+979-8185897058.
 
 The `\url` in `note` needs `\usepackage{url}` (or `hyperref`) in your LaTeX preamble;
 with `biblatex` you can move it to a `urldate`/`addendum` field instead. If you use a
