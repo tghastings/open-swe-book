@@ -51,5 +51,6 @@ preferred-citation:
   edition: "First Edition, 1.0b22"
   url: "https://www.swebook.org/"
   license: CC-BY-SA-4.0
-  isbn: "979-8186535249"
   doi: "10.5281/zenodo.24702565"
+  publisher:
+    name: Zenodo

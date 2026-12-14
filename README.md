@@ -257,7 +257,7 @@ resolves to the latest version. GitHub's **"Cite this repository"** button (from
 
 APA (7th edition):
 
-Hastings, T. (2026). *Software engineering: Standing on the shoulders of giants*.
+Hastings, T. (2026). *Software engineering: Standing on the shoulders of giants*. Zenodo.
 <https://doi.org/10.5281/zenodo.24702565>
 
 Whole book (BibTeX):
@@ -267,8 +267,7 @@ Whole book (BibTeX):
   author    = {Hastings, Thomas},
   title     = {Software Engineering: Standing on the Shoulders of Giants},
   year      = {2026},
-  publisher = {Self-published},
-  isbn      = {979-8186535249},
+  publisher = {Zenodo},
   doi       = {10.5281/zenodo.24702565},
   url       = {https://www.swebook.org/},
   note      = {Open textbook, licensed CC BY-SA 4.0. Source:
@@ -285,7 +284,7 @@ A single chapter (adjust `title`, `chapter`, and `url`):
   booktitle = {Software Engineering: Standing on the Shoulders of Giants},
   chapter   = {14},
   year      = {2026},
-  publisher = {Self-published},
+  publisher = {Zenodo},
   doi       = {10.5281/zenodo.24702565},
   url       = {https://www.swebook.org/chapters/14-delivery/}
 }
@@ -295,8 +294,9 @@ The DOI above follows the book as it changes. To cite the exact text you read, u
 release's own DOI from the **Versions** list on the
 [Zenodo record](https://doi.org/10.5281/zenodo.24702565) — release 1.0b21, for example, is
 [10.5281/zenodo.25198444](https://doi.org/10.5281/zenodo.25198444) — and add its version
-number to the citation. The `isbn` is the print paperback's; the hardcover's is
-979-8185897058.
+number to the citation. To cite the printed book instead, replace `publisher` and `doi`
+with `publisher = {Independently published}` and `isbn = {979-8186535249}` (paperback; the
+hardcover is 979-8185897058).
 
 The `\url` in `note` needs `\usepackage{url}` (or `hyperref`) in your LaTeX preamble;
 with `biblatex` you can move it to a `urldate`/`addendum` field instead. If you use a
