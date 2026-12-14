@@ -275,6 +275,7 @@ runs stages in increasing order of cost, failing fast on the cheap ones:
 
 ```mermaid
 flowchart TD
+    accTitle: Stages of a CI pipeline, ordered cheapest-first from build to versioned artifact.
     C["Commit pushed to trunk"] --> B["Build<br/>(compile, resolve dependencies)"]
     B --> S["Static checks<br/>(linters, analyzers, type checks — Ch. 9)"]
     S --> U["Unit tests<br/>(fast, thousands)"]
@@ -1094,6 +1095,7 @@ sequence a team follows to put a first real service online:
 
 ```mermaid
 flowchart LR
+    accTitle: A request's path from browser through DNS and the edge to the origin stack.
     U["User's browser"] -->|1 · DNS lookup| DNS[("DNS<br/>clinic.example.com")]
     DNS -->|2 · edge address| U
     U -->|3 · HTTPS request| CF["Cloudflare edge<br/>TLS · CDN · WAF"]

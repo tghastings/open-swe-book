@@ -2,8 +2,9 @@
 """EPUB preprocessing for the rendered print.html DOM.
 
 - Extracts <main>, strips scripts/buttons.
-- Unwraps pre.mermaid blocks into data-URI <img> (pandoc drops inline <svg>
-  and anything inside <pre>), fixing HTML-serialized void tags first.
+- Unwraps pre.mermaid blocks into rasterized <img> (pandoc drops inline <svg>
+  and anything inside <pre>), with each diagram's accTitle as its alt text,
+  and turns <details class="figure-description"> into a visible block.
 - For a single-language edition, keeps only the target language's block in
   every run of adjacent code blocks drawn from the five tab languages
   (python, java, javascript, go, ruby); falls back to the run's first block
@@ -12,6 +13,7 @@
 Usage: epub-lang-filter.py rendered.html [all|python|...|ruby] [version]
 """
 import base64
+import html as htmllib
 import posixpath
 import hashlib
 import os
@@ -69,11 +71,26 @@ def rasterize_svg(svg: str) -> str:
     return png
 
 
+def svg_alt(svg: str) -> str:
+    """The diagram's text alternative: its `accTitle:` line, which mermaid writes
+    into the SVG as the <title> that aria-labelledby names. Falls back to
+    "diagram", which the release build rejects (tools/build-epubs.sh)."""
+    t = None
+    ref = re.search(r'aria-labelledby="([^"]+)"', svg.split(">", 1)[0])
+    if ref:
+        t = re.search(r'<title\b[^>]*\bid="' + re.escape(ref.group(1)) + r'"[^>]*>(.*?)</title>',
+                      svg, re.S)
+    t = t or re.search(r"<title\b[^>]*>(.*?)</title>", svg, re.S)
+    text = htmllib.unescape(t.group(1)).strip() if t else ""
+    return htmllib.escape(text or "diagram", quote=True)
+
+
 def mermaid_to_img(m: re.Match) -> str:
     s = re.search(r"<svg\b.*</svg>", m.group(1), re.S)
     if not s:
         return m.group(0)
     svg = fix_svg_xml(s.group(0))
+    alt = svg_alt(svg)
     vb = re.search(r'viewBox="[-\d. ]*? ([\d.]+) ([\d.]+)"', svg)
     width = int(float(vb.group(1))) if vb else 800
     try:
@@ -82,10 +99,10 @@ def mermaid_to_img(m: re.Match) -> str:
         # resolves identically for native pandoc, dockerized pandoc (/data
         # mount), and Chrome's PDF print
         rel = f".raster/{os.path.basename(png)}"
-        return f'<p><img src="{rel}" width="{width}" alt="diagram"/></p>'
+        return f'<p><img class="diagram" src="{rel}" width="{width}" alt="{alt}"/></p>'
     except Exception:
         b = base64.b64encode(svg.encode()).decode()
-        return f'<p><img src="data:image/svg+xml;base64,{b}" alt="diagram"/></p>'
+        return f'<p><img class="diagram" src="data:image/svg+xml;base64,{b}" alt="{alt}"/></p>'
 
 
 def lang_of(block: str):
@@ -222,6 +239,13 @@ def main() -> None:
     body = re.sub(r'<div class="web-only">.*?</div>\s*', "", body, flags=re.S)
     body = re.sub(r'<pre class="mermaid"[^>]*>(.*?)</pre>', mermaid_to_img,
                   body, flags=re.S)
+    # A complex figure's long description, a collapsible <details
+    # class="figure-description"> on the site, becomes a visible block here:
+    # e-readers support <details> unevenly, and a reader must be able to open it.
+    body = re.sub(
+        r'<details class="figure-description">\s*<summary>(.*?)</summary>(.*?)</details>',
+        r'<div class="figure-description"><p><strong>\1</strong></p>\2</div>',
+        body, flags=re.S)
     # Site-relative internal links (chapters/..., templates/..., curriculum/...)
     # have no target inside the EPUB — 177 epubcheck RSC-007 errors and dead
     # taps in readers. Point them at the same page on the live site instead, so

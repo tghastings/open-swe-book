@@ -163,6 +163,7 @@ reality corrects you.**
 
 ```mermaid
 flowchart LR
+    accTitle: The velocity feedback loop that converts backlog size into a sprint forecast.
     A[Backlog<br/>130 pts] --> B{Velocity<br/>~22 pts/sprint}
     B --> C[Forecast<br/>~6 sprints]
     C --> D[Sprint done:<br/>measure real velocity]
@@ -477,6 +478,7 @@ Two lesser categories round out the model: **Indifferent** (customers don't care
 
 ```mermaid
 graph LR
+    accTitle: How customer satisfaction responds to each Kano category as delivery improves.
     subgraph Kano["Kano categories at a glance"]
         direction LR
         M["Must-be<br/>absent: fury<br/>present: neutral"]

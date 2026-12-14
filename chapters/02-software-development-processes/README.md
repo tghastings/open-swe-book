@@ -144,6 +144,7 @@ learn from it.
 
 ```mermaid
 flowchart TD
+    accTitle: The Scrum sprint loop from product backlog through daily work to a usable increment.
     PB[(Product Backlog)] -->|Sprint Planning| SB[(Sprint Backlog)]
     SB --> S{{Sprint<br/>≤ 1 month}}
     S <-->|each day| DS([Daily Scrum])
@@ -287,6 +288,7 @@ The signature practice is **test-driven development (TDD)**, a tight loop often 
 
 ```mermaid
 flowchart LR
+    accTitle: The red–green–refactor cycle of test-driven development.
     R["Red:<br/>write a failing test"] --> G["Green:<br/>write minimal code<br/>to pass it"]
     G --> RF["Refactor:<br/>clean up, tests<br/>still green"]
     RF --> R
@@ -572,6 +574,7 @@ because so much work has been built on top of the mistake.[^13]
 
 ```mermaid
 xychart-beta
+    accTitle: Relative cost to fix a defect rising with the phase in which it is found.
     title "Relative cost to fix a defect, by phase where it is found (illustrative)"
     x-axis ["Requirements", "Design", "Implementation", "Testing", "After release"]
     y-axis "Relative cost" 0 --> 100
@@ -627,6 +630,7 @@ integration and verification — from small units back up to the whole system.
 
 ```mermaid
 flowchart TD
+    accTitle: The V-model pairing each level of design with a matching level of testing.
     R[Requirements] --> AD[Architecture / High-level design]
     AD --> DD[Detailed / Module design]
     DD --> IMPL[Implementation]
@@ -815,6 +819,7 @@ Shape Up runs in three phases that overlap across the calendar:
 
 ```mermaid
 flowchart TD
+    accTitle: The Shape Up cycle of shaping, betting, building, and cool-down.
     C["Cool-down (2 weeks)<br/>bugs, ideas, and the<br/>next betting table"]
     S["Shaping (off-cycle,<br/>senior generalists)<br/>rough · solved · bounded<br/>→ a pitch"]
     B["Betting (betting table,<br/>during cool-down)<br/>fund a few pitches,<br/>no backlog"]
@@ -934,6 +939,7 @@ open; capacity frees up first, and then the next most valuable item is pulled fr
 
 ```mermaid
 flowchart LR
+    accTitle: A Kanban board with work-in-progress limits on its in-progress and review columns.
     R["Ready<br/>(ordered by value)"] -->|pull| P["In progress<br/>WIP ≤ 3"]
     P -->|pull| V["Review<br/>WIP ≤ 2"]
     V -->|pull| D["Done"]

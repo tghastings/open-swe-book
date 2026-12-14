@@ -36,6 +36,8 @@ def outside_fences(text, fn):
 # --- print cleanup: drop web-only paragraphs (six languages / tabs / ?lang) ---
 # blocks the source marks <div class="web-only"> (the site's language tabs)
 md = re.sub(r'(?ms)^<div class="web-only">[ \t]*$.*?^</div>[ \t]*\n?', '', md)
+# a figure's long text description (print readers have the figure itself)
+md = re.sub(r'(?ms)^<details class="figure-description">[ \t]*$.*?^</details>[ \t]*\n?', '', md)
 md = re.sub(r'\n\n((?:[^\n]|\n(?!\n))*?'
             r'(?:appears in six languages|behind a row of tabs|\?lang=|'
             r'The others are worth your attention)'
@@ -273,7 +275,11 @@ def mm(m):
     # "<bookbuild>/figs"; xelatex runs from "<bookbuild>", so "figs/..." resolves in
     # Docker and native CI alike.
     fn = f'{figdir.rstrip("/").rsplit("/", 1)[-1]}/{prefix}{n}.png'
-    cap = r'\caption{' + texesc(caps[n - 1]) + '}' if n - 1 < len(caps) else ''
+    # the caption is the diagram's accTitle (also its alt text on the site and in
+    # the EPUBs); latex/captions.json is the fallback for a diagram without one
+    acc = re.search(r'(?m)^[ \t]*accTitle:[ \t]*(.+?)[ \t]*$', src)
+    text = acc.group(1) if acc else (caps[n - 1] if n - 1 < len(caps) else '')
+    cap = r'\caption{' + texesc(text) + '}' if text else ''
     # rasters are 3x device scale (gantt: 2x); scale to TRUE size, cap at text width —
     # a three-node diagram should not be stretched to a full page
     scale = '0.375' if re.match(r'\s*gantt', src) else '0.25'

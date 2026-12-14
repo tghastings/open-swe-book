@@ -113,6 +113,7 @@ gives measurement a top-down discipline:[^2]
 
 ```mermaid
 flowchart TD
+    accTitle: A Goal-Question-Metric decomposition of a checkout-reliability goal.
     G["Goal: improve checkout reliability<br/>(customer viewpoint, production)"]
     Q1[Q: are failures dropping?]
     Q2[Q: are we catching defects before release?]
@@ -286,6 +287,7 @@ the one we develop in §12.5 — as a Mermaid Gantt chart:
 
 ```mermaid
 gantt
+    accTitle: Gantt chart of a quarter-long Measure-Analyze-Improve-Verify quality initiative.
     title Quality-Improvement Initiative (one quarter)
     dateFormat  YYYY-MM-DD
     axisFormat  %b %d
@@ -506,6 +508,7 @@ a release lets fewer defects escape but more of the escapees are Critical.
 
 ```mermaid
 flowchart TD
+    accTitle: Causal chain from process improvement to a falling customer quality metric.
     P["Process improvement"] -- expected to drive --> D["Product improvement"]
     D -- expected to lower --> Q["Customer quality metric falls<br/>severity-weighted CFDs<br/>per 1k installs"]
     P -. measured by .- PM["defect-injection rate,<br/>review coverage,<br/>escaped-defect<br/>root-cause mix"]

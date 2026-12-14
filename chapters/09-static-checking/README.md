@@ -104,6 +104,7 @@ reliability through repeated incidents.[^1]
 
 ```mermaid
 flowchart TD
+    accTitle: The three architecture-review moments, with retrospective learning feeding the next design.
     D["Discovery review<br/>(early, broad)"] --> DD["Deep-dive review<br/>(focused, deep)"]
     DD --> Build["Build the system"]
     Build --> R["Retrospective review<br/>(after, learning)"]
@@ -140,6 +141,7 @@ specific way that informal review fails.
 
 ```mermaid
 flowchart TD
+    accTitle: The six sequential phases of a traditional software inspection.
     P["1 · Planning"] --> O["2 · Overview"]
     O --> Pr["3 · Preparation"]
     Pr --> M["4 · Meeting"]

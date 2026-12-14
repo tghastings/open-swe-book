@@ -649,6 +649,7 @@ cases, and the `ATM System` frame for the system boundary.
 
 ```mermaid
 flowchart LR
+    accTitle: Use-case diagram for the ATM system, showing actors, goals, and their «include» and «extend» relationships.
     Cardholder([Cardholder])
     Bank([Bank Authorization System])
     Employee([Bank Employee])

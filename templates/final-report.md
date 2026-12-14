@@ -46,6 +46,7 @@ _Diagram placeholder — paste a current Mermaid diagram or link to `assets/diag
 
 ```mermaid
 flowchart TD
+    accTitle: Placeholder architecture diagram: a client calls application logic, which uses domain modules over a data store and calls external services.
     A[Client / UI] --> B[Application logic]
     B --> C[Domain modules]
     C --> D[(Data store)]

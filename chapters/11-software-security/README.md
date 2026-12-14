@@ -81,6 +81,7 @@ keys. An attacker who slips past one layer meets another, and the layers are cho
 
 ```mermaid
 flowchart TD
+    accTitle: Defense in depth: independent layers standing between an attacker and a protected asset.
     A["Attacker"] --> P["Perimeter<br/>(network, WAF)"]
     P --> H["Host & platform<br/>(patched OS,<br/>least privilege)"]
     H --> App["Application<br/>(input validation,<br/>authn / authz)"]
@@ -657,6 +658,7 @@ progression of *known knowns*, *known unknowns*, and *unknown unknowns*.[^18] [^
 
 ```mermaid
 flowchart TD
+    accTitle: The six continuous-verification controls (C1–C6) across Day 0, Day 1, and Day 2 operations.
     Start["New open-source dependency"] --> D0["Day 0 · vet before adopting<br/>(known knowns)"]
     D0 --> C1 & C2 & C3 & C4
     C1["C1 · Known<br/>vulnerabilities"] --> D1

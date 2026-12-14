@@ -119,6 +119,7 @@ graph (DAG)** of snapshots. "History" in Git is just this graph, read backward.
 
 ```mermaid
 flowchart RL
+    accTitle: A commit graph: each commit points back to its parent(s), and a branch is a movable pointer into it.
     C4["C4<br/>snapshot + message"] --> C3["C3"]
     C3 --> C2["C2"]
     C2 --> C1["C1<br/>(first commit,<br/>no parent)"]
@@ -192,6 +193,7 @@ into your next commit.[^10]
 
 ```mermaid
 flowchart LR
+    accTitle: The three areas a change moves through: the working tree, the staging area (index), and the repository.
     WT["Working tree<br/>the files you edit"] -->|git add| IDX["Staging area (index)<br/>what the next commit will contain"]
     IDX -->|git commit| REPO["Repository (.git)<br/>the permanent history"]
     REPO -.->|git restore --staged| IDX
@@ -374,6 +376,7 @@ each branch.
 
 ```mermaid
 flowchart RL
+    accTitle: A three-way merge: the merge commit joins two branches at their common ancestor and has two parents.
     M["M<br/>merge commit<br/>(two parents)"] --> D["D<br/>(your branch)"]
     M --> C["C<br/>(main moved on)"]
     D --> B["B<br/>common ancestor"]
@@ -446,6 +449,7 @@ loop, and internalizing it as one motion is more valuable than any single comman
 
 ```mermaid
 flowchart LR
+    accTitle: The daily team loop: branch off an up-to-date main, work in small commits, open a pull request, merge, repeat.
     A["git switch main"] --> B["git pull<br/>(get teammates' work)"]
     B --> C["git switch -c<br/>feature/search"]
     C --> D["edit · git add · git commit<br/>(small commits)"]

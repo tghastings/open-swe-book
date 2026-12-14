@@ -81,6 +81,7 @@ skeletal-system checkpoint (§A.3); the end of Sprint 2 should look like the via
 
 ```mermaid
 gantt
+    accTitle: Variant B's sixteen-week semester: four one-week onboarding sprints, four building sprints, the two tests and spring break, and the three project milestones.
     title A 16-week semester on two-week sprints (Variant B)
     dateFormat  YYYY-MM-DD
     axisFormat  W%-U

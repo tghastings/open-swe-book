@@ -47,6 +47,7 @@ need — which surfaces new needs and misunderstandings, sending you around agai
 
 ```mermaid
 flowchart TD
+    accTitle: The requirements cycle of elicit, analyze, specify, and validate, feeding back through build.
     E[Elicit<br/>talk to stakeholders] --> A[Analyze<br/>organize, resolve conflicts]
     A --> S[Specify<br/>stories, features, scenarios]
     S --> V[Validate<br/>demos, reviews, prototypes]
@@ -117,6 +118,7 @@ discipline is to attach a **measurable fit criterion** to every quality requirem
 
 ```mermaid
 flowchart LR
+    accTitle: Requirements split into functional behaviors and measurable quality properties.
     R[Requirement] --> F[Functional<br/>what it does]
     R --> Q[Quality / non-functional<br/>how well it does it]
     F --> F1["'Mark appointment<br/>arrived'"]
@@ -329,6 +331,7 @@ distinguishes categories of features by how user satisfaction responds to them:
 
 ```mermaid
 flowchart LR
+    accTitle: The Kano model's three feature categories mapped to implied, stated, and latent needs.
     subgraph Satisfaction response
     M[Must-be<br/>absence = anger<br/>presence = neutral]
     P[Performance<br/>more is better<br/>linear satisfaction]
@@ -897,6 +900,7 @@ serves it.
 
 ```mermaid
 flowchart LR
+    accTitle: A goal hierarchy refining one clinic goal into sub-goals and leaf stories.
     G[Goal: run the clinic<br/>efficiently and safely] --> G1[Reduce<br/>no-shows]
     G --> G2[Speed up patient<br/>throughput]
     G --> G3[Protect patient<br/>privacy]
@@ -933,6 +937,7 @@ hard decisions live. Two relationships matter most:
 
 ```mermaid
 flowchart LR
+    accTitle: Contributing and conflicting relationships among clinic goals.
     A[Speed up check-in] -. conflicts .-> B[Verify patient identity]
     A -. conflicts .-> D[Protect patient privacy]
     E[Maintain waitlist] == "contributes<br/>(softens their impact)" ==> F[Reduce no-shows]
@@ -972,6 +977,7 @@ sure every branch is either defended or knowingly accepted.
 
 ```mermaid
 flowchart LR
+    accTitle: An attack tree decomposing an attacker's goal of reading a patient record.
     A[Attacker goal:<br/>read patient record<br/>without authorization] --> B[Steal a<br/>valid login]
     A --> C[Bypass<br/>access control]
     A --> D[Read data<br/>at rest]

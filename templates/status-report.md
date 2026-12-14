@@ -41,6 +41,7 @@ _Diagram placeholder — paste a Mermaid diagram or link to `assets/diagrams/…
 
 ```mermaid
 flowchart LR
+    accTitle: Placeholder diagram: a client calls a service, which uses a data store.
     A[Client] --> B[Service]
     B --> C[(Data store)]
 ```

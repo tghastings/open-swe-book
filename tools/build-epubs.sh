@@ -40,6 +40,19 @@ title:
   text: "$maintitle"
 - type: subtitle
   text: "$subtitle"
+# Accessibility metadata (W3C EPUB Accessibility 1.1). Set explicitly, because
+# pandoc's defaults claim text alone is sufficient. Some diagrams show detail the
+# text does not repeat, so text and images are needed together. Change
+# accessModeSufficient to textual only after every complex figure has a full
+# text description (<details class="figure-description"> after its diagram).
+accessModes: [textual, visual]
+accessModeSufficient: ["textual,visual"]
+accessibilityFeatures: [alternativeText, MathML, readingOrder, structuralNavigation, tableOfContents]
+accessibilityHazards: [none]
+accessibilitySummary: >-
+  Every image has a short text alternative, and mathematics is encoded as MathML.
+  Some diagrams show detail that the surrounding text does not repeat, so the book
+  is not yet fully readable through text alone.
 ---
 YML
   local args=(-f html+tex_math_dollars --mathml
@@ -166,6 +179,9 @@ if pngs < 40 or svgs:
              "(expected ~47 png, 0 svg)")
 if "language-mermaid" in x or 'class="mermaid"' in x:
     sys.exit(f"DIAGRAM FAILURE in {path}: unrendered mermaid source shipped")
+if 'alt="diagram"' in x or 'alt=""' in x:
+    sys.exit(f"ALT TEXT FAILURE in {path}: a diagram has no accTitle "
+             "(run tools/check-diagrams.py)")
 PY
   fi
   echo "built: $name (purity ok)"

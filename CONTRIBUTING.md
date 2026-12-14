@@ -51,6 +51,16 @@ living resource, and clear, well‑sourced contributions are very welcome.
 - **Diagrams:** use [Mermaid](https://mermaid.js.org/) fenced code blocks (```` ```mermaid ````)
   so they render on GitHub and in mdBook. Keep an SVG export in `assets/diagrams/`
   if the diagram is complex.
+- **Diagram text alternatives:** give every diagram an `accTitle:` line, right after the
+  diagram-type line, that says in one sentence what the figure shows. It becomes the alt
+  text on the site and in the EPUB and PDF editions, and the figure caption in print;
+  `tools/check-diagrams.py` fails without it. When a figure carries detail that the
+  surrounding prose does not repeat (a class's members, a chart's values), follow it with a
+  long description that a reader can use in place of the image:
+  `<details class="figure-description">`, then `<summary>Text description of the …</summary>`
+  on the next line, a blank line, the description in Markdown, a blank line, and
+  `</details>`. The site shows it collapsed, the EPUB and PDF editions show it open, and
+  print drops it.
 - **Callouts:** use blockquotes with a bold lead‑in, e.g. `> **Principle.** …`,
   `> **Pitfall.** …`, `> **Case study.** …`.
 - **Terminology:** bold a term the first time you define it. Keep to US spelling.
@@ -66,7 +76,8 @@ living resource, and clear, well‑sourced contributions are very welcome.
 1. Fork and branch: `git checkout -b improve-chapter-10-mcdc`.
 2. Edit Markdown. Preview locally with `mdbook serve` if you have
    [mdBook](https://rust-lang.github.io/mdBook/) installed.
-3. Run `python3 tools/check-footnotes.py` (citation numbering) and
+3. Run `python3 tools/check-footnotes.py` (citation numbering),
+   `python3 tools/check-diagrams.py` (diagram text alternatives), and
    `python3 tools/check-sources.py` (do the cited URLs still resolve?), or at least verify
    any new links by hand.
 4. Open a pull request describing *what* changed and *why*, and cite sources for any

@@ -185,6 +185,7 @@ their connections are chosen deliberately, we call the result the system's
 
 ```mermaid
 flowchart TD
+    accTitle: Decomposing a complex system into modules joined by narrow, explicit interfaces.
     A[Complex system] -->|decompose| B[Module 1]
     A --> C[Module 2]
     A --> D[Module 3]
@@ -257,6 +258,7 @@ Every project runs under three linked constraints:
 
 ```mermaid
 flowchart TD
+    accTitle: The iron triangle coupling scope, cost, and time.
     S[Scope] --- C[Cost]
     C --- T[Time]
     T --- S

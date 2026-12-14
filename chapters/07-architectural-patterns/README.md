@@ -65,6 +65,7 @@ persistence) layer talks to databases, message queues, and the outside world.
 
 ```mermaid
 flowchart TD
+    accTitle: The layered pattern with dependencies pointing downward from presentation to infrastructure.
     P["Presentation layer<br/>(screens, controllers, API endpoints)"]
     A["Application / service layer<br/>(use-case coordination, transactions)"]
     D["Domain layer<br/>(business rules, entities)"]
@@ -364,6 +365,7 @@ be duplicated: consistency, concurrency control, integrity constraints, and dura
 
 ```mermaid
 flowchart TD
+    accTitle: Independent accessors coordinating only through a central shared data store.
     subgraph accessors [Independent accessors]
         C1[Component A]
         C2[Component B]
@@ -410,6 +412,7 @@ observers implement that operation; it knows nothing else about them.
 
 ```mermaid
 flowchart LR
+    accTitle: Observers subscribe to a subject that notifies each of them on change.
     Subj["Subject<br/>observers: List&lt;Observer&gt;<br/>subscribe() / notify()"]
     O1["Observer 1<br/>update()"]
     O2["Observer 2<br/>update()"]
@@ -677,6 +680,7 @@ editing the data in one place causes every view to refresh.
 
 ```mermaid
 flowchart TD
+    accTitle: Model-View-Controller: the controller updates the model, which notifies the observing view.
     U((User))
     V["View<br/>renders model"]
     C["Controller<br/>interprets input"]
@@ -1041,6 +1045,7 @@ about what comes before or after it; it only knows the shape of the data on its 
 
 ```mermaid
 flowchart LR
+    accTitle: A linear pipes-and-filters pipeline carrying data from source through filters to sink.
     Src[(Source)] -->|pipe| F1["Filter: split"] -->|pipe| F2["Filter: transform"]
     F2 -->|pipe| F3["Filter: aggregate"] -->|pipe| Sink[(Sink)]
     classDef f fill:#efe,stroke:#6a6,color:#000;
@@ -1085,6 +1090,7 @@ in, and the topology can express joins, splits, and conditional routing.
 
 ```mermaid
 flowchart LR
+    accTitle: A dataflow network branching to parallel filters and merging their results.
     S[(Source)] --> A[Filter A]
     A --> B[Filter B]
     A --> C[Filter C]
@@ -1146,6 +1152,7 @@ route all records with the same key to the same reducer.
 
 ```mermaid
 flowchart LR
+    accTitle: MapReduce: sharded input mapped, shuffled by key, then reduced to a result.
     In[(Huge input,<br/>sharded)] --> M1[map] --> Sh{{shuffle<br/>by key}}
     In --> M2[map] --> Sh
     In --> M3[map] --> Sh
@@ -1191,6 +1198,7 @@ does in §7.1.
 
 ```mermaid
 flowchart TD
+    accTitle: Many clients sending requests to one server that owns the shared resource.
     C1[Client A]
     C2[Client B]
     C3[Client C]
@@ -1428,6 +1436,7 @@ knowing.
 
 ```mermaid
 flowchart TD
+    accTitle: A broker locating and routing client requests across interchangeable servers.
     C1[Client A]
     C2[Client B]
     B{"Broker<br/>locates, routes,<br/>load-balances"}
@@ -1630,6 +1639,7 @@ interfaces:
 
 ```mermaid
 flowchart LR
+    accTitle: A shared platform exposing variation points where alternative plug-ins attach.
     Core["Shared platform /<br/>reference architecture<br/>(all commonalities)"]
     VP1{{"Variation point:<br/>payment"}}
     VP2{{"Variation point:<br/>region rules"}}
@@ -1663,6 +1673,7 @@ from the platform that the per-product savings exceed the extra platform cost.
 
 ```mermaid
 flowchart LR
+    accTitle: Product-line break-even: many products recover the platform cost that few cannot.
     subgraph few [Few products]
       direction TB
       a["Platform cost is<br/>never recovered →<br/>product line loses"]

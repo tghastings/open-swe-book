@@ -28,6 +28,10 @@ jobs:
       - name: Validate footnote numbering
         run: python3 tools/check-footnotes.py
 
+      # Every Mermaid diagram needs an accTitle: line (its alt text in every edition).
+      - name: Check diagram text alternatives
+        run: python3 tools/check-diagrams.py
+
       - name: Install mdBook + mdbook-mermaid
         run: |
           # Checksums pin the exact release files (recorded 2026-10-11; upstream publishes

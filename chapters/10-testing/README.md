@@ -1310,6 +1310,7 @@ integration tests, and *only a handful* of slow end-to-end tests.[^12]
 
 ```mermaid
 flowchart TD
+    accTitle: The testing pyramid: many fast unit tests beneath fewer integration tests and a handful of slow end-to-end tests.
     E["End-to-End / UI tests<br/>few · slow · brittle · high confidence per test"]
     I["Integration / service tests<br/>some · medium speed"]
     U["Unit tests<br/>many · fast · precise · cheap"]
@@ -1475,6 +1476,7 @@ Its control-flow graph:
 
 ```mermaid
 flowchart TD
+    accTitle: Control-flow graph of the classify-and-sum function, with two decision nodes and a loop back-edge.
     N1(("1: enter")) --> N2{"2: n &lt; 0 ?"}
     N2 -- "true" --> N3["3: return 'negative'"]
     N2 -- "false" --> N4["4: total=0; i=1"]

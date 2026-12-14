@@ -166,6 +166,7 @@ overlays these same four milestones on a two-week rhythm.
 
 ```mermaid
 gantt
+    accTitle: The four project deliverables overlaid on the fifteen-week concepts track.
     title Team project across ~15 weeks (deliverables in bold)
     dateFormat  YYYY-MM-DD
     axisFormat  W%-U

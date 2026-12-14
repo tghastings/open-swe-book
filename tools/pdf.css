@@ -64,7 +64,7 @@ div[style*="break-before"] {
 
 /* A diagram taller than the page body (9.27in on Letter) was split across two
    pages and drawn on both. Cap the height and keep the proportions. */
-img[alt="diagram"] {
+img.diagram {
   max-height: 8.8in !important;
   object-fit: contain;
   object-position: left top;

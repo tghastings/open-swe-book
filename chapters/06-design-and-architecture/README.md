@@ -62,6 +62,7 @@ most consequential end.
 
 ```mermaid
 flowchart TD
+    accTitle: The design continuum from architecture down to implementation, each level constraining the one below.
     A["Architecture<br/>(system#8209;wide,&nbsp;expensive&nbsp;to&nbsp;change)"] -- constrains --> B["High-level design<br/>(subsystems,&nbsp;module&nbsp;boundaries)"]
     B -. realized by .-> A
     B -- constrains --> C["Detailed design<br/>(class&nbsp;responsibilities,&nbsp;interfaces)"]
@@ -727,6 +728,7 @@ you can read at a glance.
 
 ```mermaid
 classDiagram
+    accTitle: UML class diagram of a messaging domain and the relationships among its classes.
     class User {
         -id: UserId
         -displayName: String
@@ -760,6 +762,36 @@ classDiagram
     Message "0..*" o-- "0..*" Attachment : aggregation
     User ..> Conversation : dependency
 ```
+
+<details class="figure-description">
+<summary>Text description of the class diagram</summary>
+
+The diagram has five classes. Every attribute is private (`-`) and every operation is
+public (`+`).
+
+- **User** — attributes `id: UserId`, `displayName: String`, `status: Presence`; operations
+  `send(to: Conversation, body: String) : Message` and `setStatus(s: Presence) : void`.
+- **Message** — attributes `id: MessageId`, `body: String`, `sentAt: Instant`; operation
+  `markRead() : void`.
+- **Conversation** — attributes `id: ConversationId`, `title: String`; operations
+  `post(m: Message) : void` and `participants() : List<User>`.
+- **GroupConversation** — attribute `adminIds: Set<UserId>`; operation
+  `promote(u: User) : void`.
+- **Attachment** — attributes `filename: String`, `sizeBytes: long`; no operations.
+
+Five labeled lines join them; §6.3.2 explains each kind.
+
+- *generalization* — from `GroupConversation` to `Conversation`, with a hollow triangle at
+  `Conversation`.
+- *sends* (an association) — from `User` (multiplicity `1`) to `Message` (`0..*`), with an
+  arrowhead at `Message`.
+- *composition* — between `Conversation` (`1`) and `Message` (`0..*`), with a filled
+  diamond at `Conversation`.
+- *aggregation* — between `Message` (`0..*`) and `Attachment` (`0..*`), with a hollow
+  diamond at `Message`.
+- *dependency* — a dashed arrow from `User` to `Conversation`.
+
+</details>
 
 Read the boxes first: a `User` hides its `id` and `status` (private, the `-`) but promises
 a public `send` operation (the `+`). The lines between class boxes show the relationships
@@ -820,6 +852,7 @@ plus one.[^17] The four cover distinct concerns; the "+1" ties them together.
 
 ```mermaid
 flowchart TB
+    accTitle: Kruchten's 4+1 view model organizing an architecture into four views plus scenarios.
     subgraph plus1[" "]
         SC["+1 · Scenarios<br/>(use cases that<br/>exercise the others)"]
     end
@@ -959,6 +992,7 @@ is a component-and-connector (process) view for that overview.
 
 ```mermaid
 flowchart TB
+    accTitle: Component-and-connector view of the communications app encoding its quality requirements.
     subgraph client["Client (browser / mobile)"]
         UI[Chat UI]
     end
@@ -1002,6 +1036,7 @@ the application layer owns.
 
 ```mermaid
 flowchart TB
+    accTitle: Layered development view showing permitted module dependencies and an independent domain model.
     subgraph L1["Presentation layer"]
         WEB[web-ui]
     end

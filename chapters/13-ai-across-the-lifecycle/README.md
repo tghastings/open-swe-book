@@ -60,6 +60,7 @@ questions differ at each:
 
 ```mermaid
 flowchart TD
+    accTitle: A ladder of AI coding assistance, from autocomplete up to multi-agent swarms.
     A["Autocomplete<br/>(line/block suggestions)"] --> B["Chat assistant<br/>(ask, explain, refactor)"]
     B --> C["In-IDE agent<br/>(multi-file edits, runs tools)"]
     C --> D["Autonomous agent<br/>(takes an issue →<br/>opens a PR)"]
@@ -119,6 +120,7 @@ owns.*
 
 ```mermaid
 flowchart TD
+    accTitle: AI's role mapped onto each discipline of the software lifecycle.
     P[Process &amp; Teamwork<br/>Ch.2] --> R[Requirements<br/>Ch.3-4]
     R --> U[Use Cases<br/>Ch.5]
     U --> D[Design &amp; Architecture<br/>Ch.6-7]
@@ -553,6 +555,7 @@ decision you have not made:[^24]
 
 ```mermaid
 flowchart TD
+    accTitle: The spec-driven development pipeline: each phase is gated by human approval, and a failed check sends the work back to the specification.
     C["Constitution<br/>project principles"] --> S["Specify<br/>what &amp; why"]
     S --> P["Plan<br/>how: stack, architecture"]
     P --> T["Tasks<br/>ordered, testable units"]
@@ -734,6 +737,7 @@ that step on the three beneath it:
 
 ```mermaid
 flowchart TD
+    accTitle: The four layers of working with agents, from prompting a single exchange up to a loop that runs the harness on its own.
     P["Prompt engineering<br/>— the words for one exchange"] --> C["Context engineering<br/>— what's in the window now"]
     C --> H["Harness engineering<br/>— arming one run: tools, actions, 'done'"]
     H --> L["Loop engineering<br/>— making it run itself, over and over"]
@@ -765,6 +769,7 @@ Osmani's post:[^32]
 
 ```mermaid
 flowchart TD
+    accTitle: The five moves of one loop turn; scheduling closes the cycle so the next turn begins on its own.
     D["Discovery<br/>find this turn's work"] --> H["Handoff<br/>hand it off, isolated"]
     H --> V["Verification<br/>a second agent says 'no'"]
     V --> Pe["Persistence<br/>write state outside the chat"]
@@ -819,6 +824,7 @@ agent, with different instructions, that carries less of the first one's self-pe
 
 ```mermaid
 flowchart LR
+    accTitle: The generator–evaluator split: a separate agent that assumes the code is broken checks the generator's work and returns reasons to fix.
     G["Generator<br/>writes the code"] -->|draft| E["Evaluator<br/>different agent;<br/>assumes it's broken"]
     E -->|"reject + reasons"| G
     classDef gen fill:#eef,stroke:#66a,color:#000;
