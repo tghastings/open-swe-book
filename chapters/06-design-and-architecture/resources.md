@@ -43,7 +43,8 @@ resource is free to read but not openly relicensable, it is marked *free to read
   treatment of the coupling and cohesion ladders used in §6.2.2. *License:* commercial
   book, still in copyright. Check your library for the full text.
 - 📄 **R. C. Martin, "Design Principles and Design Patterns"** (2000) — the paper that
-  collected the five principles later known as SOLID (§6.2.3).
+  collected four of the five principles later known as SOLID: open-closed, Liskov
+  substitution, dependency inversion, and interface segregation (§6.2.3).
   [Archived PDF](https://web.archive.org/web/20030416004136/http://www.objectmentor.com/resources/articles/Principles_and_Patterns.PDF)
   via the Wayback Machine. *License:* © Robert C. Martin, *free to read*.
 - 📄 **B. Meyer, *Object-Oriented Software Construction*** (1988; 2nd ed. 1997) — origin of

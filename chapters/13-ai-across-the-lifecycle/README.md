@@ -124,14 +124,15 @@ flowchart TD
     P[Process &amp; Teamwork<br/>Ch.2] --> R[Requirements<br/>Ch.3-4]
     R --> U[Use Cases<br/>Ch.5]
     U --> D[Design &amp; Architecture<br/>Ch.6-7]
-    D --> C[Code + Static Checking<br/>Ch.9]
+    D --> V[Version Control<br/>Ch.8]
+    V --> C[Code + Static Checking<br/>Ch.9]
     C --> T[Testing<br/>Ch.10]
     T --> S[Software Security<br/>Ch.11]
     S --> M[Quality Metrics<br/>Ch.12]
     M --> O[Delivery &amp; Maintenance<br/>Ch.14-15]
     O -.feedback.-> R
     classDef ai fill:#eef,stroke:#66a,color:#000;
-    class P,R,U,D,C,T,S,M,O ai;
+    class P,R,U,D,V,C,T,S,M,O ai;
 ```
 
 ### 13.2.1 Process and Teamwork (Chapter 2)
@@ -215,6 +216,15 @@ output produced faster than humans can vet it.[^13]
 - **Human owns:** deciding *intent and trust* (does this change do what we meant?), and
   keeping review standards from eroding under volume. Precision/recall trade-offs for
   analyzers (Chapter 9) matter more as more code flows through them.
+
+On most teams that review happens on pull requests in version control (Chapter 8), and
+agents change how you use it. Give each agent task its own branch — and, when agents run in
+parallel, its own worktree (§13.7.1) — so unfinished machine work stays off shared branches
+and a failed attempt can be thrown away whole. Ask agents for small, single-purpose diffs,
+because a reviewer can read a 50-line change with care but tends to skim a 2,000-line one
+(§9.3.2). And keep the trail: link each commit or pull request to the issue it addresses
+and, where your team records them, to the prompt or spec the agent worked from, so a later
+reader can trace a change back to the decision that asked for it.
 
 ### 13.2.7 Testing (Chapter 10)
 
@@ -550,12 +560,14 @@ implementation in minutes, the spec can be the thing you maintain and the code t
 regenerate — which is what Chapter 3 always *wanted* requirements to be.
 
 **The workflow.** Open-source toolkits such as GitHub's **Spec Kit** structure SDD as a
-pipeline of phases with a human checkpoint between each, so the agent never runs ahead of a
-decision you have not made:[^24]
+pipeline of phases and recommend reviewing each phase's output before the next begins.[^24]
+The toolkit does not enforce that review, so make it part of the workflow you adopt: put a
+human approval gate between phases, and the agent cannot run ahead of a decision you have
+not made:
 
 ```mermaid
 flowchart TD
-    accTitle: The spec-driven development pipeline: each phase is gated by human approval, and a failed check sends the work back to the specification.
+    accTitle: The spec-driven development pipeline: you approve each phase's output before the next begins, and a failed check sends the work back to the specification.
     C["Constitution<br/>project principles"] --> S["Specify<br/>what &amp; why"]
     S --> P["Plan<br/>how: stack, architecture"]
     P --> T["Tasks<br/>ordered, testable units"]
@@ -567,7 +579,8 @@ flowchart TD
     class C,S,P,T,I,V g;
 ```
 
-Each phase has one job, and you do not advance until its artifact is validated:
+Each phase has one job, and in this workflow you do not advance until you have validated its
+artifact:
 
 - **Constitution** — the project's non-negotiable principles (language, testing bar,
   security rules, style). Written once, referenced by every later phase. This is Chapter 3's
@@ -588,10 +601,9 @@ Each phase has one job, and you do not advance until its artifact is validated:
   workflow in mid-2026). It is §13.7.2's evaluator in miniature: the check runs against the
   spec, not against the implementer's own account of what it did.
 
-Between phases sit human approval gates. Their point is not ceremony; it is that a wrong
-decision caught in the spec is cheap to fix and the same decision discovered in production
-is not — §13.1.3's rising cost of a confident-but-wrong output, front-loaded to the cheapest
-place to catch it.
+The approval gates you keep between phases pay for themselves: a wrong decision caught in
+the spec is cheap to fix and the same decision discovered in production is not — §13.1.3's
+rising cost of a confident-but-wrong output, front-loaded to the cheapest place to catch it.
 
 > **Principle.** In spec-driven development the specification is the *source* and the code
 > is the *build output*. If the two disagree, the spec wins and you regenerate — which is
@@ -600,8 +612,9 @@ place to catch it.
 Practitioners report that agents get non-trivial tasks right on the first pass far more
 often when a real spec precedes the code than when they work from a one-line description.
 Spec Kit's own materials make that case without numbers,[^24] so treat it as practitioner
-experience rather than a controlled measurement — but the mechanism is sound and familiar to this book: **most agent failures
-are underspecification failures**, and SDD front-loads the specification. The bdfinst
+experience rather than a controlled measurement — but the mechanism is familiar to this
+book: a useful working assumption is that **many agent failures are underspecification
+failures**, and SDD front-loads the specification. The bdfinst
 *agentic-dev-team* project is a working template of the same shape — a
 `/specs → /plan → /build → /pr` loop in which acceptance-test, design, and UX *critic*
 agents challenge the plan before any code is written, and red-green-refactor discipline

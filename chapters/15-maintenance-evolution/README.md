@@ -13,13 +13,16 @@ building new ones — and this chapter is about the code you will inherit.
 The industry has names for that work, three of them from E. Burton Swanson's 1976
 taxonomy.[^1] **Corrective maintenance** fixes defects. **Adaptive maintenance** responds to
 a changing environment — a new OS version, a deprecated API, a new regulation — where the
-code did nothing wrong but the world moved. **Perfective maintenance** adds the features
-and improvements users keep asking a living system for. ISO/IEC/IEEE 14764 adds a fourth,
-**preventive maintenance**, which it defines narrowly as finding and fixing latent faults
-before they cause failures. Many teams stretch that label to cover refactoring and debt
-paydown, the work that keeps structure healthy so the other kinds stay affordable (the
-standard files such work under perfective).[^2] A widely cited historical rule of thumb
-places maintenance, taken together, at roughly 60 percent of a system's lifetime cost,
+code did nothing wrong but the world moved. **Perfective maintenance**, in Swanson's
+scheme, covered the features and improvements users keep asking a living system for. The
+current maintenance standard, ISO/IEC/IEEE 14764:2022, splits that category: **additive
+maintenance** adds functionality, while perfective maintenance keeps the improvements to
+existing behavior, performance, maintainability, and documentation. The standard also
+names **preventive maintenance**, which it defines narrowly as finding and fixing latent
+faults before they cause failures. Many teams stretch that label to cover refactoring and
+debt paydown, the work that keeps structure healthy so the other kinds stay affordable
+(the standard files such work under perfective).[^2] A widely cited historical rule of
+thumb places maintenance, taken together, at roughly 60 percent of a system's lifetime cost,
 within a range of about 40 to 80 percent — the share varies substantially by system, by
 organization, and by what gets classified as maintenance, but on average it is the larger
 part.[^3] Read that number again: at 60 percent, the phase this book spent fourteen

@@ -14,11 +14,12 @@ Resources are grouped as:
 - 🎓 **Course / MOOC** — university courseware or a free online course.
 - 📄 **Primary source** — the canonical spec, standard, or paper.
 - 🎥 **Video** — recorded lectures or talks.
+- 🛠 **Tool** — software or a hands-on practice environment you run yourself.
 
 > **Coverage summary.** The book's fifteen chapters cover a first course. The four
-> "anchor" open courses below reinforce most of that ground; the per-chapter tables add
-> focused resources for the rest (estimation, use-case mechanics, architectural pattern
-> catalogs, and the statistics in Chapter 12).
+> "anchor" resources below (three open courses and one free book) reinforce most of that
+> ground; the per-chapter tables add focused resources for the rest (estimation, use-case
+> mechanics, architectural pattern catalogs, and the statistics in Chapter 12).
 
 ## The four anchor courses
 
@@ -27,7 +28,7 @@ Resources are grouped as:
 | **MIT 6.031 Software Construction** — [web.mit.edu/6.031](http://web.mit.edu/6.031), [OCW 6.005 (2016)](https://ocw.mit.edu/courses/6-005-software-construction-spring-2016/) | 6, 9, 10 | Complete, polished reading notes on specs, ADTs, testing, code review, and design. | CC BY-NC-SA (OCW) |
 | **UC Berkeley — Engineering Software as a Service (ESaaS)** — [saasbook.info](https://saasbook.info/) | 1, 2, 3, 10 | Free book + MOOC on agile, BDD/user stories, and testing. | Free personal-use PDF, not openly licensed; videos and slides free |
 | **CMU 17-214 / 17-313 Software Engineering** — [17-313 course site](https://cmu-313.github.io/) | 2, 6, 9, 12 | Open slides/readings on process, design, reviews, and measurement. | Course-open |
-| **"Software Engineering at Google"** — [free online](https://abseil.io/resources/swe-book) | 1, 9, 10, 12 | Industry practices for reviews, testing, and metrics at scale. | CC BY-NC-ND |
+| **"Software Engineering at Google"** — [free online](https://abseil.io/resources/swe-book) | 1, 9, 10, 12 | A free book (not a course) on industry practices for reviews, testing, and metrics at scale. | CC BY-NC-ND |
 
 ---
 
@@ -40,7 +41,7 @@ Resources are grouped as:
 | 📄 | [IEEE-CS/ACM Software Engineering Code of Ethics](https://www.computer.org/education/code-of-ethics) | Professional conduct. |
 | 📄 | N. Leveson & C. Turner, ["An Investigation of the Therac-25 Accidents"](https://web.stanford.edu/class/cs240/old/sp2014/readings/therac-25.pdf) (IEEE Computer, 1993) | The canonical safety case study. |
 | 📄 | [SWEBOK Guide v4 (IEEE)](https://www.computer.org/education/bodies-of-knowledge/software-engineering) | The discipline's body of knowledge. |
-| 🎥 | [MIT 6.031 Lecture 1 "Static Checking"](http://web.mit.edu/6.031/www/sp21/classes/01-static-checking/) | Sets up "safe from bugs, easy to understand, ready for change." |
+| 📘 | [MIT 6.031 Lecture 1 "Static Checking"](http://web.mit.edu/6.031/www/sp21/classes/01-static-checking/) | Sets up "safe from bugs, easy to understand, ready for change." |
 
 Covers: what is SE, requirements challenge, complexity, defects/testing intro, the
 iron triangle (scope/cost/time), the VW & Therac-25 case studies, ethics.
@@ -94,7 +95,7 @@ MoSCoW, Kano, value/cost/risk, COCOMO.
 | 📘 | A. Cockburn, [*Use-Case Foundation* — templates & method](https://alistaircockburn.com/Use%20Case%20Foundation.pdf) | The definitive use-case method. |
 | 📄 | [UML Use Case Diagrams (OMG UML spec)](https://www.omg.org/spec/UML/) | Actors, relationships, notation. |
 | 📘 | [ESaaS §7 (user stories vs. use cases)](https://saasbook.info/) | When to use each. |
-| 🎥 | [Use case modeling tutorials (free)](https://www.uml-diagrams.org/use-case-diagrams.html) | Notation reference. |
+| 📄 | [Use case modeling tutorials (free)](https://www.uml-diagrams.org/use-case-diagrams.html) | Notation reference. |
 
 Covers: actors & goals, basic/alternative flows, extension points, use-case diagrams,
 include/extend relationships.
@@ -135,7 +136,7 @@ client-server, broker, RESTful APIs, product lines.
 | 📄 | [Markdown Guide](https://www.markdownguide.org/) · [CommonMark](https://commonmark.org/) | Markdown syntax and the standard. |
 | 📄 | [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow) · [Trunk-Based Development](https://trunkbaseddevelopment.com/) | Team workflows. |
 | 📄 | [Chris Beams — How to Write a Git Commit Message](https://cbea.ms/git-commit/) | Commit hygiene. |
-| 🎥 | ["Oh Shit, Git!?!"](https://ohshitgit.com/) | A recovery cookbook for common messes. |
+| 📘 | ["Oh Shit, Git!?!"](https://ohshitgit.com/) | A recovery cookbook for common messes. |
 
 Covers: version control and the commit graph, investigating history (pickaxe, blame,
 bisect), branching/merging/rebase, remotes and pull requests, merge conflicts, team workflows, and Markdown for READMEs and documentation.

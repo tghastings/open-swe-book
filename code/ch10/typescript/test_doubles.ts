@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 function applyDiscount(price: number, percent: number): number {
   if (price < 0) throw new RangeError("price must be non-negative");
   if (percent < 0 || percent > 100) throw new RangeError("percent must be in 0..100");
-  return Math.round(price * (1 - percent / 100) * 100) / 100;
+  const cents = Math.round(price * 100);                           // whole cents, held exactly
+  return Math.floor((cents * (100 - percent) + 50) / 100) / 100;  // + 50 rounds a half cent up
 }
 
 interface Catalog { priceOf(item: string): number; }
@@ -56,13 +57,16 @@ assert.deepEqual(spy.calls, ["mug"]);  // called exactly once, with "mug"
 class FakeDiscounts implements Discounts {
   private table: Record<string, number>;
   constructor(table: Record<string, number>) { this.table = { ...table }; }  // stand-in
-  percentFor(item: string): number { return this.table[item] ?? 0; }
+  percentFor(item: string): number {
+    return Object.hasOwn(this.table, item) ? this.table[item] : 0;   // own keys only
+  }
 }
 
 {
   const svc = new PriceService(new StubCatalog(), new FakeDiscounts({ mug: 25 }));
   assert.equal(svc.quote("mug"), 9.0);
   assert.equal(svc.quote("bowl"), 12.0);  // unknown item: no discount
+  assert.equal(svc.quote("constructor"), 12.0);  // inherited name: no discount either
 }
 
 console.log("stub, spy, and fake examples all passed");

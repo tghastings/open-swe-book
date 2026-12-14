@@ -193,7 +193,8 @@ Master's success is measured by the team needing them less over time.
 ### 2.2.3 Scrum Events
 
 Scrum's events are the framework's feedback loops made concrete. Each has a purpose; running
-them as empty ritual is a classic failure.
+them as empty ritual is a classic failure. The 2020 Scrum Guide counts five events: the
+sprint itself is one, the container that holds the other four.[^4]
 
 - **Sprint Planning** opens the sprint. The team and Product Owner agree on a **sprint goal**
   and select backlog items the team believes it can complete, breaking them into a plan of
@@ -629,28 +630,31 @@ arm is decomposition — from broad requirements down to detailed design; the ri
 integration and verification — from small units back up to the whole system.
 
 ```mermaid
-flowchart TD
-    accTitle: The V-model pairing each level of design with a matching level of testing.
-    R[Requirements] --> AD[Architecture / High-level design]
-    AD --> DD[Detailed / Module design]
-    DD --> IMPL[Implementation]
-    IMPL --> UT[Unit testing]
-    UT --> IT[Integration testing]
-    IT --> ST[System testing]
-    ST --> AT[Acceptance testing]
-    R -.-> AT
-    AD -.-> ST
-    DD -.-> IT
-    IMPL -.-> UT
+%%{init: {"flowchart": {"nodeSpacing": 90, "rankSpacing": 25, "padding": 8}}}%%
+flowchart LR
+    accTitle: The V-model, with design descending the left arm from user needs to detailed design, implementation at the base, and testing climbing the right arm from unit to acceptance, each design level linked to the test level that checks it.
+    %% Pairing links come first so the layout draws the V point-down.
+    UN["User<br/>needs"] -.- AT["Acceptance<br/>testing"]
+    SR["System<br/>requirements"] -.- ST["System<br/>testing"]
+    AR["Architecture"] -.- IT["Integration<br/>testing"]
+    DD["Detailed<br/>design"] -.- UT["Unit<br/>testing"]
+    UN --> SR
+    SR --> AR
+    AR --> DD
+    DD --> IMPL["Implementation"]
+    IMPL --> UT
+    UT --> IT
+    IT --> ST
+    ST --> AT
 ```
 
 The dashed lines carry the model's central insight: each design activity has a corresponding
-test activity that checks *whether that design was right*. The implementation is verified by
-unit tests; detailed module design by integration tests, which check that the pieces fit
-together the way the design claimed; the architecture by system tests; and the original
-requirements by acceptance tests. This pairing means you plan the tests *while*
-you do the design, not as an afterthought — and it makes explicit that different mistakes are
-caught at different levels.
+test activity that checks *whether that design was right*. Versions of the V draw the pairs
+slightly differently. One common mapping checks the detailed design with unit tests; the
+architecture with integration tests, which check that the pieces fit together the way the
+design claimed; the system requirements with system tests; and the user needs with
+acceptance tests. This pairing means you plan the tests *while* you do the design, not as an
+afterthought — and it makes explicit that different mistakes are caught at different levels.
 
 ### 2.5.2 Levels of Testing from Unit to Acceptance
 
@@ -807,13 +811,14 @@ process is, above all, a machine for reducing risk early.
 
 ## 2.8 Shape Up: Fixed Time, Variable Scope
 
-Scrum, XP, and the spiral all iterate in short cycles and carry unfinished work forward on
-a backlog. **Shape Up** — the method Basecamp published as a free online book — keeps the
-fixed cadence but makes three sharp bets that set it apart: it fixes time for the whole
-*project*, not only the iteration, so scope flexes until the work fits the cycle and
-nothing rolls over; it refuses to keep a backlog; and it hands a team a whole shaped
-problem rather than a list of tasks.[^18] It belongs in this chapter because it questions
-assumptions the other models share.
+Scrum and XP iterate in short cycles and carry unfinished work forward on a backlog; the
+spiral iterates too, though risk rather than a fixed cadence sets the pace of its loops.
+**Shape Up** — the method Basecamp published as a free online book — keeps a fixed cadence
+but makes three sharp bets that set it apart: it fixes time for the whole *project*, not
+only the iteration, so scope flexes until the work fits the cycle and nothing rolls over; it
+refuses to keep a backlog; and it hands a team a whole shaped problem rather than a list of
+tasks.[^18] It belongs in this chapter because it questions assumptions the other models
+share.
 
 Shape Up runs in three phases that overlap across the calendar:
 

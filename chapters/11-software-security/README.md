@@ -4,14 +4,14 @@
 > one concern among many. Chapter 3 had you draw **attack trees** and walk a STRIDE
 > checklist to ask what an adversary wants
 > ([§3.7](../03-user-requirements/#37-identifying-security-attacks)). Chapter 6 had you
-> write security as a **quality-attribute scenario**, so "the system shall be secure"
-> became something you could measure
-> ([§6.1.4](../06-design-and-architecture/#614-quality-attribute-scenarios-making-good-testable)).
-> Chapter 9's static analysis traced tainted input into a query, and Chapter 10's tests
-> probed the error paths an attacker lives on — and Chapter 14 will turn many of these
-> checks into automated pipeline gates. Security must be addressed throughout the software
-> lifecycle — requirements, design, implementation, dependencies, testing, and deployment.
-> This chapter brings those practices together.
+> turn performance and availability goals into measurable **quality-attribute scenarios**
+> ([§6.1.4](../06-design-and-architecture/#614-quality-attribute-scenarios-making-good-testable)),
+> and §11.1.4 applies the same format to security, so "the system shall be secure" becomes
+> something you can measure. Chapter 9's static analysis traced tainted input into a
+> query, and Chapter 10's tests probed the error paths an attacker lives on — and Chapter 14
+> will turn many of these checks into automated pipeline gates. Security must be addressed
+> throughout the software lifecycle — requirements, design, implementation, dependencies,
+> testing, and deployment. This chapter brings those practices together.
 
 For most of this book, "does it work?" has meant "does it do what the user needs?" Security
 asks a sharper question: does the system do *only* that, even when someone is actively
@@ -26,8 +26,8 @@ have already shipped.
 > **Principle.** Security is not a phase. A vulnerability can be designed in during
 > requirements, coded in during implementation, imported through a dependency, or
 > introduced by a deployment — so every earlier discipline in this book is also a security
-> control. The cheapest defense is the one you made impossible by design; the most
-> expensive is the one you patch after a breach.
+> control. The cheapest flaw to defend against is the one your design made impossible; the
+> most expensive is the one you patch after a breach.
 
 ## 11.1 Security Is a Lifecycle Property
 
@@ -336,7 +336,7 @@ SELECT * FROM appointments WHERE patient_name = '' OR '1'='1'
 
 The quote in the input ended the string early, and the rest became a condition that is true
 for every row, so a receptionist's search box now returns every patient's appointments. The
-same function also breaks for an ordinary patient named O'Brien, whose apostrophe ends the
+same function also breaks for an ordinary patient named `O'Brien`, whose apostrophe ends the
 string just as early and turns the lookup into a syntax error. (You may know the
 `Robert'); DROP TABLE` joke. Whether a second, stacked statement like that actually runs
 depends on the database driver; Python's `sqlite3`, for one, refuses to execute two

@@ -337,7 +337,9 @@ reconciliation does the rest.
 
 The failure guarantee is testable before any real bank or dispenser exists. Make the fake
 bank take the worst case at step 8 — record a debit, then lose the reply — and check the
-first two failure postconditions:
+first two failure postconditions against the amount withdrawn, along with the debit the fake
+recorded. Checking only that the queued reversals match the bank's debits would pass even if
+`withdraw` did nothing, because two empty lists are equal:
 
 ```generic
 // the fake bank records a debit at step 8, then its reply is lost
@@ -358,9 +360,11 @@ function withdraw(atm, bank, amount)          // steps 8–11
 atm <- new Atm with dispensed <- 0, reversals <- empty list
 bank <- new LostReplyBank with debits <- empty list
 withdraw(atm, bank, 200)
-// the failure postcondition: no cash out, and every possible debit is queued for reversal
-if atm.dispensed != 0 or atm.reversals != bank.debits then
-  fail "failure postcondition violated"
+// the worst case happened: the bank recorded a debit
+if bank.debits != [200] then fail "no debit recorded"
+// the failure postcondition: that debit is queued for reversal, and no cash went out
+if atm.reversals != [200] then fail "no reversal queued"
+if atm.dispensed != 0 then fail "cash dispensed"
 ```
 
 ```go
@@ -395,9 +399,16 @@ func withdraw(atm *Atm, bank *LostReplyBank, amount int) { // steps 8–11 of th
 func main() {
 	atm, bank := &Atm{}, &LostReplyBank{}
 	withdraw(atm, bank, 200)
-	// the failure postcondition: no cash out, and every possible debit is queued for reversal
-	if atm.dispensed != 0 || !slices.Equal(atm.reversals, bank.debits) {
-		panic("failure postcondition violated")
+	// the worst case happened: the bank recorded a debit
+	if !slices.Equal(bank.debits, []int{200}) {
+		panic("no debit recorded")
+	}
+	// the failure postcondition: that debit is queued for reversal, and no cash went out
+	if !slices.Equal(atm.reversals, []int{200}) {
+		panic("no reversal queued")
+	}
+	if atm.dispensed != 0 {
+		panic("cash dispensed")
 	}
 }
 ```
@@ -431,10 +442,11 @@ public class FailureGuarantee {
     Atm atm = new Atm();
     LostReplyBank bank = new LostReplyBank();
     withdraw(atm, bank, 200);
-    // the failure postcondition: no cash out, and every possible debit is queued for reversal
-    if (atm.dispensed != 0 || !atm.reversals.equals(bank.debits)) {
-      throw new AssertionError("failure postcondition violated");
-    }
+    // the worst case happened: the bank recorded a debit
+    if (!bank.debits.equals(List.of(200))) throw new AssertionError("no debit recorded");
+    // the failure postcondition: that debit is queued for reversal, and no cash went out
+    if (!atm.reversals.equals(List.of(200))) throw new AssertionError("no reversal queued");
+    if (atm.dispensed != 0) throw new AssertionError("cash dispensed");
   }
 }
 ```
@@ -467,9 +479,11 @@ function withdraw(atm, bank, amount) {      // steps 8–11 of the basic flow
 
 const atm = new Atm(), bank = new LostReplyBank();
 withdraw(atm, bank, 200);
-// the failure postcondition: no cash out, and every possible debit is queued for reversal
+// the worst case happened: the bank recorded a debit
+assert.deepEqual(bank.debits, [200]);
+// the failure postcondition: that debit is queued for reversal, and no cash went out
+assert.deepEqual(atm.reversals, [200]);
 assert.equal(atm.dispensed, 0);
-assert.deepEqual(atm.reversals, bank.debits);
 ```
 
 ```python
@@ -494,8 +508,11 @@ def withdraw(atm, bank, amount):            # steps 8–11 of the basic flow
 
 atm, bank = Atm(), LostReplyBank()
 withdraw(atm, bank, 200)
-# the failure postcondition: no cash out, and every possible debit is queued for reversal
-assert atm.dispensed == 0 and atm.reversals == bank.debits
+# the worst case happened: the bank recorded a debit
+assert bank.debits == [200]
+# the failure postcondition: that debit is queued for reversal, and no cash went out
+assert atm.reversals == [200]
+assert atm.dispensed == 0
 ```
 
 ```ruby
@@ -526,8 +543,11 @@ end
 
 atm, bank = Atm.new, LostReplyBank.new
 withdraw(atm, bank, 200)
-# the failure postcondition: no cash out, and every possible debit is queued for reversal
-raise "postcondition violated" unless atm.dispensed == 0 && atm.reversals == bank.debits
+# the worst case happened: the bank recorded a debit
+raise "no debit recorded" unless bank.debits == [200]
+# the failure postcondition: that debit is queued for reversal, and no cash went out
+raise "no reversal queued" unless atm.reversals == [200]
+raise "cash dispensed" unless atm.dispensed == 0
 ```
 
 ```typescript
@@ -558,9 +578,11 @@ function withdraw(atm: Atm, bank: LostReplyBank, amount: number): void {
 
 const atm = new Atm(), bank = new LostReplyBank();
 withdraw(atm, bank, 200);
-// the failure postcondition: no cash out, and every possible debit is queued for reversal
+// the worst case happened: the bank recorded a debit
+assert.deepEqual(bank.debits, [200]);
+// the failure postcondition: that debit is queued for reversal, and no cash went out
+assert.deepEqual(atm.reversals, [200]);
 assert.equal(atm.dispensed, 0);
-assert.deepEqual(atm.reversals, bank.debits);
 ```
 
 ### 5.3.2 From Actor Intentions to System Interactions

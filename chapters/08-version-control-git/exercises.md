@@ -33,10 +33,12 @@ reason about how Git behaves and how a team should use it.
    working tree? Explain using the three-areas model, and say what `git status` would show
    between the second edit and the commit.
 
-8. **[analysis]** A teammate accidentally ran `git reset --hard` and believes a morning's
-   committed work is gone forever. Explain why it very likely is *not* gone, name the command
-   you would use to find it, and outline the recovery. Then explain what the same command did
-   to any edits that had never been staged, and why the reflog cannot bring those back.
+8. **[analysis]** A teammate accidentally ran `git reset --hard HEAD~3` and believes a
+   morning's three commits are gone forever. Explain why they very likely are *not* gone, name
+   the command you would use to find them, and outline the recovery; then try it in a
+   disposable repository. Finally, explain what the same command did to uncommitted edits in
+   tracked files and why the reflog cannot bring those back, and say what happened to
+   untracked files.
 
 9. **[analysis]** Draw (by hand or in Mermaid) the commit graph for this sequence: commit A on
    `main`; branch `feature` off A; commit B on `feature`; switch to `main` and commit C; then

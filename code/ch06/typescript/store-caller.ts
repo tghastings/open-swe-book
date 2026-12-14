@@ -9,13 +9,14 @@ interface Store {                         // the promise, spelled out as a type
 }
 
 class MemoryUserStore implements Store {
-  private records: Record<string, User> = {};
-  find(id: string) { return this.records[id]; }
-  save(record: User) { this.records[record.id] = record; }
+  private records = new Map<string, User>();
+  find(id: string) { return this.records.get(id); }
+  save(record: User) { this.records.set(record.id, record); }
 }
 
 const store: Store = new MemoryUserStore();
 store.save({ id: "u7", name: "Kati" });
 assert.strictEqual(store.find("u7")!.name, "Kati");
 assert.strictEqual(store.find("nobody"), undefined);
+assert.strictEqual(store.find("constructor"), undefined);   // no inherited keys
 console.log("ok");

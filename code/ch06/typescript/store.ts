@@ -14,7 +14,10 @@ interface Store {                         // the promise, spelled out as a type
 class FileUserStore implements Store {    // the secret: one JSON file of all users
   private path: string;
   constructor(path: string) { this.path = path; }
-  find(id: string) { return this.load()[id]; }
+  find(id: string) {                      // own keys only, so "constructor" from the
+    const users = this.load();            // prototype is no user
+    return Object.hasOwn(users, id) ? users[id] : undefined;
+  }
   save(record: User) {
     fs.writeFileSync(this.path, JSON.stringify({ ...this.load(), [record.id]: record }));
   }
@@ -24,9 +27,9 @@ class FileUserStore implements Store {    // the secret: one JSON file of all us
 }
 
 class MemoryUserStore implements Store {  // the new secret: an in-memory table,
-  private records: Record<string, User> = {};   // now behind the same Store type
-  find(id: string) { return this.records[id]; }
-  save(record: User) { this.records[record.id] = record; }
+  private records = new Map<string, User>();   // now behind the same Store type
+  find(id: string) { return this.records.get(id); }
+  save(record: User) { this.records.set(record.id, record); }
 }
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "userstore-"));
@@ -34,6 +37,15 @@ for (const store of [new FileUserStore(path.join(dir, "users.json")), new Memory
   store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
   assert.strictEqual(store.find("u7")!.name, "Kati");
   assert.strictEqual(store.find("nobody"), undefined);
+  assert.strictEqual(store.find("constructor"), undefined);   // no inherited keys
+}
+
+// Saved keys survive a reload, and empty stores report inherited names as absent.
+assert.strictEqual(new FileUserStore(path.join(dir, "users.json")).find("u7")!.name, "Kati");
+for (const empty of [new FileUserStore(path.join(dir, "none.json")), new MemoryUserStore()]) {
+  for (const key of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+    assert.strictEqual(empty.find(key), undefined);
+  }
 }
 
 fs.rmSync(dir, { recursive: true, force: true }); // cleanup

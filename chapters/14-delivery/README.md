@@ -670,12 +670,15 @@ tightening validation, or changing what a field means breaks someone, often a cl
 own test suite never runs. When an incompatible change is unavoidable, split it with
 **expand–contract** (also called *parallel change*).[^19] Suppose the clinic app must
 replace a single `name` column with `given_name` and `family_name`. *Expand*: add the new
-columns and deploy code that writes both shapes and reads the new one, so either version
-can run against the schema and rollback stays safe. *Migrate*: backfill old rows and move
-every reader to the new columns. *Contract*: in a later deploy, once nothing reads `name`,
-drop it. Only the last step is irreversible, and by then nothing depends on what it
-removes. An API field retires the same way: add the replacement, serve both while
-consumers move, and remove the old one after an announced deprecation period.
+columns and deploy code that writes both shapes in one transaction but still reads `name`,
+which stays authoritative, so either version can run against the schema and rollback stays
+safe. *Migrate*: backfill the existing rows, check for missing or inconsistent values, and
+only then switch readers to the new columns, still writing both shapes for as long as a
+rollback might need `name`. *Contract*: in a later deploy, once nothing reads or writes
+`name` and rollback no longer needs it, drop it. Only the last step is irreversible, and by
+then nothing depends on what it removes. An API field retires the same way: add the
+replacement, serve both while consumers move, and remove the old one after an announced
+deprecation period.
 
 ### 14.3.5 When Deployment Goes Wrong: Two Case Studies
 
@@ -1138,11 +1141,13 @@ Walking the deployment in order:
    itself is sound.
 
 Step 2 runs a second Compose file. The file in §14.4.2 is the development version, and on a
-server its `build: .` would rebuild the app from whatever source happened to be there. The
-server's copy changes two entries of the `app` service and nothing else:
+server its `build: .` would rebuild the app from whatever source happened to be there. For
+the server's copy, start from §14.4.2's complete file, replace `build: .` with an `image:`
+line, and change `ports`. The excerpt below shows only those two entries of the `app`
+service:
 
 ```yaml
-# docker-compose.prod.yml — the server's copy. Everything not shown is unchanged.
+# docker-compose.prod.yml (excerpt) — the rest is §14.4.2's file, unchanged.
 services:
   app:
     image: registry.example.com/clinic-app@sha256:…   # the digest CI recorded (no build)
@@ -1152,14 +1157,16 @@ services:
 
 `docker compose -f docker-compose.prod.yml up -d` pulls that image and starts it, and builds
 nothing. Because the reference is a digest, the server runs the image CI tested or the pull
-fails, whatever has happened to the `1.4.3` tag since, and `docker compose ps` shows that
-digest beside the running app container. (If CI builds the image for more than one CPU
-architecture, each architecture's image has its own digest, so test the one your servers
-pull.) The `ports` entry matters as much. The development file's `"8000:8000"` publishes the
-app on every network interface of the host. On a server, that setting offers gunicorn's
-plain HTTP to anyone who can reach port 8000, which is the bypass the Pitfall in §14.5.3
-warns about. Bound to `127.0.0.1`, the port is reachable only from the host itself, where
-the reverse proxy runs.
+fails, whatever has happened to the `1.4.3` tag since, and
+`docker compose -f docker-compose.prod.yml ps` shows that digest beside the running app
+container. Name the file with `-f` in every Compose command on the server: without it,
+Compose reads `docker-compose.yml`, the development file, if one is there. (If CI builds the
+image for more than one CPU architecture, each architecture's image has its own digest, so
+test the one your servers pull.) The `ports` entry matters as much. The development file's
+`"8000:8000"` publishes the app on every network interface of the host. On a server, that
+setting offers gunicorn's plain HTTP to anyone who can reach port 8000, which is the bypass
+the Pitfall in §14.5.3 warns about. Bound to `127.0.0.1`, the port is reachable only from
+the host itself, where the reverse proxy runs.
 
 None of these steps is exotic, and a practiced small team can stand up a minimal version
 of this stack in an afternoon — expect your first time through to take longer, with DNS,
@@ -1302,10 +1309,13 @@ cheat the original four left open: recover *fast* by shipping quick, unplanned p
 and recovery time looks elite while deployment rework rate exposes how much of your
 delivery is cleanup. One loophole remains: redefine what counts as a deployment or a
 failure, and several numbers improve at once, so write both definitions down and hold them
-fixed. Then a team can only improve all five *together* by actually getting better at
-delivery: smaller changes, stronger pipelines, faster recovery. Under those conditions there
-is no cheap move that improves the whole dashboard, which is the property §12.1.2 said to
-look for.
+fixed. Even then, the five together are harder to game than any single metric, but they are
+not immune ([§12.2.3](../12-quality-metrics/#1223-flow-and-delivery-metrics)): pad the log
+with trivial deploys, and frequency rises while change fail rate and rework rate fall,
+because each real failure is now divided by more deployments. Pairing raises the price of a cheap
+move, which is what §12.1.2 asked of it, and the most reliable way to improve the whole
+dashboard is still to get better at delivery: smaller changes, stronger pipelines, faster
+recovery.
 
 ### 14.7.3 What the Research Found
 
@@ -1402,25 +1412,32 @@ It lives on the same host as the database, it disappears with `docker compose do
 failed disk, and it faithfully persists every mistake (a bad migration, a `DELETE` without
 a `WHERE`) the moment it happens. A **backup** is a copy kept somewhere else, from which you
 can rebuild the data after any of those. For Postgres, the simple version is a scheduled
-`pg_dump` copied to off-host storage; continuous archiving of the database's write-ahead
-log adds **point-in-time recovery**, the ability to restore to the minute before the bad
-`DELETE`.[^54]
+`pg_dump` copied to off-host storage, which restores the database only as it stood when the
+dump ran. **Point-in-time recovery**, the ability to restore to the minute before the bad
+`DELETE`, needs a physical base backup (taken with `pg_basebackup`, for example) plus an
+unbroken archive of the database's write-ahead log from that backup onward, which Postgres
+replays up to the moment you choose.[^54]
 
 Two numbers say how good the backups need to be.[^55] The **recovery point objective
-(RPO)** is the most data you can afford to lose, measured in time: a nightly dump implies
-an RPO of up to 24 hours, so a clinic that cannot re-enter a day of bookings needs
-something more frequent. The **recovery time objective (RTO)** is how long the service may
-stay down while you restore. Both are business decisions, and tighter ones cost more; pick
-them deliberately before an outage picks them for you.
+(RPO)** is the most data you can afford to lose, measured in time: a nightly dump can lose
+up to 24 hours of data, so a clinic that cannot re-enter a day of bookings needs something
+more frequent. The **recovery time objective (RTO)** is how long the service may stay down
+while you restore. Both are business decisions, and tighter ones cost more; pick them
+deliberately before an outage picks them for you.
 
 An untested backup is a hope. Dump jobs fail without anyone noticing, credentials expire,
 storage fills, and a restore procedure nobody has run turns out to need a step nobody
 wrote down. Google's SRE book makes the point directly: people do not really want backups,
-they want restores, and you only know you can restore by doing it.[^56] On a schedule,
-restore the latest backup into a scratch database, check that known records are present
-and recent, and time the whole procedure. The measured time is your real RTO, and the age
-of the newest restored record is your real RPO; if either misses its objective, change the
-backup method or renegotiate the objective.
+they want restores, and you only know you can restore by doing it.[^56] On a schedule, run
+a drill: write a marker record at a known time, simulate the failure, restore the latest
+backup into a scratch database, check that known records are present, and time the whole
+procedure. The drill gives you two observations: the recovery time, which you compare with
+the RTO, and the data lost, which you compare with the RPO. The marker measures the loss:
+if the restore contains it, you lost less than the gap between writing it and the failure;
+if not, you lost at least that much. (The age of the newest ordinary record cannot stand in
+for the marker, because on a quiet database it can be hours old with nothing lost.) If
+either observation misses its objective, change the backup method or renegotiate the
+objective.
 
 > **Principle.** Rehearse recovery before you need it. A restore you have timed and a
 > runbook someone has followed are what turn monitoring into an operating capability.

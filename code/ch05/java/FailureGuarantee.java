@@ -29,10 +29,11 @@ public class FailureGuarantee {
     Atm atm = new Atm();
     LostReplyBank bank = new LostReplyBank();
     withdraw(atm, bank, 200);
-    // the failure postcondition: no cash out, and every possible debit is queued for reversal
-    if (atm.dispensed != 0 || !atm.reversals.equals(bank.debits)) {
-      throw new AssertionError("failure postcondition violated");
-    }
+    // the worst case happened: the bank recorded a debit
+    if (!bank.debits.equals(List.of(200))) throw new AssertionError("no debit recorded");
+    // the failure postcondition: that debit is queued for reversal, and no cash went out
+    if (!atm.reversals.equals(List.of(200))) throw new AssertionError("no reversal queued");
+    if (atm.dispensed != 0) throw new AssertionError("cash dispensed");
     System.out.println("failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal");
   }
 }

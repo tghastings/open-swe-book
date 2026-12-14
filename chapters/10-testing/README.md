@@ -25,9 +25,9 @@ it is; the engineering lives in the four
 questions the rest of this section raises.
 
 > **Principle.** Testing can reveal the *presence* of defects but never their *absence*.[^1]
-> A passing suite means "no defect was triggered by these inputs," not "no defect
-> exists." Everything in this chapter is about making that first statement as strong as
-> it can practically be.
+> A passing suite means "these tests observed no failure in the behavior they checked," not
+> "no defect exists." Everything in this chapter is about making that first statement as
+> strong as it can practically be.
 
 ### 10.1.1 Issues during Testing
 
@@ -432,12 +432,15 @@ The obvious greedy rule — most valuable test first — spends nine of the ten 
 `T2`, `T3`, and `T4` instead: eleven regressions' worth in the same ten minutes. This is
 the **0/1 knapsack problem** — each test an item with a weight (its runtime) and a value;
 maximize value within the budget — which is NP-hard, and the real problem is harder
-still, because test values *overlap*: two tests that exercise the same code catch the
-same defects, so a selection's value is less than the sum of its parts. Practical
-approaches therefore lean on heuristics and search — knapsack approximations and genetic
-algorithms have both been studied[^6] — and large CI systems apply the same idea as
+still, because test values *overlap*: two tests that exercise the same code tend to catch
+the same defects, so a selection's value is usually less than the sum of its parts.
+Practical approaches therefore lean on heuristics and search — knapsack approximations and
+genetic algorithms have both been studied[^6] — and large CI systems apply the same idea as
 **predictive test selection**, weighting each test by its failure history and its
-relevance to the changed files.
+relevance to the changed files. Overlapping coverage does not by itself make a test
+redundant, though: two tests can run the same code and check different results, so compare
+their assertions (or their mutation scores) before you remove a test whose coverage
+overlaps another's.
 
 > **Principle.** A test budget is a constraint to design against, not permission to skip
 > testing quietly. Decide explicitly what runs at the merge gate and what runs
@@ -747,12 +750,13 @@ assertEquals(12.0, svc.quote("bowl"));           // unknown item: no discount
 ```javascript
 class FakeDiscounts {
   constructor(table) { this.table = { ...table }; }   // in-memory stand-in
-  percentFor(item) { return this.table[item] ?? 0; }
+  percentFor(item) { return Object.hasOwn(this.table, item) ? this.table[item] : 0; }
 }
 
 const svc = new PriceService(new StubCatalog(), new FakeDiscounts({ mug: 25 }));
 assert.equal(svc.quote("mug"), 9.0);
 assert.equal(svc.quote("bowl"), 12.0);           // unknown item: no discount
+assert.equal(svc.quote("constructor"), 12.0);    // inherited name: no discount either
 ```
 
 ```python
@@ -780,20 +784,27 @@ raise unless svc.quote("bowl") == 12.0           # unknown item: no discount
 class FakeDiscounts implements Discounts {
   private table: Record<string, number>;
   constructor(table: Record<string, number>) { this.table = { ...table }; }  // stand-in
-  percentFor(item: string): number { return this.table[item] ?? 0; }
+  percentFor(item: string): number {
+    return Object.hasOwn(this.table, item) ? this.table[item] : 0;   // own keys only
+  }
 }
 
 const svc = new PriceService(new StubCatalog(), new FakeDiscounts({ mug: 25 }));
 assert.equal(svc.quote("mug"), 9.0);
 assert.equal(svc.quote("bowl"), 12.0);           // unknown item: no discount
+assert.equal(svc.quote("constructor"), 12.0);    // inherited name: no discount either
 ```
 
 Unit tests are the workhorses of a suite because they are *fast*, *precise*, and *stable*:
 fast because they touch no network or disk, precise because a failure points at one unit,
 and stable because they do not break when an unrelated part of the system changes. Here is
-a unit under test and a small suite. Its contract: for finite inputs, round to the nearest
-cent, with a half cent rounding up. (Floating-point money keeps the example short; billing
-code uses a decimal type or integer cents.)
+a unit under test and a small suite. Its contract: for a price in whole cents and a
+whole-number percent, round to the nearest cent, with a half cent rounding up.
+(Floating-point money keeps the example short, but binary floating point stores most cent
+amounts inexactly, and rounding the raw product would send some ties the wrong way — $4.35
+at 10% off is $3.915, which would come out $3.91. So the function converts the price to
+whole cents and does its rounding in whole numbers. Billing code usually keeps money in a
+decimal type or integer cents throughout.)
 
 ```generic
 // reduce price by percent (0..100); reject bad input
@@ -804,7 +815,8 @@ function apply_discount(price, percent)
   if percent < 0 or percent > 100 then
     error "percent must be in 0..100"
   end if
-  return round(price * (1 - percent / 100) to 2 decimals, half up)
+  cents <- round(price * 100)                             // whole cents, held exactly
+  return ((cents * (100 - percent) + 50) div 100) / 100   // + 50 rounds a half cent up
 end function
 ```
 
@@ -817,7 +829,8 @@ func ApplyDiscount(price, percent float64) (float64, error) {
 	if percent < 0 || percent > 100 {
 		return 0, errors.New("percent must be in 0..100")
 	}
-	return math.Round(price*(1-percent/100)*100) / 100, nil
+	cents := math.Round(price * 100)                           // whole cents, held exactly
+	return math.Floor((cents*(100-percent)+50)/100) / 100, nil // + 50 rounds a half cent up
 }
 ```
 
@@ -827,7 +840,8 @@ static double applyDiscount(double price, double percent) {
   if (price < 0) throw new IllegalArgumentException("price must be non-negative");
   if (percent < 0 || percent > 100)
     throw new IllegalArgumentException("percent must be in 0..100");
-  return Math.round(price * (1 - percent / 100) * 100) / 100.0;
+  long cents = Math.round(price * 100);                            // whole cents, held exactly
+  return Math.floor((cents * (100 - percent) + 50) / 100) / 100;  // + 50 rounds a half cent up
 }
 ```
 
@@ -836,7 +850,8 @@ static double applyDiscount(double price, double percent) {
 function applyDiscount(price, percent) {
   if (price < 0) throw new RangeError("price must be non-negative");
   if (percent < 0 || percent > 100) throw new RangeError("percent must be in 0..100");
-  return Math.round(price * (1 - percent / 100) * 100) / 100;
+  const cents = Math.round(price * 100);                           // whole cents, held exactly
+  return Math.floor((cents * (100 - percent) + 50) / 100) / 100;  // + 50 rounds a half cent up
 }
 ```
 
@@ -847,8 +862,9 @@ def apply_discount(price, percent):
     raise ValueError("price must be non-negative")
   if percent < 0 or percent > 100:
     raise ValueError("percent must be in 0..100")
-  # int(x + 0.5) rounds a half cent up; Python's round() would send ties to the even digit
-  return int(price * (1 - percent / 100) * 100 + 0.5) / 100
+  cents = round(price * 100)          # whole cents (price * 100 is never a tie)
+  # + 50, then //, rounds a half cent up; round() here would send ties to the even digit
+  return (cents * (100 - percent) + 50) // 100 / 100
 ```
 
 ```ruby
@@ -856,7 +872,8 @@ def apply_discount(price, percent):
 def apply_discount(price, percent)
   raise ArgumentError, "price must be non-negative" if price < 0
   raise ArgumentError, "percent must be in 0..100" unless (0..100).cover?(percent)
-  (price * (1 - percent / 100.0)).round(2)
+  cents = (price * 100).round                       # whole cents, held exactly
+  (cents * (100 - percent) + 50).div(100) / 100.0   # + 50 rounds a half cent up
 end
 ```
 
@@ -865,7 +882,8 @@ end
 function applyDiscount(price: number, percent: number): number {
   if (price < 0) throw new RangeError("price must be non-negative");
   if (percent < 0 || percent > 100) throw new RangeError("percent must be in 0..100");
-  return Math.round(price * (1 - percent / 100) * 100) / 100;
+  const cents = Math.round(price * 100);                           // whole cents, held exactly
+  return Math.floor((cents * (100 - percent) + 50) / 100) / 100;  // + 50 rounds a half cent up
 }
 ```
 
@@ -875,6 +893,7 @@ cases <- [
   ("no discount",     100.0,   0, 100.0),
   ("half off",        143.0,  50,  71.5),
   ("rounds to cents",   9.99,  10,   8.99),
+  ("half cent up",      4.35,  10,   3.92),
   ("full discount",    40.0, 100,   0.0),
 ]
 for each (name, price, percent, want) in cases do
@@ -894,6 +913,7 @@ func TestApplyDiscount(t *testing.T) {
 		{"no discount", 100.0, 0, 100.0},
 		{"half off", 143.0, 50, 71.5},
 		{"rounds to cents", 9.99, 10, 8.99},
+		{"half cent up", 4.35, 10, 3.92},
 		{"full discount", 40.0, 100, 0.0},
 	}
 	for _, c := range cases {
@@ -920,6 +940,7 @@ class ApplyDiscountTest {
   @Test void noDiscount()    { assertEquals(100.0, applyDiscount(100.0, 0)); }
   @Test void halfOff()       { assertEquals(71.5, applyDiscount(143.0, 50)); }
   @Test void roundsToCents() { assertEquals(8.99, applyDiscount(9.99, 10)); }
+  @Test void halfCentUp()    { assertEquals(3.92, applyDiscount(4.35, 10)); }
   @Test void fullDiscount()  { assertEquals(0.0, applyDiscount(40.0, 100)); }
   @Test void rejectsBadPercent() {
     assertThrows(IllegalArgumentException.class, () -> applyDiscount(100.0, 150));
@@ -934,6 +955,7 @@ const assert = require("node:assert/strict");
 test("no discount", () => assert.equal(applyDiscount(100.0, 0), 100.0));
 test("half off", () => assert.equal(applyDiscount(143.0, 50), 71.5));
 test("rounds to cents", () => assert.equal(applyDiscount(9.99, 10), 8.99));
+test("half cent up", () => assert.equal(applyDiscount(4.35, 10), 3.92));
 test("full discount", () => assert.equal(applyDiscount(40.0, 100), 0.0));
 test("rejects bad percent", () => {
   assert.throws(() => applyDiscount(100.0, 150), RangeError);
@@ -944,6 +966,7 @@ test("rejects bad percent", () => {
 def test_no_discount():        assert apply_discount(100.0, 0)   == 100.0
 def test_half_off():           assert apply_discount(143.0, 50)  == 71.5
 def test_rounds_to_cents():    assert apply_discount(9.99, 10)   == 8.99
+def test_half_cent_up():       assert apply_discount(4.35, 10)   == 3.92
 def test_full_discount():      assert apply_discount(40.0, 100)  == 0.0
 def test_rejects_bad_percent():
   import pytest
@@ -958,6 +981,7 @@ class TestApplyDiscount < Minitest::Test
   def test_no_discount     = assert_equal(100.0, apply_discount(100.0, 0))
   def test_half_off        = assert_equal(71.5, apply_discount(143.0, 50))
   def test_rounds_to_cents = assert_equal(8.99, apply_discount(9.99, 10))
+  def test_half_cent_up    = assert_equal(3.92, apply_discount(4.35, 10))
   def test_full_discount   = assert_equal(0.0, apply_discount(40.0, 100))
 
   def test_rejects_bad_percent
@@ -973,6 +997,7 @@ import assert from "node:assert/strict";
 test("no discount", () => assert.equal(applyDiscount(100.0, 0), 100.0));
 test("half off", () => assert.equal(applyDiscount(143.0, 50), 71.5));
 test("rounds to cents", () => assert.equal(applyDiscount(9.99, 10), 8.99));
+test("half cent up", () => assert.equal(applyDiscount(4.35, 10), 3.92));
 test("full discount", () => assert.equal(applyDiscount(40.0, 100), 0.0));
 test("rejects bad percent", () => {
   assert.throws(() => applyDiscount(100.0, 150), RangeError);
@@ -981,7 +1006,8 @@ test("rejects bad percent", () => {
 
 Each test names a distinct behavior and carries its own oracle (the expected value or the
 expected exception). Notice we are already thinking about selection: 0 and 100 are the
-*boundaries* of the valid percent range (§10.4.2), and 150 is an invalid class.
+*boundaries* of the valid percent range (§10.4.2), 150 is an invalid class, and $4.35 at
+10% lands on a half-cent tie, the boundary of the rounding rule.
 
 What makes a unit test *good*? The **FIRST** mnemonic names five properties worth
 enforcing on every test you write:[^8]
@@ -1022,6 +1048,10 @@ type Discounts interface{ PercentFor(item string) float64 }
 type PriceService struct {
 	catalog   Catalog   // unit A: name -> base price
 	discounts Discounts // unit B: name -> percent off
+}
+
+func NewPriceService(catalog Catalog, discounts Discounts) PriceService {
+	return PriceService{catalog, discounts}
 }
 
 func (s PriceService) Quote(item string) (float64, error) {
@@ -1174,7 +1204,7 @@ class Catalog {
 
 class Discounts {
   constructor(percents) { this.percents = percents; }  // name -> percent off
-  percentFor(item) { return this.percents[item] ?? 0; }
+  percentFor(item) { return Object.hasOwn(this.percents, item) ? this.percents[item] : 0; }
 }
 
 test("quote integrates catalog and discounts", () => {
@@ -1243,7 +1273,9 @@ class MapCatalog implements Catalog {
 class MapDiscounts implements Discounts {
   percents: Record<string, number>;
   constructor(percents: Record<string, number>) { this.percents = percents; }
-  percentFor(item: string): number { return this.percents[item] ?? 0; }
+  percentFor(item: string): number {
+    return Object.hasOwn(this.percents, item) ? this.percents[item] : 0;
+  }
 }
 
 test("quote integrates catalog and discounts", () => {
@@ -1922,11 +1954,13 @@ the linear-vs-exponential saving that makes MC/DC affordable at scale.
 > each `if` as one decision. Write `if (a > 0 && b > 0)` as one compound `if` and two tests,
 > (T, T) and (F, ·), give 100% branch coverage while never showing that `b` matters. Split
 > it into two nested `if`s and branch coverage now demands the outer true/false and the
-> inner true/false — three tests that amount to MC/DC for `a && b`. The compound form is
-> the trap: the same report reads "100%" for weaker evidence. (Some tools count short-circuit
-> branches inside a condition, which closes part of this gap; check which yours counts.)
-> When correctness is critical, measure MC/DC explicitly with a tool that understands
-> compound conditions.
+> inner true/false — three tests, (T, T), (T, F), and (F, ·). They amount to MC/DC for
+> `a && b` only if the outer-false test happens to set `b` true, so that (F, T) pairs with
+> (T, T) for `a`; branch coverage does not ask for that, and masking MC/DC does not relax it
+> here, because in (F, F) the false `b` masks `a`. The compound form is the trap: the same
+> report reads "100%" for weaker evidence. (Some tools count short-circuit branches inside a
+> condition, which closes part of this gap; check which yours counts.) When correctness is
+> critical, measure MC/DC explicitly with a tool that understands compound conditions.
 
 ## 10.6 Input Coverage II: Combinatorial Testing
 
@@ -1943,12 +1977,14 @@ and with more parameters it explodes multiplicatively (ten binary flags is alrea
 combinations). That is infeasible, yet single-value testing ("try each browser once")
 misses interaction bugs like "date format breaks *only* on Edge *with* the JP locale."
 
-**Combinatorial testing** exploits an empirical regularity: the large majority of
-interaction defects are triggered by the interaction of just **two** parameters, and
-almost all of the rest by three.[^24] NIST studied fault databases across many domains and
-found that testing all *pairs* of parameter values catches the bulk of interaction faults.[^25]
-So instead of covering all *combinations*, we cover all *pairs* — **pairwise** (a.k.a.
-**all-pairs**, or 2-way) testing.
+**Combinatorial testing** exploits an empirical regularity: in the systems studied, most
+failures were triggered by a single parameter value or by the interaction of just **two**
+parameters, and failures that needed more interacting parameters were progressively
+rarer.[^24] NIST studied fault databases across many domains, and the figures vary by
+system: counted cumulatively, two or fewer parameters triggered between 53% and 97% of the
+failures in each of six studies, and three or fewer between 74% and 99%.[^25] So instead of
+covering all *combinations*, we cover all *pairs* — **pairwise** (a.k.a. **all-pairs**, or
+2-way) testing.
 
 The goal: choose a small set of test configurations such that for **every pair of
 parameters, every pair of their values appears together in at least one test.** For our
@@ -1985,9 +2021,13 @@ parameters needs fewer than twenty tests, not 59,049).
 > Combinatorial testing composes with black-box input analysis; it does not replace it.
 
 > **Pitfall.** Pairwise is a heuristic, not a guarantee. If a defect requires a *three-way*
-> interaction (fails only on Firefox + Linux + JP together), a 2-way suite may miss it. Use
-> higher-strength (3-way, 4-way) coverage for the most critical or most interaction-prone
-> subsystems, and let the empirical fault-strength data — not habit — set the level.
+> interaction (fails only on Firefox + Linux + JP together), a 2-way suite may miss it, and
+> the miss can be large. In a NIST study of browsers' Document Object Model (DOM), whose
+> conformance tests cover every combination of discretized values, a 2-way suite detected
+> only 37.5% of the faults those exhaustive tests found, a 3-way suite found no more, and a
+> 4-way suite found them all.[^26] Use higher-strength (3-way, 4-way) coverage for the most
+> critical or most interaction-prone subsystems, and let the empirical fault-strength data —
+> not habit — set the level.
 
 ## 10.7 Conclusion
 
@@ -2122,7 +2162,12 @@ methods.
     [csrc.nist.gov](https://csrc.nist.gov/pubs/journal/2004/06/software-fault-interactions-and-implications-for-s/final).
 
 [^25]: D. Richard Kuhn, Raghu N. Kacker, and Yu Lei, *Practical Combinatorial Testing*,
-    NIST Special Publication 800-142 (2010). [csrc.nist.gov](https://csrc.nist.gov/pubs/sp/800/142/final).
+    NIST Special Publication 800-142 (2010), Appendix B, Table 1. [csrc.nist.gov](https://csrc.nist.gov/pubs/sp/800/142/final).
+
+[^26]: D. Richard Kuhn, Renee Bryce, Feng Duan, Laleh Sh. Ghandehari, Yu Lei, and Raghu N.
+    Kacker, *Combinatorial Testing: Theory and Practice*, Advances in Computers 99 (2015),
+    §6.1 and Table 14.
+    [tsapps.nist.gov](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=918448).
 
 ---
 

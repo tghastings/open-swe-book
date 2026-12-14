@@ -1,33 +1,45 @@
-// §7.5.2 Deploying Test Servers — a stub HTTP server programmed to return 500,
-// asserting the clinic client's fallback behavior.
+// §7.5.2 Deploying Test Servers — a stub HTTP server that fails under /outage and
+// otherwise answers with an empty schedule, asserting that the clinic client keeps an
+// outage ("unavailable") apart from a day with no appointments.
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 )
 
-func alwaysFail(w http.ResponseWriter, _ *http.Request) { http.Error(w, "boom", 500) }
-func fetchAppointments(baseURL string) []byte {
+var ErrUnavailable = errors.New("schedule unavailable")
+
+// the stub: requests under /outage/ fail; the rest get 200 and an empty schedule
+func stub(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/outage/") {
+		http.Error(w, "boom", 500)
+	}
+}
+func fetchAppointments(baseURL string) ([]byte, error) {
 	resp, err := http.Get(baseURL + "/appointments")
 	if err != nil {
-		return nil // no connection: empty schedule, not a crash
+		return nil, ErrUnavailable // no connection: unavailable, not a crash
 	}
 	defer resp.Body.Close() // release the connection on every path
 	if resp.StatusCode >= 400 {
-		return nil // error status: same fallback
+		return nil, ErrUnavailable // error status: unavailable too
 	}
-	body, _ := io.ReadAll(resp.Body)
-	return body
+	return io.ReadAll(resp.Body) // an empty body: no appointments
 }
 
 func main() {
-	stub := httptest.NewServer(http.HandlerFunc(alwaysFail))
-	defer stub.Close()
-	if len(fetchAppointments(stub.URL)) != 0 {
-		panic("client should fall back to an empty schedule on 500")
+	srv := httptest.NewServer(http.HandlerFunc(stub))
+	defer srv.Close()
+	if _, err := fetchAppointments(srv.URL + "/outage"); !errors.Is(err, ErrUnavailable) {
+		panic("a 500 should report the schedule as unavailable")
 	}
-	fmt.Println("client fell back to an empty schedule on 500")
+	if body, err := fetchAppointments(srv.URL); err != nil || len(body) != 0 {
+		panic("an empty 200 should yield an empty schedule")
+	}
+	fmt.Println("client kept an outage apart from an empty schedule")
 }

@@ -136,14 +136,17 @@ refactoring, a real repository — not just prose. Show the work, not only the a
     up" without this suite, and why.
 
 3. **[analysis]** *Refactor under green.* With the characterization suite from exercise 2
-    in place, refactor your language's `norm_code` in small, named, behavior-preserving
-    moves (§15.3): at minimum, extract the normalization steps (trim/uppercase/strip
-    hyphens) into their own function, and remove the duplicated strict/empty handling so
-    the "what counts as invalid" decision lives in exactly one place. Rules: one move at
-    a time, suite green after every move, no behavior change (the suite is the referee —
-    including any pinned bug). Report each move by its name in Fowler's online catalog
-    (refactoring.com/catalog, the names §15.3 uses), and state after which move you would
-    commit, and why there rather than at the end.
+    in place, first make sure it pins missing, empty, and hyphen-only (`"---"`) inputs under
+    both `strict` values, adding those tests if it does not. Then refactor your language's
+    `norm_code` in small, named, behavior-preserving moves (§15.3). Every language must
+    extract the normalization steps (trim/uppercase/strip hyphens) into their own function.
+    Where your version ends with its own strict/empty branch, also remove that duplicated
+    handling so the "what counts as invalid" decision lives in one place; the Go version has
+    no such branch, so Go students instead explain why this second move does not apply.
+    Rules: one move at a time, suite green after every move, no behavior change (the suite
+    is the referee — including any pinned bug). Report each move by its name in Fowler's
+    online catalog (refactoring.com/catalog, the names §15.3 uses), and state after which
+    move you would commit, and why there rather than at the end.
 
 4. **[analysis]** *Build a technical-debt register.* The clinic-app team's codebase
     carries these known liabilities: (a) the authorization check is copy-pasted into
@@ -152,10 +155,12 @@ refactoring, a real repository — not just prose. Show the work, not only the a
     daylight-saving bug that two downstream call sites silently work around; (d) the
     billing module has no tests at all; (e) a feature flag from a promotion that ended
     last year still guards dead code in the checkout path. Build a **debt register**
-    (§15.5): for each item, classify it (deliberate or inadvertent), name the *interest*
-    it charges (what it costs the team per sprint, concretely) and the *principal* (what
-    paying it off would take). Then order the five for paydown, justify the order — and
-    identify the one item you would argue is *not* worth paying down this term, and why.
+    (§15.5): for each item, classify it as deliberate, inadvertent, or intent unknown (the
+    list gives no history, so for any item you mark unknown, name the evidence that would
+    settle it — `git blame`, an ADR, the original ticket), name the *interest* it charges
+    (what it costs the team per sprint, concretely) and the *principal* (what paying it off
+    would take). Then order the five for paydown, justify the order — and identify the one
+    item you would argue is *not* worth paying down this term, and why.
 
 5. **[analysis]** Your organization proposes a two-year big-bang rewrite of a
     ten-year-old billing system. Using §15.6 and the browser-rewrite case of §2.6.3,

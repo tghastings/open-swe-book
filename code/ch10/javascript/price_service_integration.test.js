@@ -7,7 +7,8 @@ const assert = require("node:assert/strict");
 function applyDiscount(price, percent) {
   if (price < 0) throw new RangeError("price must be non-negative");
   if (percent < 0 || percent > 100) throw new RangeError("percent must be in 0..100");
-  return Math.round(price * (1 - percent / 100) * 100) / 100;
+  const cents = Math.round(price * 100);                           // whole cents, held exactly
+  return Math.floor((cents * (100 - percent) + 50) / 100) / 100;  // + 50 rounds a half cent up
 }
 
 class Catalog {
@@ -17,7 +18,7 @@ class Catalog {
 
 class Discounts {
   constructor(percents) { this.percents = percents; }  // name -> percent off
-  percentFor(item) { return this.percents[item] ?? 0; }
+  percentFor(item) { return Object.hasOwn(this.percents, item) ? this.percents[item] : 0; }
 }
 
 class PriceService {

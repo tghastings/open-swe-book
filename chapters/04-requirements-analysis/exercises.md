@@ -45,9 +45,9 @@ Throughout, we reuse the **clinic scheduling app** from Chapters 1 and 3.
    b. Forecast the number of sprints remaining (round up) and the calendar weeks.
    c. Give an *optimistic* and a *pessimistic* forecast using the fastest and slowest of
       the four sprints, and state the completion range you would tell a sponsor.
-   d. Mid-Sprint-5, before any Sprint 5 story is done, the sponsor adds 30 points of new
-      "must-have" work. Redo the forecast from part (b). In one sentence, explain what this
-      shows about fixed-scope promises.
+   d. At the start of Sprint 5, before any Sprint 5 work is done, the sponsor adds 30 points
+      of new "must-have" work. Redo the forecast from part (b), counting from the start of
+      Sprint 5. In one sentence, explain what this shows about fixed-scope promises.
 
 5. **[analysis]** At sprint's end, a 13-point story is "almost finished — just needs
    testing." Your teammate argues it should count as, say, 11 points toward velocity since

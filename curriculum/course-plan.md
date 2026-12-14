@@ -22,7 +22,7 @@ pace.
 | 4 | Ch. 4 — Requirements Analysis | Backlog + estimates (Planning Poker) | Planning Poker; MoSCoW; Kano |
 | 5 | Ch. 5 — Use Cases | Use cases / stories for iteration 1 | Cockburn use cases |
 | 6 | Ch. 6 — Design & Architecture | Architecture sketch; class diagram | MIT 6.031; 4+1 views |
-| 7 | Ch. 7 — Architectural Patterns | **Status Report 1** (skeletal system) | Fowler PoEAA; MS patterns |
+| 7 | Ch. 7 — Architectural Patterns; end-to-end tests (§10.2.3) | **Status Report 1** (skeletal system) | Fowler PoEAA; MS patterns |
 | 8 | *Midterm / catch-up* | Sprint review + retrospective | — |
 | 9 | Ch. 9 — Static Checking; pipeline stages & gates (§14.2) | Harden CI: linters, code review as a gate | Google eng-practices; Fagan |
 | 10 | Ch. 10 — Testing (coverage); progressive deployment (§14.3) | Test plan; coverage targets; staged rollout for the project | MIT 6.031 testing; SEC 34-70694 |
@@ -66,7 +66,7 @@ progressive engineering-hardening arc (CI → CD → lint/dependency scans → d
 | 2 | Ch. 3 — User Requirements; Shape Up (§2.8, §4.2.4) | — |
 | 3 | Ch. 2 — Processes & types of agile (incl. Kanban, §2.9); Ch. 8 — Version Control (Git) | Teams form; **Sprint 0-0**: idea pitches; set up repo with protected `main` |
 | 4 | Ch. 6 — Design principles | **Sprint 0-1**: pitch swap + proposal with customer |
-| 5 | Ch. 7 — Architectures + REST (§7.5.4); idea presentations | **Sprint 0-2**: user stories + lo-fi UI/storyboards (§§3.4–3.5) |
+| 5 | Ch. 7 — Architectures + REST (§7.5.4); idea presentations | **Sprint 0-2**: user stories + lo-fi UI/storyboards (§§3.4–3.5); one use case with its basic flow and one alternative flow for an exception (Ch. 5, read before the sprint) |
 | 6 | Ch. 10 — Testing; CI pipelines (§14.2); DORA (§14.7) | **Sprint 0-3**: initial view, deployed; grad research topic + thesis |
 | 7 | Demo Day; sprints & iterations (§2.2) | **Sprint 1** begins; team review #0 |
 | 8 | *Test 1* | — |
@@ -77,7 +77,7 @@ progressive engineering-hardening arc (CI → CD → lint/dependency scans → d
 | 13 | Legacy code & refactoring (Ch. 15); Ch. 13 AI readings | Sprint 3 continues |
 | 14 | Work days; Ch. 12 metrics in practice | Sprint 3 due → Demo Day; **Sprint 4**; review #3 |
 | 15 | *Test 2* | Sprint 4 continues |
-| 16 | Final presentations | Sprint 4 due; individual write-ups; review #4; grad research paper due |
+| 16 | Final presentations | Sprint 4 due; **final team report** (App. A.5); individual write-ups; review #4; grad research paper due |
 
 Chapters 4–5 (estimation, use cases) are woven into the sprint work as read-before
 material (see the sprint table in the appendix page) rather than given lecture weeks.
@@ -130,7 +130,7 @@ By the end, a student can:
   testing as optional reading), 11–12 together in week 8 (Chapter 12 on its minimum path,
   §12.1–§12.5), 14–15 in week 9, and demos in week 10. Run a scoped-down project: proposal,
   two sprints, final demo.
-- **Bootcamp / self-study:** follow the four anchor courses in
+- **Bootcamp / self-study:** follow the four anchor resources in
   [`open-resources-map.md`](open-resources-map.md) alongside the chapters; do the
   project solo or in a pair.
 - **No team project:** keep the concepts track; use the checkpoints in

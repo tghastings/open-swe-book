@@ -1237,55 +1237,76 @@ enough of the protocol to exercise the client's behavior — you can program it 
 specific responses, simulate errors and timeouts, and record what the client sent. This
 lets you test client behavior that is nearly impossible to trigger against the real
 thing, such as "what does the UI do when the server returns a 500?" A short stub built
-from nothing but the standard library answers that question for the clinic client:
+from nothing but the standard library answers that question for the clinic client. The
+stub fails any request under `/outage` and answers the rest with an empty schedule, and the
+client keeps the two cases apart: a failed request comes back as *unavailable*, so the UI
+can say so instead of showing an outage as a day with no appointments.
 
 ```generic
-// a stub server programmed to always fail
-function always_fail(request)
-  respond with status 500 and body "boom"
+// a stub server: requests under /outage/ fail; the rest get an empty schedule
+function stub(request)
+  if request.path starts with "/outage/" then
+    respond with status 500 and body "boom"
+  else
+    respond with status 200 and an empty body
+  end if
 
 function fetch_appointments(base_url)
   response <- http_get(base_url + "/appointments")
   if response failed or response.status >= 400 then
-    return empty list   // fallback: empty schedule, not a crash
+    return unavailable   // an outage, kept apart from an empty schedule
   end if
-  return response.body
+  return response.body   // an empty body: no appointments
 
-stub <- start server serving always_fail on a free port
-if fetch_appointments(stub.url) != empty list then
-  fail "client should fall back to an empty schedule on 500"
+server <- start server serving stub on a free port
+if fetch_appointments(server.url + "/outage") != unavailable then
+  fail "a 500 should report the schedule as unavailable"
 end if
-stop stub
+if fetch_appointments(server.url) != empty schedule then
+  fail "an empty 200 should yield an empty schedule"
+end if
+stop server
 ```
 
 ```go
 package main
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 )
 
-func alwaysFail(w http.ResponseWriter, _ *http.Request) { http.Error(w, "boom", 500) }
-func fetchAppointments(baseURL string) []byte {
+var ErrUnavailable = errors.New("schedule unavailable")
+
+// the stub: requests under /outage/ fail; the rest get 200 and an empty schedule
+func stub(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/outage/") {
+		http.Error(w, "boom", 500)
+	}
+}
+func fetchAppointments(baseURL string) ([]byte, error) {
 	resp, err := http.Get(baseURL + "/appointments")
 	if err != nil {
-		return nil // no connection: empty schedule, not a crash
+		return nil, ErrUnavailable // no connection: unavailable, not a crash
 	}
 	defer resp.Body.Close() // release the connection on every path
 	if resp.StatusCode >= 400 {
-		return nil // error status: same fallback
+		return nil, ErrUnavailable // error status: unavailable too
 	}
-	body, _ := io.ReadAll(resp.Body)
-	return body
+	return io.ReadAll(resp.Body) // an empty body: no appointments
 }
 
 func main() {
-	stub := httptest.NewServer(http.HandlerFunc(alwaysFail))
-	defer stub.Close()
-	if len(fetchAppointments(stub.URL)) != 0 {
-		panic("client should fall back to an empty schedule on 500")
+	srv := httptest.NewServer(http.HandlerFunc(stub))
+	defer srv.Close()
+	if _, err := fetchAppointments(srv.URL + "/outage"); !errors.Is(err, ErrUnavailable) {
+		panic("a 500 should report the schedule as unavailable")
+	}
+	if body, err := fetchAppointments(srv.URL); err != nil || len(body) != 0 {
+		panic("an empty 200 should yield an empty schedule")
 	}
 }
 ```
@@ -1294,22 +1315,28 @@ func main() {
 // Compact source file (Java 25+): run with `java StubServer500.java`.
 import com.sun.net.httpserver.HttpServer;
 
-byte[] fetchAppointments(String baseUrl) {
+Optional<byte[]> fetchAppointments(String baseUrl) {   // empty Optional: unavailable
   try (var in = URI.create(baseUrl + "/appointments").toURL().openStream()) {
-    return in.readAllBytes();
-  } catch (IOException e) {               // error status or no connection
-    return new byte[0];                  // fallback: empty schedule, not a crash
+    return Optional.of(in.readAllBytes());  // an empty array: no appointments
+  } catch (IOException e) {                 // error status or no connection
+    return Optional.empty();                // unavailable, kept apart from an empty schedule
   }
 }
 
 void main() throws Exception {
   var stub = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-  stub.createContext("/", exchange -> exchange.sendResponseHeaders(500, -1));
+  // the stub: requests under /outage/ fail; the rest get 200 and an empty schedule
+  stub.createContext("/", exchange -> exchange.sendResponseHeaders(200, -1));
+  stub.createContext("/outage/", exchange -> exchange.sendResponseHeaders(500, -1));
   stub.start();                          // serves requests on a background thread
 
   var base = "http://127.0.0.1:" + stub.getAddress().getPort();
-  if (fetchAppointments(base).length != 0) {   // explicit: bare assert needs java -ea
-    throw new AssertionError("client should fall back to an empty schedule on 500");
+  // explicit checks: a bare assert needs java -ea
+  if (fetchAppointments(base + "/outage").isPresent()) {
+    throw new AssertionError("a 500 should report the schedule as unavailable");
+  }
+  if (fetchAppointments(base).orElseThrow().length != 0) {
+    throw new AssertionError("an empty 200 should yield an empty schedule");
   }
   stub.stop(0);
 }
@@ -1319,45 +1346,55 @@ void main() throws Exception {
 const assert = require("node:assert");
 const http = require("node:http");
 
-async function fetchAppointments(baseUrl) {
+async function fetchAppointments(baseUrl) {     // null means unavailable
   try {
     const resp = await fetch(baseUrl + "/appointments");
-    if (!resp.ok) return [];             // error status: empty schedule, not a crash
-    return Buffer.from(await resp.arrayBuffer());
+    if (!resp.ok) return null;           // error status: unavailable, not a crash
+    return Buffer.from(await resp.arrayBuffer());   // an empty body: no appointments
   } catch {
-    return [];                           // no connection: same fallback
+    return null;                         // no connection: unavailable too
   }
 }
 
-const stub = http.createServer((req, res) => res.writeHead(500).end());
+// the stub: requests under /outage/ fail; the rest get 200 and an empty schedule
+const stub = http.createServer((req, res) =>
+  res.writeHead(req.url.startsWith("/outage/") ? 500 : 200).end());
 stub.listen(0, "127.0.0.1", async () => {
   const base = `http://127.0.0.1:${stub.address().port}`;
-  assert.deepStrictEqual(await fetchAppointments(base), []);
+  assert.strictEqual(await fetchAppointments(base + "/outage"), null);   // a 500
+  assert.strictEqual((await fetchAppointments(base))?.length, 0);        // an empty 200
   stub.close();
 });
 ```
 
 ```python
 import http.server, threading, urllib.error, urllib.request
-# stub server, client, and failing-path check: about twenty lines of stdlib
+# stub server, client, and both checks: about thirty lines of stdlib
 
-class AlwaysFail(http.server.BaseHTTPRequestHandler):
-  def do_GET(self):
-    self.send_error(500)
+class Stub(http.server.BaseHTTPRequestHandler):
+  def do_GET(self):                    # /outage/... fails; the rest: an empty schedule
+    if self.path.startswith("/outage/"):
+      self.send_error(500)
+    else:
+      self.send_response(200)
+      self.send_header("Content-Length", "0")
+      self.end_headers()
   def log_message(self, *_):           # keep test output clean
     pass
 
-def fetch_appointments(base_url):
+def fetch_appointments(base_url):      # None means unavailable
   try:
     with urllib.request.urlopen(base_url + "/appointments") as resp:
-      return resp.read()
+      return resp.read()             # an empty body (b""): no appointments
   except urllib.error.URLError:      # error status (HTTPError) or no connection
-    return []                        # fallback: empty schedule, not a crash
+    return None                      # unavailable, kept apart from an empty schedule
 
-stub = http.server.HTTPServer(("127.0.0.1", 0), AlwaysFail)
+stub = http.server.HTTPServer(("127.0.0.1", 0), Stub)
 threading.Thread(target=stub.serve_forever, daemon=True).start()
 
-assert fetch_appointments(f"http://127.0.0.1:{stub.server_port}") == []
+base = f"http://127.0.0.1:{stub.server_port}"
+assert fetch_appointments(base + "/outage") is None    # a 500: unavailable
+assert fetch_appointments(base) == b""                 # an empty 200: no appointments
 stub.shutdown()
 ```
 
@@ -1368,22 +1405,24 @@ require "socket"
 stub = TCPServer.new("127.0.0.1", 0)
 Thread.new do
   loop do
-    client = stub.accept                 # a stub programmed to always fail
-    client.gets("\r\n\r\n")              # consume the request head
-    client.write "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n"
+    client = stub.accept                 # /outage/... fails; the rest: an empty schedule
+    head = client.gets("\r\n\r\n")       # consume the request head
+    status = head.start_with?("GET /outage/") ? "500 Internal Server Error" : "200 OK"
+    client.write "HTTP/1.1 #{status}\r\nContent-Length: 0\r\n\r\n"
     client.close
   end
 end
 
-def fetch_appointments(base_url)
+def fetch_appointments(base_url)       # nil means unavailable
   resp = Net::HTTP.get_response(URI(base_url + "/appointments"))
-  resp.is_a?(Net::HTTPSuccess) ? resp.body : []  # fallback: empty schedule
-rescue SocketError, SystemCallError    # no connection: same fallback
-  []
+  resp.body if resp.is_a?(Net::HTTPSuccess)  # "" (an empty body): no appointments
+rescue SocketError, SystemCallError    # no connection: unavailable too
+  nil
 end
 
-port = stub.addr[1]
-raise unless fetch_appointments("http://127.0.0.1:#{port}") == []
+base = "http://127.0.0.1:#{stub.addr[1]}"
+raise unless fetch_appointments(base + "/outage").nil?   # a 500: unavailable
+raise unless fetch_appointments(base) == ""              # an empty 200: no appointments
 stub.close
 ```
 
@@ -1392,21 +1431,24 @@ import assert from "node:assert";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 
-async function fetchAppointments(baseUrl: string): Promise<Buffer | never[]> {
+async function fetchAppointments(baseUrl: string): Promise<Buffer | null> {
   try {
     const resp = await fetch(baseUrl + "/appointments");
-    if (!resp.ok) return [];             // error status: empty schedule, not a crash
-    return Buffer.from(await resp.arrayBuffer());
+    if (!resp.ok) return null;           // error status: unavailable, not a crash
+    return Buffer.from(await resp.arrayBuffer());   // an empty body: no appointments
   } catch {
-    return [];                           // no connection: same fallback
+    return null;                         // no connection: unavailable too
   }
 }
 
-const stub = http.createServer((req, res) => res.writeHead(500).end());
+// the stub: requests under /outage/ fail; the rest get 200 and an empty schedule
+const stub = http.createServer((req, res) =>
+  res.writeHead(req.url?.startsWith("/outage/") ? 500 : 200).end());
 stub.listen(0, "127.0.0.1", async () => {
   const { port } = stub.address() as AddressInfo;
   const base = `http://127.0.0.1:${port}`;
-  assert.deepStrictEqual(await fetchAppointments(base), []);
+  assert.strictEqual(await fetchAppointments(base + "/outage"), null);   // a 500
+  assert.strictEqual((await fetchAppointments(base))?.length, 0);        // an empty 200
   stub.close();
 });
 ```
@@ -1518,20 +1560,22 @@ turns on two questions. First, *who names the new resource?* Reach for **POST** 
 *server* assigns the URL: `POST /patients/143/appointments` creates a fresh `/appointments/987`,
 and posting again makes a *second* appointment — POST is not **idempotent**. Reach for **PUT**
 when the *client* already knows the URL and wants to create or wholly *replace* what lives
-there, sending the complete representation; repeating the same `PUT /appointments/987` leaves
-the resource in the same state, so PUT *is* idempotent. Second, *full replacement or a partial
-change?* Reach for **PATCH** to alter part of an existing resource, sending only the fields
-that change — `PATCH /appointments/987` with `{"status": "arrived"}` touches nothing else.
-Unlike PUT, PATCH carries no idempotency guarantee:[^22] this status change happens to be
+there, sending the complete representation; repeating the same `PUT /appointments/987` has the
+same intended effect as sending it once, so PUT *is* idempotent. Second, *full replacement or a
+partial change?* Reach for **PATCH** to alter part of an existing resource, sending only the
+fields that change — `PATCH /appointments/987` with `{"status": "arrived"}` touches nothing
+else. Unlike PUT, PATCH carries no idempotency guarantee:[^22] this status change happens to be
 repeatable, but a patch such as "append a note" is not, so a client or proxy cannot assume a
-resent PATCH is harmless. The one-line version: **POST** creates under a server-chosen
-name, **PUT** replaces in full, and **PATCH** changes in part.
+resent PATCH is harmless. The one-line version: **POST** creates under a server-chosen name,
+**PUT** replaces in full, and **PATCH** changes in part.
 
 > **Pitfall.** Idempotency is not a nicety — the network will retry. If a client times out and
-> resends, an idempotent `PUT` or `DELETE` is harmless, but a resent `POST` can double-book the
-> appointment. Design writes so that the safely-repeatable verb is used wherever you can, and
-> protect the ones that cannot be (e.g., with an idempotency key) rather than assuming each
-> request arrives exactly once.
+> resends, an idempotent `PUT` or `DELETE` is usually harmless, but a resent `POST` can
+> double-book the appointment. Even a repeated `PUT` can arrive late and overwrite an edit
+> another client made in between; a conditional request that sends the resource's `ETag` in an
+> `If-Match` header guards against that lost update. Design writes so that the safely-repeatable
+> verb is used wherever you can, and protect the ones that cannot be (e.g., with an idempotency
+> key) rather than assuming each request arrives exactly once.
 
 **Two clients, one slot.** A retry is one way the same write arrives twice; two people
 booking at once is another. Suppose the server books an appointment by checking first:
@@ -1552,15 +1596,21 @@ atomically. A unique constraint does it in one line:
 ALTER TABLE appointments ADD CONSTRAINT one_booking_per_slot UNIQUE (doctor_id, starts_at);
 ```
 
-Now the second `INSERT` fails with a uniqueness violation, which the server should turn into
-a clear answer — `409 Conflict`, "that slot was just taken" — rather than a 500. Where a rule
-does not fit a constraint, a serializable transaction or a conditional update (`UPDATE slots
-SET patient_id = 143 WHERE id = 55 AND patient_id IS NULL`, then check that one row changed)
-does the same job. The constraint separates two *different* bookings; it cannot tell a
-retry of the *same* booking from a rival. For that, the client sends an **idempotency
-key** — an ID generated once per booking attempt and reused on every retry — and the server
-stores it with the result, so a repeated key returns the original appointment instead of a
-conflict or a duplicate.
+Now the second `INSERT` fails with a uniqueness violation, which the server should turn into a
+clear answer — `409 Conflict`, "that slot was just taken" — rather than a 500. The constraint
+assumes fixed, non-overlapping slots, where two bookings clash only when they start at the
+same time. If appointments can cover arbitrary ranges — 09:00–09:30 against 09:15–09:45, the
+overlap the TDD example in
+[§2.3.2](../02-software-development-processes/#232-testing-make-it-central-to-development)
+tests — it misses the clash, and you need an exclusion constraint (in PostgreSQL,
+`EXCLUDE USING gist` over a `tstzrange` with the `&&` overlap operator) or the serializable
+transaction described next. Where a rule does not fit a constraint, a serializable transaction
+or a conditional update (`UPDATE slots SET patient_id = 143 WHERE id = 55 AND patient_id IS
+NULL`, then check that one row changed) does the same job. The constraint separates two
+*different* bookings; it cannot tell a retry of the *same* booking from a rival. For that, the
+client sends an **idempotency key** — an ID generated once per booking attempt and reused on
+every retry — and the server stores it with the result, so a repeated key returns the original
+appointment instead of a conflict or a duplicate.
 
 **Trade-offs.** You gain **uniformity** (one grammar for every service; tooling, caching,
 and testing all get cheaper), **evolvability** (representations decouple clients from
@@ -1665,11 +1715,13 @@ it" into a genuine, maintainable family.
 
 ### 7.6.3 Economics of Product-Line Engineering
 
-Product lines are an *economic* bet, and you should be honest about the
-arithmetic. Building a reusable platform with well-designed variation points costs
-**more up front** than building a single product — you are engineering for change that
-has not happened yet.[^26] That investment pays back only when you build *enough* products
-from the platform that the per-product savings exceed the extra platform cost.
+Product lines are an *economic* bet, and you should be honest about the arithmetic. Building
+a reusable platform with well-designed variation points costs **more up front** than
+building a single product — you are engineering for change that has not happened yet.[^26]
+That investment pays back only when you build *enough* products from the platform that the
+cumulative savings across those products exceed the extra platform cost. If the platform
+costs $100,000 extra and each product built on it saves $20,000, five products break even
+and the sixth produces a net saving.
 
 ```mermaid
 flowchart LR
@@ -1680,7 +1732,7 @@ flowchart LR
     end
     subgraph many [Many products]
       direction TB
-      b["Per-product savings<br/>exceed platform cost →<br/>product line wins"]
+      b["Cumulative savings<br/>exceed platform cost →<br/>product line wins"]
     end
 ```
 

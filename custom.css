@@ -206,9 +206,14 @@ pre.mermaid svg {
     width: auto;
     max-width: 100%;
     overflow-x: visible;
+    break-inside: avoid;   /* move a diagram to the next page whole, never split it */
   }
+  /* A diagram taller than the page (the §6.3.1 class diagram, the §13.2 lifecycle)
+     ran off the bottom and onto the next sheet. Cap the height below the page body
+     on both Letter and A4; the SVG's viewBox keeps the proportions. */
   pre.mermaid svg {
     max-width: 100% !important;
+    max-height: 9in;
     height: auto;
   }
   .content table {

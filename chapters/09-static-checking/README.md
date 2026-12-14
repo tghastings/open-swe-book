@@ -470,9 +470,10 @@ different question. It helps to know the categories so you can assemble the righ
   multiple lines: a variable used before it is assigned, a resource opened on one path but not
   closed on another, a value that can be null reaching a dereference, tainted user input
   flowing into a database query (a SQL-injection risk). These are the checks humans are worst
-  at, because they require mentally simulating every execution path — exactly what a machine
-  is built to do. This exporter closes its file on the normal path but leaks it on the error
-  path:
+  at, because they require mentally simulating every execution path. A path-sensitive
+  analyzer does that mechanically: it explores each control-flow path through a function
+  using an abstract model of the values, within limits that §9.4.2 covers. This exporter
+  closes its file on the normal path but leaks it on the error path:
 
   ```generic
   function export_prices(catalog, discounts, path)
@@ -488,7 +489,7 @@ different question. It helps to know the categories so you can assemble the righ
     end for
     close out
     return path
-  // an analyzer walks every path and flags the early return that skips close
+  // a path-sensitive analyzer flags the early return that skips close
   ```
 
   ```go
@@ -617,7 +618,8 @@ different question. It helps to know the categories so you can assemble the righ
   leaking path itself, or a runtime warning when the abandoned handle is finally collected.
   The acquisition and the early return are the guilty pair. They sit a few lines apart here
   and are often a screen or more apart in production code — a human tracing every path by
-  eye misses the one that skips the `close`, while an analyzer walks each path mechanically.
+  eye can miss the one that skips the `close`, while a path-sensitive analyzer explores each
+  control-flow path through the function mechanically.
 
 - **Bug-pattern finders** encode a catalog of known-bad code shapes and scan for them:
   ignoring a method's return value that must be checked, comparing strings with reference

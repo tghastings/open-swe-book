@@ -47,10 +47,13 @@ source, scoring a real package — not just prose. Show the work, not only the a
    technical (§11.4).
 
 8. **[analysis]** Pick one package your project depends on and walk it through the Day 0 controls
-   (C1–C4) from §11.4: does it have known CVEs; who maintains it and how recently; is it signed;
-   does it have branch protection? Assign it Low / Medium / High risk and state the Time-to-Repair
-   band that implies. You do not need every answer to be perfect — the exercise is learning to *ask*
-   the four questions before you type `install` (§11.4).
+   (C1–C4) from §11.4, recording one item of evidence per control: C1, its known CVEs; C2, what a
+   static-analysis scan against CWE weakness types reports for it; C3, who maintains it and how
+   recently; C4, whether its commits and releases are signed and its branches protected. Then give
+   a qualitative risk estimate (low, medium, or high) and justify it from that evidence — or answer
+   "insufficient evidence" and name what you would need to decide. You do not need every answer to
+   be perfect — the exercise is learning to *ask* the four questions before you type `install`
+   (§11.4).
 
 9. **[analysis]** AI pentest tools such as Strix validate findings by building a working
    proof-of-concept. Explain why that validation step matters more for an *autonomous* tool than for

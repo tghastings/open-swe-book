@@ -33,9 +33,16 @@ func withdraw(atm *Atm, bank *LostReplyBank, amount int) { // steps 8–11 of th
 func main() {
 	atm, bank := &Atm{}, &LostReplyBank{}
 	withdraw(atm, bank, 200)
-	// the failure postcondition: no cash out, and every possible debit is queued for reversal
-	if atm.dispensed != 0 || !slices.Equal(atm.reversals, bank.debits) {
-		panic("failure postcondition violated")
+	// the worst case happened: the bank recorded a debit
+	if !slices.Equal(bank.debits, []int{200}) {
+		panic("no debit recorded")
+	}
+	// the failure postcondition: that debit is queued for reversal, and no cash went out
+	if !slices.Equal(atm.reversals, []int{200}) {
+		panic("no reversal queued")
+	}
+	if atm.dispensed != 0 {
+		panic("cash dispensed")
 	}
 	fmt.Println("failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal")
 }

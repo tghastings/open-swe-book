@@ -12,6 +12,7 @@ func TestApplyDiscount(t *testing.T) {
 		{"no discount", 100.0, 0, 100.0},
 		{"half off", 143.0, 50, 71.5},
 		{"rounds to cents", 9.99, 10, 8.99},
+		{"half cent up", 4.35, 10, 3.92},
 		{"full discount", 40.0, 100, 0.0},
 	}
 	for _, c := range cases {

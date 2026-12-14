@@ -118,7 +118,7 @@ The exact weeks flex with a given calendar (breaks, exams); what does not flex i
 |--------|-------------|------------|------------|
 | **0-0** | **Idea pitches — customer hat.** Every member pitches at least one project idea in Shape Up pitch form: problem, appetite, rough solution, rabbit holes, no-gos.[^4] You are writing the pitch **another team will build**; you will be its customer. | [§2.8](../02-software-development-processes/#28-shape-up-fixed-time-variable-scope) on pitches and appetite | Each [idea pitch](../../templates/idea-pitch.md) names a real, reachable user, fits on a page, and is clear enough for strangers to build from. |
 | **0-1** | **The swap + selection.** Pitches are exchanged across teams (however your course assigns them). The developer team reads its assigned pitch, meets its customer, and records scope decisions — what the first version will and won't attempt, and why ([§4.4.3](../04-requirements-analysis/#443-balancing-value-cost-and-risk)) — then completes the proposal (§A.2) *with the customer's sign-off*. | [§3.1](../03-user-requirements/#31-what-is-a-requirement) — you are now on the far side of the requirements gap | [Project proposal](../../templates/project-proposal.md) + decision notes, acknowledged by the customer team. |
-| **0-2** | **User stories + lo-fi UI — elicited, not invented.** The first backlog as INVEST-shaped stories with **Gherkin acceptance criteria** ([§3.4.1](../03-user-requirements/#341-guidelines-for-effective-user-stories)), plus storyboards of the main flows ([§3.5.3](../03-user-requirements/#353-storyboards-drawing-the-scenario)) — built from interviews with your customer team, and walked past them before it counts. | [§3.3](../03-user-requirements/#33-eliciting-user-needs) on elicitation; [§§3.4–3.5](../03-user-requirements/#34-writing-requirements-stories-and-features) | Must-have stories are testable and customer-prioritized; a stranger can follow the sketched flow. |
+| **0-2** | **User stories + lo-fi UI — elicited, not invented.** The first backlog as INVEST-shaped stories with **Gherkin acceptance criteria** ([§3.4.1](../03-user-requirements/#341-guidelines-for-effective-user-stories)), plus storyboards of the main flows ([§3.5.3](../03-user-requirements/#353-storyboards-drawing-the-scenario)) and one **use case** for the central goal, with its basic flow and one alternative flow for an exception ([§§5.1–5.2](../05-use-cases/#51-elements-of-a-use-case)) — built from interviews with your customer team, and walked past them before it counts. | [§3.3](../03-user-requirements/#33-eliciting-user-needs) on elicitation; [§§3.4–3.5](../03-user-requirements/#34-writing-requirements-stories-and-features); [Chapter 5](../05-use-cases/) on use cases | Must-have stories are testable and customer-prioritized; a stranger can follow the sketched flow. |
 | **0-3** | **Initial view, DEPLOYED — with a CI pipeline.** The walking skeleton of §A.3: one thin path, end to end, live on a real URL — "get one piece done" ([§2.8](../02-software-development-processes/#28-shape-up-fixed-time-variable-scope)).[^5] Stand up the **CI skeleton** in the same sprint: a pipeline that builds and runs the checks on every pull request, even before there is much to test — wiring it around one thin path is far easier than retrofitting it later ([§14.2](../14-delivery/#142-continuous-integration-pipelines)). Deploying by hand is enough at this stage, and automatic deployment on every merge arrives in Sprint 2. | §A.3; [Chapter 14](../14-delivery/) on deployment and pipelines | A grader can open the URL and exercise one real path. |
 
 ## Sprints 1–4: build cycles with a hardening arc
@@ -129,8 +129,8 @@ Sprint 3 team is still running everything it set up in Sprints 1 and 2.
 
 | Sprint | New engineering focus | Where the book teaches it | Milestone |
 |--------|----------------------|---------------------------|-----------|
-| **1** | **Test-driven features, coverage, CI, production deploy.** Every feature lands with unit/integration tests (TDD, and BDD with executable Gherkin scenarios); the suite holds a coverage floor (~80%); a **CI pipeline** runs the tests and reports coverage on every commit and performs automated (e.g., AI-assisted) review on every pull request; the app is live in production. | TDD/BDD: [§2.3.2](../02-software-development-processes/#232-testing-make-it-central-to-development), [§3.4.1](../03-user-requirements/#341-guidelines-for-effective-user-stories), [§10.2.3](../10-testing/#1023-functional-system-and-acceptance-testing) · coverage: [§10.3](../10-testing/#103-code-coverage-i-white-box-testing) with the [§10.1.3](../10-testing/#1013-test-adequacy-deciding-when-to-stop) pitfall · CI: [§14.2](../14-delivery/#142-continuous-integration-pipelines) · review on PRs: [§9.3](../09-static-checking/#93-code-reviews-check-intent-and-trust), AI review [§13.2.6](../13-ai-across-the-lifecycle/#1326-static-checking-and-code-review-chapter-9) | Velocity established |
-| **2** | **Continuous deployment.** Merging to main *is* the release: a **CD pipeline** automatically deploys every merged change to production. This is the sprint where the team feels why the pipeline's checks exist — read the two §14.3 case studies *before* wiring it up. | [§14.3](../14-delivery/#143-continuous-deployment) — delivery vs. deployment, and the Knight Capital / CrowdStrike case studies | ≈ Viable system (§A.4) |
+| **1** | **Test-driven features, coverage, CI, production deploy.** Every feature lands with unit/integration tests (TDD, and BDD with executable Gherkin scenarios); the suite holds a coverage floor (~80% line coverage of the application code, with test files, generated code, and third-party dependencies excluded); a **CI pipeline** runs the tests and reports coverage on every commit and performs automated (e.g., AI-assisted) review on every pull request; the app is live in production. | TDD/BDD: [§2.3.2](../02-software-development-processes/#232-testing-make-it-central-to-development), [§3.4.1](../03-user-requirements/#341-guidelines-for-effective-user-stories), [§10.2.3](../10-testing/#1023-functional-system-and-acceptance-testing) · coverage: [§10.3](../10-testing/#103-code-coverage-i-white-box-testing) with the [§10.1.3](../10-testing/#1013-test-adequacy-deciding-when-to-stop) pitfall · CI: [§14.2](../14-delivery/#142-continuous-integration-pipelines) · review on PRs: [§9.3](../09-static-checking/#93-code-reviews-check-intent-and-trust), AI review [§13.2.6](../13-ai-across-the-lifecycle/#1326-static-checking-and-code-review-chapter-9) | Velocity established |
+| **2** | **Continuous deployment.** Merging to main is a deployment: a **CD pipeline** automatically deploys every merged change to production, though a feature flag can still hold a change back from users until you choose to release it ([§14.3.3](../14-delivery/#1433-feature-flags-decoupling-deploy-from-release)). This is the sprint where the team feels why the pipeline's checks exist — read the two §14.3 case studies *before* wiring it up. | [§14.3](../14-delivery/#143-continuous-deployment) — delivery vs. deployment, and the Knight Capital / CrowdStrike case studies | ≈ Viable system (§A.4) |
 | **3** | **Static analysis + supply-chain security.** The pipeline gains **linting** with reports and **dependency-vulnerability scanning** (Dependabot-style); the deployment gets production polish (e.g., a real domain). Findings are triaged, not ignored — they become backlog items. | linting & analyzers: [§9.4](../09-static-checking/#94-automated-static-analysis) · supply-chain security: [§11.4](../11-software-security/#114-the-software-supply-chain-a-world-of-weak-links), enforced as pipeline gates in [§14.6](../14-delivery/#146-continuous-security-pipelines) · triage & false positives: [§9.4.2](../09-static-checking/#942-false-positives-and-false-negatives) | Quality data flowing |
 | **4** | **Pay the debt, ship the story.** Close out: **every** open vulnerability and linter finding resolved — fixed, or dismissed with a recorded, evidence-backed reason ([§9.4.2](../09-static-checking/#942-false-positives-and-false-negatives), §A.6) — a real, bounded exercise in technical-debt paydown — plus a short **marketing video** that sells the product to its users, and the final demo path polished. | debt paydown: [§15.5](../15-maintenance-evolution/#155-technical-debt) · refactoring under green tests: [§15.3](../15-maintenance-evolution/#153-refactoring-under-green-tests) · communicating value: §A.5 | Final report & presentations |
 
@@ -151,8 +151,8 @@ These run every sprint, regardless of number — each is a book discipline in mi
 - **Planning Poker for sizing** ([§4.3.1](../04-requirements-analysis/#431-wideband-delphi-and-planning-poker));
   split stories until they are small, testable, and assignable —
   INVEST ([§3.4.1](../03-user-requirements/#341-guidelines-for-effective-user-stories)).
-- **A customer meeting** to confirm which stories this sprint serves the customer's goals
-  ([§2.2.3](../02-software-development-processes/#223-scrum-events) sprint planning,
+- **Meet with the customer** to confirm which stories serve the customer's goals this
+  sprint ([§2.2.3](../02-software-development-processes/#223-scrum-events) sprint planning,
   with the dual-hat customer in the product-owner conversation).
 - **Every story has an owner and tests**; features are built full-stack with unit *and*
   integration tests ([§10.2](../10-testing/#102-levels-of-testing)), red–green–refactor
@@ -175,7 +175,9 @@ These run every sprint, regardless of number — each is a book discipline in mi
   are part of professional AI-assisted engineering
   ([§13.2.11](../13-ai-across-the-lifecycle/#13211-the-team-project-appendix-a)).
 - **Peer evaluations** after every sprint — honest, specific, delivered to teammates
-  (§A.1.2; recorded via the [team review](../../templates/team-review.md)).
+  (§A.1.2), with the named ratings sent privately to the instructor on the form at the end
+  of the [team review template](../../templates/team-review.md), never committed to the
+  repository.
 
 ## Demo Day rules
 
@@ -200,24 +202,27 @@ Demo Day is the sprint review, and four rules keep it honest:
 
 Each sprint has a **fixed two-week duration** and a fixed team, leaving scope as the
 adjustable variable
-([§4.2.4](../04-requirements-analysis/#424-appetite-fixed-time-variable-scope)).[^6] Plan
-by asking, "what is the best version of this we can demo in two weeks?" — then select and
-trim the work to fit that appetite, rather than planning by estimate. When the box gets tight, practice **scope hammering**: shrink
-the task, not the deadline.[^7] Mark nice-to-haves with a `~` on your board when you write
-them down, so that cutting them at crunch time is a pre-authorized decision instead of a
-mid-sprint argument — and keep a few pre-groomed extras ready so a member who finishes
-early has a next story waiting. A team that ends every sprint with a working demo and a
-short list of consciously dropped `~` items is executing well; a team that ends with five
-features at 80 percent is not.
+([§4.2.4](../04-requirements-analysis/#424-appetite-fixed-time-variable-scope)).[^6] A
+break inside a sprint pauses it rather than adding working time, which is why Sprint 2 in
+the chart above spans three calendar weeks around spring break. Plan by asking, "what is
+the best version of this we can demo in two weeks?" — then select and trim the work to fit
+that appetite, rather than planning by estimate. When the box gets tight, practice **scope
+hammering**: shrink the task, not the deadline.[^7] Mark nice-to-haves with a `~` on your
+board when you write them down, so that cutting them at crunch time is a pre-authorized
+decision instead of a mid-sprint argument — and keep a few pre-groomed extras ready so a
+member who finishes early has a next story waiting. A team that ends every sprint with a
+working demo and a short list of consciously dropped `~` items is executing well; a team
+that ends with five features at 80 percent is not.
 
 ## Team and customer reviews
 
 Every cycle ends with a recorded review, using the
-[team review template](../../templates/team-review.md): a keep/change/try retrospective,
-peer contribution ratings with evidence, and the customer feedback captured from Demo
-Day — which, under the dual-hat model, your team also *gives* to another team wearing
-your customer hat. The mechanism that makes retrospectives compound rather than repeat is
-the **one committed improvement**: each review the team commits to exactly *one* checkable
+[team review template](../../templates/team-review.md): a keep/change/try retrospective
+and the customer feedback captured from Demo Day — which, under the dual-hat model, your
+team also *gives* to another team wearing your customer hat. Peer contribution ratings,
+with evidence, go to the instructor in a private submission rather than into the
+repository. The mechanism that makes retrospectives compound rather than repeat is the
+**one committed improvement**: each review the team commits to exactly *one* checkable
 change, and the next review's first question is whether it stuck. One improvement per
 cycle, actually carried out, beats five that evaporate.
 

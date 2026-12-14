@@ -361,10 +361,11 @@ security (11), metrics (12), AI-assisted practice (13), and delivery and evoluti
 coding agent reads at the start of every session. Test-driven development, Given/When/Then
 acceptance scenarios, commit and review standards, secrets handling, the definition of
 done: each rule stated concretely and cited to the chapter that explains it. Run it on the
-day you create the repository, and the practices are in force from the first commit rather
-than retrofitted in week 14. It works just as well on a project already underway, and it
-tailors itself — it fills in your actual test and lint commands and flags practices it did
-not find, so the block reads as a backlog rather than a fiction.
+day you create the repository, and the practices are written down from the first commit
+rather than retrofitted in week 14. The rules instruct your agent; they are enforced only
+where your CI pipeline gates them. It works just as well on a project already underway,
+and it tailors itself — it fills in your actual test and lint commands and flags practices
+it did not find, so the block reads as a backlog rather than a fiction.
 
 `AGENTS.md` is a **tool-neutral convention** (<https://agents.md/>): as of November 2026
 the same file is read directly by Codex, Cursor (now Grok Build), Copilot's agent features,
@@ -384,7 +385,10 @@ You will find both under `.claude/skills/repo-scorecard/` in the
 in that repository's `AGENTS.md`. Copy the folder into your own project, then ask your
 agent to set the project up with the book's principles, or to score the repository. The
 scripts are plain Python, run offline, and upload nothing, but the agent running them sends
-what it reads to its own model provider, as any coding agent does.
+what it reads to its own model provider, as any coding agent does. If your code must not
+leave your machine, skip the agent: run `adopt-principles.py` and `repo-census.py` from
+that folder yourself (both need only Python's standard library), and grade each area by
+hand against the criteria in `rubric.md`.
 
 > **Principle.** Adopt sets the standard; score measures against it. Writing the practices
 > down before you need them is what makes the later grade meaningful — a team that agrees

@@ -28,7 +28,9 @@ function withdraw(atm, bank, amount) {      // steps 8–11 of the basic flow
 
 const atm = new Atm(), bank = new LostReplyBank();
 withdraw(atm, bank, 200);
-// the failure postcondition: no cash out, and every possible debit is queued for reversal
+// the worst case happened: the bank recorded a debit
+assert.deepEqual(bank.debits, [200]);
+// the failure postcondition: that debit is queued for reversal, and no cash went out
+assert.deepEqual(atm.reversals, [200]);
 assert.equal(atm.dispensed, 0);
-assert.deepEqual(atm.reversals, bank.debits);
 console.log("failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal");

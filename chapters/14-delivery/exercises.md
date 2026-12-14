@@ -118,8 +118,10 @@ work, not only the answer.
     against. (b) The clinic decides it can lose at most 15 minutes of bookings and be down
     at most one hour. Explain why a nightly `pg_dump` cannot meet that RPO, and what would.
     (c) Design a monthly restore drill: what you restore into, which checks prove the
-    restored data is complete and recent, and what you record. (d) Your first drill takes
-    95 minutes. What has the drill told you, and what are your two options?
+    restored data is complete, how a marker record written at a known time before the
+    simulated failure measures data loss, and what you record to compare the drill's
+    recovery time and data loss against the RTO and RPO. (d) Your first drill takes 95
+    minutes. What has the drill told you, and what are your two options?
 
 14. **[analysis]** *Expand–contract.* Your API returns appointments with a `time` field
     holding a local time string such as `"2026-10-12 09:30"`, and you must replace it with

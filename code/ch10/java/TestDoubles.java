@@ -25,7 +25,8 @@ class TestDoubles {
       if (price < 0) throw new IllegalArgumentException("price must be non-negative");
       if (percent < 0 || percent > 100)
         throw new IllegalArgumentException("percent must be in 0..100");
-      return Math.round(price * (1 - percent / 100) * 100) / 100.0;
+      long cents = Math.round(price * 100);                            // whole cents, held exactly
+      return Math.floor((cents * (100 - percent) + 50) / 100) / 100;  // + 50 rounds a half cent up
     }
   }
 

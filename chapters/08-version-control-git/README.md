@@ -104,13 +104,14 @@ feasible, but the idea is unchanged.)
 ### 8.1.3 How to Think About Git: A Graph of Snapshots
 
 Begin with a graph of snapshots; the later commands follow from this representation.
-Underneath, Git is a key-value
-store: hand it content, it hashes the content and hands back the fingerprint. Three kinds
-of object are built on that store.[^7] A **blob** holds the contents of one file. A **tree**
-maps names to blobs and other trees — it is a snapshot of a directory. A **commit** points
-to one top-level tree (the snapshot of your whole project), carries an author, a timestamp,
-and a message, and points back to its **parent** commit — the state the project was in just
-before. The first commit has no parent; a normal commit has one; a merge has two or more.
+Underneath, Git is a key-value store: hand it content, it hashes the content and hands back
+the fingerprint. Of the four kinds of object built on that store, three carry the snapshot
+model;[^7] the fourth, the annotated tag, names releases (§8.6). A **blob** holds the
+contents of one file. A **tree** maps names to blobs and other trees — it is a snapshot of a
+directory. A **commit** points to one top-level tree (the snapshot of your whole project),
+carries an author, a timestamp, and a message, and points back to its **parent** commit —
+the state the project was in just before. The first commit has no parent; a normal commit
+has one; a merge has two or more.
 
 Follow those parent pointers backward and you are walking the project's history. Because a
 commit can have several children (two people build on the same starting point) and a merge
@@ -271,7 +272,7 @@ ones by accident. The commands sort cleanly by *which of the three areas they to
 | Unstage a file, keep the edits | `git restore --staged <file>` | index | safe |
 | Fix the *last* (unpushed) commit | `git commit --amend` | last commit | safe if not pushed |
 | Undo an old commit with a new one | `git revert <hash>` | adds a commit | safe, shareable |
-| Move a branch back, keep edits | `git reset --soft` / `--mixed` | branch only / branch + index | recoverable |
+| Move a branch back, keep edits | `git reset --soft <hash>` / `--mixed <hash>` | branch only / branch + index | recoverable |
 | Move a branch back, discard edits | `git reset --hard <hash>` | all three | destructive |
 
 Two ideas make this manageable. **`git revert`** is the collaboration-safe undo: instead of
@@ -404,9 +405,11 @@ iron rule.
 > that is already public. Break this rule and you force everyone else into a painful
 > reconciliation of two divergent histories.
 
-A useful default for a student team: rebase your short-lived feature branch onto the latest
-`main` before you open a pull request (so your changes sit cleanly on top of current work),
-and let the final integration into `main` be a merge.
+A useful default for a student team: before you first push a short-lived feature branch,
+rebase it onto the latest `main` so your changes sit cleanly on top of current work. Once
+the branch is pushed, bring newer `main` work into it with a merge — or, if nobody else has
+the branch, rebase and push with `git push --force-with-lease`, the announced exception of
+§8.2.5. Either way, let the final integration into `main` be a merge.
 
 ## 8.4 Working with Others
 

@@ -6,7 +6,8 @@ require "minitest/autorun"
 def apply_discount(price, percent)
   raise ArgumentError, "price must be non-negative" if price < 0
   raise ArgumentError, "percent must be in 0..100" unless (0..100).cover?(percent)
-  (price * (1 - percent / 100.0)).round(2)
+  cents = (price * 100).round                       # whole cents, held exactly
+  (cents * (100 - percent) + 50).div(100) / 100.0   # + 50 rounds a half cent up
 end
 
 class Catalog

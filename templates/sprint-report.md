@@ -31,7 +31,9 @@ demo) on Demo Day, from the main branch._
 ## 3. Stories: planned vs. done
 
 _Your commitment against your delivery. Velocity is the running average of points
-completed per sprint — track it, don't spin it._
+completed per sprint — track it, don't spin it. A story marked Partial earns zero points
+toward velocity
+([§4.2.3](../chapters/04-requirements-analysis/#423-velocity-of-work))._
 
 | Story | Points | Planned | Done | Notes |
 |-------|--------|---------|------|-------|
@@ -46,7 +48,8 @@ completed per sprint — track it, don't spin it._
 _See Chapters 9–10; for dependency scans, Chapter 11 and §14.6._
 
 - **CI status:** _passing? link to the pipeline_
-- **Coverage:** _target and current number_
+- **Coverage:** _line coverage of the application code (test files, generated code, and
+  third-party dependencies excluded): target and current number_
 - **Open defects:** _count, with a link to the tracker_
 - **Pipeline layers active this sprint:** _CI tests / PR review / CD / linting /
   dependency scans — per the sprint's hardening arc_

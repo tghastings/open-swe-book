@@ -441,8 +441,9 @@ count might mean the code got worse — or that a hit feature tripled your insta
 
 The fix is **normalization**: divide by exposure. Report CFDs per 1,000 active installs,
 or per million transactions, or per user-month. Only then does the metric begin to track
-*quality* rather than *popularity*. If the release with 23 raw CFDs had ten times the installs of
-the release with 5, it is actually the *cleaner* release per user.
+*quality* rather than *popularity*. If the release with 23 raw CFDs had ten times the
+installs of the release with 5, it has less than half the reported defect rate per install,
+which points to it as the *cleaner* release per user.
 
 > **Principle.** Any count of production events — defects, crashes, support tickets — must
 > be normalized by exposure before you compare across releases or over time. An unnormalized
@@ -476,14 +477,18 @@ $$
 Q_{\text{cust}} = \frac{\text{severity-weighted CFDs in the quarter}}{\text{active installs (thousands)}}.
 $$
 
-Weighting by severity keeps the metric from treating a cosmetic typo like an outage
-(Critical = 10, High = 5, Medium = 2, Low = 1, say), and normalizing by installs obeys
-the principle of §12.4.4. Leadership tracks this single value because it reflects customer
-impact. Because it measures *outcomes* instead of engineering *activity*, it is harder to
-improve by doing more of the wrong work — harder, not impossible. Downgrading severities,
-making defects tedious to report, or counting dormant installs as active would all lower
-it, so Goodhart's Law (§12.1.2) still applies: Northwind audits a sample of severity
-ratings each quarter as a counter-metric.
+Weighting by severity keeps the metric from treating a cosmetic typo like an outage, and
+normalizing by installs obeys the principle of §12.4.4. The weights are a policy choice the
+team sets (Critical = 10, High = 5, Medium = 2, Low = 1, say), and any choice can rank
+releases against judgment: these weights score one Critical and five Lows at 15 and ten
+Mediums at 20, though §12.4.1 warned that the first release can be the worse one. Northwind
+therefore reports the per-severity counts alongside $Q_{\text{cust}}$. Leadership tracks
+$Q_{\text{cust}}$ as the top-line value because it reflects customer impact. Because it
+measures *outcomes* instead of engineering *activity*, it is harder to improve by doing more
+of the wrong work — harder, not impossible. Downgrading severities, making defects tedious
+to report, or counting dormant installs as active would all lower it, so Goodhart's Law
+(§12.1.2) still applies: Northwind audits a sample of severity ratings each quarter as a
+counter-metric.
 
 ### 12.5.3 Subgoals: Product and Process Improvement
 
@@ -1001,7 +1006,8 @@ Two common alternatives lean less on normality. A **bootstrap** interval resampl
 eleven values with replacement thousands of times and keeps the middle 95% of the
 resampled means; here it comes out near $(6.0,\ 12.5)$, shifted right and lopsided the way
 the data are. Or take logarithms first, which pulls in the long right tail, and build the
-interval on the log scale.
+interval on the log scale; back-transformed, it is an interval for the *geometric* mean,
+not the arithmetic mean.
 
 Now interpret Northwind's result — and resist a tempting shortcut. The "before" interval
 says the true mean CFD rate plausibly lies anywhere from about 5 to 13 defects per

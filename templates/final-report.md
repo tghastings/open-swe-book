@@ -73,6 +73,16 @@ _Your test strategy and the evidence behind your quality claims (Chapters 10 and
 - **Test strategy:** _unit / integration / end-to-end; black-box and white-box (Ch. 10)_
 - **Coverage achieved:** _target vs. actual_
 - **Defect data:** _found, fixed, open; where they clustered_
+- **Release cutoff:** _the tag that marks the release you measure — by default your final
+  sprint tag (an earlier sprint tag gives a longer window); name the tag and its date_
+- **Observation window:** _the period after the cutoff in which a defect counts as found
+  after release, for example from the tag to this report's due date_
+- **Defect-removal efficiency (§12.4.2):** _defects found before the cutoff ÷ (those +
+  defects found after it, within the window), with both raw counts. If the window is too
+  short or the counts too small to support a figure, write "not estimable" and give the
+  reason_
+- **Chart:** _at least one chart of your project data — for example velocity per sprint,
+  defects opened vs. closed, or coverage over time — with one sentence on what it shows_
 - **Analysis:** _what the numbers mean — descriptive statistics, trends, and raw counts
   first; inferential claims like a confidence interval (§12.8) only if your sample
   justifies them (Ch. 12). Don't cherry-pick a single flattering figure_
@@ -84,7 +94,37 @@ _Your test strategy and the evidence behind your quality claims (Chapters 10 and
 | Test coverage | _…_ | _…_ |
 | Velocity (per iteration) | _…_ | _…_ |
 | Open / closed defects | _…_ | _…_ |
+| Defect-removal efficiency | _… or "not estimable"_ | _…_ |
 | _other_ | _…_ | _…_ |
+
+### DORA delivery metrics (optional)
+
+_Fill this in only if your deploy log supports it (§14.7.4). State how you defined a
+deployment and a failure, and the period measured. Any metric your log cannot support:
+"not estimable," with the reason._
+
+| Metric | Value | Source and period |
+|--------|-------|-------------------|
+| Deployment frequency | _…_ | _…_ |
+| Change lead time (median) | _…_ | _…_ |
+| Change fail rate | _…_ | _…_ |
+| Failed-deployment recovery time | _…_ | _…_ |
+| Deployment rework rate | _…_ | _…_ |
+
+### Repository scorecards (§A.6)
+
+_Both scorecards — the run at the start of the final phase and the run before the demo —
+and what changed between them._
+
+| Item | First run | Second run |
+|------|-----------|------------|
+| Date and commit | _…_ | _…_ |
+| Overall grade | _…_ | _…_ |
+| Scorecard | _link_ | _link_ |
+
+- **Findings fixed:** _…_
+- **Findings not fixed, and why:** _…_
+- **Findings refuted with evidence the tool could not see:** _…_
 
 ## 6. Results
 

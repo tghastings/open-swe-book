@@ -64,11 +64,11 @@ most consequential end.
 flowchart TD
     accTitle: The design continuum from architecture down to implementation, each level constraining the one below.
     A["Architecture<br/>(system#8209;wide,&nbsp;expensive&nbsp;to&nbsp;change)"] -- constrains --> B["High-level design<br/>(subsystems,&nbsp;module&nbsp;boundaries)"]
-    B -. realized by .-> A
+    B -. realizes .-> A
     B -- constrains --> C["Detailed design<br/>(class&nbsp;responsibilities,&nbsp;interfaces)"]
-    C -. realized by .-> B
+    C -. realizes .-> B
     C -- constrains --> D["Implementation<br/>(algorithms,&nbsp;data&nbsp;structures)"]
-    D -. realized by .-> C
+    D -. realizes .-> C
     classDef s fill:#eef,stroke:#66a,color:#000;
     class A,B,C,D s;
 ```
@@ -303,7 +303,10 @@ const assert = require("node:assert");
 
 class FileUserStore {                   // the secret: one JSON file of all users
   constructor(path) { this.path = path; }
-  find(id) { return this.load()[id]; }  // undefined for an unknown id
+  find(id) {                            // undefined for an unknown id; own keys only,
+    const users = this.load();          // so "constructor" from the prototype is no user
+    return Object.hasOwn(users, id) ? users[id] : undefined;
+  }
   save(record) {
     const users = { ...this.load(), [record.id]: record };
     fs.writeFileSync(this.path, JSON.stringify(users));
@@ -368,7 +371,10 @@ interface Store {                         // the promise, spelled out as a type
 class FileUserStore implements Store {    // the secret: one JSON file of all users
   private path: string;
   constructor(path: string) { this.path = path; }
-  find(id: string) { return this.load()[id]; }
+  find(id: string) {                      // own keys only, so "constructor" from the
+    const users = this.load();            // prototype is no user
+    return Object.hasOwn(users, id) ? users[id] : undefined;
+  }
   save(record: User) {
     fs.writeFileSync(this.path, JSON.stringify({ ...this.load(), [record.id]: record }));
   }
@@ -419,10 +425,10 @@ class MemoryUserStore implements UserStore {   // the new secret: an in-memory t
 ```
 
 ```javascript
-class MemoryUserStore {                 // the new secret: an in-memory table.
-  constructor() { this.records = {}; }  // No interface to declare — any object
-  find(id) { return this.records[id]; } // shaped like find/save will do.
-  save(record) { this.records[record.id] = record; }
+class MemoryUserStore {                        // the new secret: an in-memory table.
+  constructor() { this.records = new Map(); }  // No interface to declare — any object
+  find(id) { return this.records.get(id); }    // shaped like find/save will do.
+  save(record) { this.records.set(record.id, record); }
 }
 ```
 
@@ -448,9 +454,9 @@ end
 
 ```typescript
 class MemoryUserStore implements Store {  // the new secret: an in-memory table,
-  private records: Record<string, User> = {};   // now behind the same Store type
-  find(id: string) { return this.records[id]; }
-  save(record: User) { this.records[record.id] = record; }
+  private records = new Map<string, User>();   // now behind the same Store type
+  find(id: string) { return this.records.get(id); }
+  save(record: User) { this.records.set(record.id, record); }
 }
 ```
 
@@ -504,6 +510,7 @@ for (const store of [new FileUserStore(path.join(dir, "users.json")), new Memory
   store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
   assert.strictEqual(store.find("u7").name, "Kati");
   assert.strictEqual(store.find("nobody"), undefined);
+  assert.strictEqual(store.find("constructor"), undefined);   // no inherited keys
 }
 ```
 
@@ -531,6 +538,7 @@ for (const store of [new FileUserStore(path.join(dir, "users.json")), new Memory
   store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
   assert.strictEqual(store.find("u7")!.name, "Kati");
   assert.strictEqual(store.find("nobody"), undefined);
+  assert.strictEqual(store.find("constructor"), undefined);   // no inherited keys
 }
 ```
 
@@ -803,9 +811,10 @@ The lines in a class diagram carry precise meanings — each *shape* tells you h
 classes are connected and how tightly.[^15] Getting them right is how a diagram
 communicates coupling.
 
-- **Association** (a plain solid line) says two classes are connected: objects of one
-  refer to objects of the other. "A `User` *sends* `Message`s" is an association. It is the
-  most general relationship; the others are associations with extra meaning.
+- **Association** (a plain solid line) says two classes are connected: objects of one refer
+  to objects of the other. "A `User` *sends* `Message`s" is an association. Aggregation and
+  composition are associations with added whole-part meaning; generalization and dependency
+  are separate kinds of relationship.
 - **Aggregation** (a solid line with a *hollow* diamond at the "whole" end) is a
   "has-a / part-of" relationship where the part can outlive the whole and can be shared. A
   `Message` aggregates `Attachment`s: the same attachment could be referenced by several

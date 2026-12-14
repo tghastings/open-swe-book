@@ -9,8 +9,9 @@ def apply_discount(price, percent):
     raise ValueError("price must be non-negative")
   if percent < 0 or percent > 100:
     raise ValueError("percent must be in 0..100")
-  # int(x + 0.5) rounds a half cent up; Python's round() would send ties to the even digit
-  return int(price * (1 - percent / 100) * 100 + 0.5) / 100
+  cents = round(price * 100)          # whole cents (price * 100 is never a tie)
+  # + 50, then //, rounds a half cent up; round() here would send ties to the even digit
+  return (cents * (100 - percent) + 50) // 100 / 100
 
 
 class PriceService:

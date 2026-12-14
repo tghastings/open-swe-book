@@ -22,6 +22,9 @@ def withdraw(atm, bank, amount):            # steps 8–11 of the basic flow
 
 atm, bank = Atm(), LostReplyBank()
 withdraw(atm, bank, 200)
-# the failure postcondition: no cash out, and every possible debit is queued for reversal
-assert atm.dispensed == 0 and atm.reversals == bank.debits
+# the worst case happened: the bank recorded a debit
+assert bank.debits == [200]
+# the failure postcondition: that debit is queued for reversal, and no cash went out
+assert atm.reversals == [200]
+assert atm.dispensed == 0
 print("failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal")

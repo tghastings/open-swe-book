@@ -6,7 +6,10 @@ const assert = require("node:assert");
 
 class FileUserStore {                   // the secret: one JSON file of all users
   constructor(path) { this.path = path; }
-  find(id) { return this.load()[id]; }  // undefined for an unknown id
+  find(id) {                            // undefined for an unknown id; own keys only,
+    const users = this.load();          // so "constructor" from the prototype is no user
+    return Object.hasOwn(users, id) ? users[id] : undefined;
+  }
   save(record) {
     const users = { ...this.load(), [record.id]: record };
     fs.writeFileSync(this.path, JSON.stringify(users));
@@ -17,10 +20,10 @@ class FileUserStore {                   // the secret: one JSON file of all user
   }
 }
 
-class MemoryUserStore {                 // the new secret: an in-memory table.
-  constructor() { this.records = {}; }  // No interface to declare — any object
-  find(id) { return this.records[id]; } // shaped like find/save will do.
-  save(record) { this.records[record.id] = record; }
+class MemoryUserStore {                        // the new secret: an in-memory table.
+  constructor() { this.records = new Map(); }  // No interface to declare — any object
+  find(id) { return this.records.get(id); }    // shaped like find/save will do.
+  save(record) { this.records.set(record.id, record); }
 }
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "userstore-"));
@@ -28,6 +31,15 @@ for (const store of [new FileUserStore(path.join(dir, "users.json")), new Memory
   store.save({ id: "u7", name: "Kati" });        // the identical caller, untouched
   assert.strictEqual(store.find("u7").name, "Kati");
   assert.strictEqual(store.find("nobody"), undefined);
+  assert.strictEqual(store.find("constructor"), undefined);   // no inherited keys
+}
+
+// Saved keys survive a reload, and empty stores report inherited names as absent.
+assert.strictEqual(new FileUserStore(path.join(dir, "users.json")).find("u7").name, "Kati");
+for (const empty of [new FileUserStore(path.join(dir, "none.json")), new MemoryUserStore()]) {
+  for (const key of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+    assert.strictEqual(empty.find(key), undefined);
+  }
 }
 
 fs.rmSync(dir, { recursive: true, force: true }); // cleanup

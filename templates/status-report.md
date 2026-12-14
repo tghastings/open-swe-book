@@ -63,7 +63,7 @@ _See Chapters 9–10._
 
 - **CI status:** _passing? link to the pipeline_
 - **Tests:** _how many, what kind (unit / integration / end-to-end)_ (Report 1: at least
-  one real end-to-end test)
+  one real end-to-end test — link: _URL of the test file or of a CI run that executes it_)
 - **Coverage:** _target and current number_
 
 ## 6. Metrics so far (Report 2)

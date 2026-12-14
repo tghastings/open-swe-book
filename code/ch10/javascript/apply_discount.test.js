@@ -6,12 +6,14 @@ const assert = require("node:assert/strict");
 function applyDiscount(price, percent) {
   if (price < 0) throw new RangeError("price must be non-negative");
   if (percent < 0 || percent > 100) throw new RangeError("percent must be in 0..100");
-  return Math.round(price * (1 - percent / 100) * 100) / 100;
+  const cents = Math.round(price * 100);                           // whole cents, held exactly
+  return Math.floor((cents * (100 - percent) + 50) / 100) / 100;  // + 50 rounds a half cent up
 }
 
 test("no discount", () => assert.equal(applyDiscount(100.0, 0), 100.0));
 test("half off", () => assert.equal(applyDiscount(143.0, 50), 71.5));
 test("rounds to cents", () => assert.equal(applyDiscount(9.99, 10), 8.99));
+test("half cent up", () => assert.equal(applyDiscount(4.35, 10), 3.92));
 test("full discount", () => assert.equal(applyDiscount(40.0, 100), 0.0));
 test("rejects bad percent", () => {
   assert.throws(() => applyDiscount(100.0, 150), RangeError);

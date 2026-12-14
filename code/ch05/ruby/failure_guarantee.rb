@@ -28,6 +28,9 @@ end
 
 atm, bank = Atm.new, LostReplyBank.new
 withdraw(atm, bank, 200)
-# the failure postcondition: no cash out, and every possible debit is queued for reversal
-raise "postcondition violated" unless atm.dispensed == 0 && atm.reversals == bank.debits
+# the worst case happened: the bank recorded a debit
+raise "no debit recorded" unless bank.debits == [200]
+# the failure postcondition: that debit is queued for reversal, and no cash went out
+raise "no reversal queued" unless atm.reversals == [200]
+raise "cash dispensed" unless atm.dispensed == 0
 puts "failure guarantee holds: no cash dispensed, unconfirmed debit queued for reversal"

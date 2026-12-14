@@ -17,9 +17,10 @@ with defects.
    *metric*. Give two different metrics for the same attribute of a source file, and say
    why one might be more *valid* than the other.
 2. **[warm‑up]** Classify each of the following by scale of measurement (nominal,
-   ordinal, interval, or ratio) and name one statistic that is *legal* and one that is
-   *illegal* for it: (a) defect severity S1–S4, (b) defect count per release, (c) the
-   calendar date a bug was filed, (d) the module a bug lives in.
+   ordinal, interval, or ratio) and name one statistic that is *legal* for it and one that
+   is *illegal*, if the scale rules one out; otherwise say why none is: (a) defect severity
+   S1–S4, (b) defect count per release, (c) the calendar date a bug was filed, (d) the
+   module a bug lives in.
 3. **[warm‑up]** State the difference between a *bar chart* and a *histogram*. Give one
    dataset that belongs on each, and explain why swapping them would mislead.
 4. **[warm‑up]** Write the GQM for this goal: "reduce the time new engineers take to make
@@ -31,15 +32,19 @@ with defects.
 5. **[analysis]** A manager proposes paying testers a bonus per bug they file. Using
    Goodhart's Law and the idea of a counter-metric, predict two specific ways this will
    distort behavior, and propose a metric pair that resists the distortion.
-6. **[analysis]** Two releases each report exactly 30 customer-found defects. Release P
-   runs on 5,000 installs; release Q runs on 500,000 installs. Explain, with a normalized
-   figure for each, why raw CFD count makes them look equal when their quality is very
-   different. State which release has the higher reported defect rate and by how much.
+6. **[analysis]** Two releases each report 30 customer-found defects. Release P runs on
+   5,000 installs; release Q runs on 500,000 installs. Explain, with a normalized figure for
+   each, why the raw CFD count makes them look equal when their exposure is very different.
+   State which release has the higher reported defect rate and by how much. Then say why
+   that ratio alone does not show a difference in code quality of the same size, and name
+   one thing other than code quality that could explain the gap.
 7. **[analysis]** The chapter says severity is *ordinal* and should not be averaged. A
    colleague insists "average severity 2.7" is fine because the labels map to numbers
    1–4. Rebut this in two or three sentences, and propose what to report instead.
 8. **[analysis]** In one quarter Northwind's raw CFD count falls 40% while active installs
-   also fall 40%. (a) What happens to $Q_{\text{cust}}$, and why? (b) Normalizing by
+   also fall 40%. (a) What can you conclude about the unweighted CFD rate per thousand
+   installs, and what assumption (for example, an unchanged severity mix) would let you
+   conclude the same about the severity-weighted $Q_{\text{cust}}$? (b) Normalizing by
    installs removes one usage confound but not all of them: name one way a drop in usage
    *per install* could make $Q_{\text{cust}}$ look better without the product improving,
    and one way usage can still move DRE. (c) Why does Northwind track both metrics (§12.5)?

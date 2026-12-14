@@ -14,6 +14,7 @@
 | Repository | _URL_ |
 | Board / tracker | _URL_ |
 | Date | _YYYY-MM-DD_ |
+| Customer acknowledgment (cross-team customer model only) | _customer team member's name, date, and a link to the message or comment acknowledging this proposal_ |
 
 ## 1. Problem statement
 

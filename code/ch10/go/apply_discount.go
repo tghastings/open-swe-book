@@ -14,5 +14,6 @@ func ApplyDiscount(price, percent float64) (float64, error) {
 	if percent < 0 || percent > 100 {
 		return 0, errors.New("percent must be in 0..100")
 	}
-	return math.Round(price*(1-percent/100)*100) / 100, nil
+	cents := math.Round(price * 100)                           // whole cents, held exactly
+	return math.Floor((cents*(100-percent)+50)/100) / 100, nil // + 50 rounds a half cent up
 }
