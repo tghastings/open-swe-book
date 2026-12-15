@@ -28,8 +28,8 @@ keywords:
   - software architecture
   - testing
   - CI/CD
-version: "1.0b24"
-date-released: "2026-12-14"
+version: "1.0b25"
+date-released: "2026-12-15"
 identifiers:
   - type: other
     value: "urn:isbn:9798186535249"
@@ -48,7 +48,7 @@ preferred-citation:
       given-names: Thomas
       affiliation: "University of Colorado, Colorado Springs"
   year: 2026
-  edition: "First Edition, 1.0b24"
+  edition: "First Edition, 1.0b25"
   url: "https://www.swebook.org/"
   license: CC-BY-SA-4.0
   doi: "10.5281/zenodo.24702565"

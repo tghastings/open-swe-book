@@ -1,6 +1,6 @@
 # Software Engineering: Standing on the Shoulders of Giants
 
-*First Edition, 1.0b24.*
+*First Edition, 1.0b25.*
 
 📖 **Read the book online at [www.swebook.org](https://www.swebook.org).**
 
