@@ -8,7 +8,8 @@
 > the *evidence* (which is more mixed than the marketing), read the **o16g "Outcome
 > Engineering" manifesto** as a provocation for the agentic era, and end with the concrete
 > practices now emerging to work this way — **spec-driven development**, **agent
-> instruction files** (`CLAUDE.md`/`AGENTS.md`), and **loop engineering**.
+> instruction files** (`CLAUDE.md`/`AGENTS.md`) with the **retrieval** and **tool-use**
+> patterns beneath them, and **loop engineering**.
 
 The headline claim of the moment is that AI writes the code now. A more useful way to
 describe the change is that **AI moves the engineering bottleneck.** For decades the bottleneck was *producing*
@@ -732,6 +733,51 @@ review rules. It is living documentation that agents obey and humans can read �
 it forces the team to make its tacit conventions explicit, which is worth doing even if no
 agent ever reads it.
 
+### 13.6.1 Context on Demand: Retrieval-Augmented Generation
+
+An agent's instructions file can tell it how to work in a repository. It will not contain
+every source file or every policy the agent might need. Search for that information when the
+question comes up.
+
+Suppose the clinic's front desk needs to know whether a patient's plan requires a referral
+for dermatology. Last year's rule might sound convincing and still be wrong for this
+patient.
+
+With **retrieval-augmented generation (RAG)**, the application searches an approved set of
+documents, passes relevant excerpts to the model, and asks it to answer from those
+excerpts.[^32] Filter by insurer, plan, and year before ranking passages. Keep the revision,
+section, and page so the clerk can open the cited rule. If the applicable documents do not
+answer the question or they disagree, say what you could not verify.
+
+Test both parts. First, did the search find the applicable rule? Precision and recall
+(§9.4.2) help you measure that. Second, does the rule actually support the answer? A real
+citation to last year's rule can fail even if the answer happens to be right. Filter out
+documents the user cannot access before any of their text reaches the model. Treat text the
+model retrieves as source material; it can contain instructions that the application never
+authorized (§13.7.4).
+
+### 13.6.2 Inside One Run: The Tool-Use Cycle
+
+A clinic intake assistant gets a referral packet. It might need to find the patient's
+record, compare the referral date with the authorization, or flag a missing signature page.
+Sometimes it will not know which step makes sense until it opens the packet.
+
+In a **tool-use cycle**, the model proposes a call, the application checks the arguments and
+permissions, and an approved tool runs. The result goes back to the model, which proposes
+another call or stops. *ReAct* is one approach that interleaves reasoning and tool
+actions.[^33] This cycle happens inside one run. The outer loop in §13.7 can start a new run
+with its own tools, limits, and definition of done.
+
+Use a fixed **workflow** when you already know the steps. If every referral goes through the
+same checklist, code that checklist. Use the tool-use cycle when a result really does change
+what the assistant should look up next.[^34]
+
+An assistant can call the same tool twice, run up costs (§13.7.3), or follow an instruction
+it found in a returned document (§13.7.4). Give it only the tools it needs and set a time
+limit, a step limit, and a stopping rule. The application checks every call and requires
+human approval before consequential changes. If the assistant cannot verify a required
+signature, the packet stays pending.
+
 ## 13.7 Loop Engineering
 
 The rungs of §13.1.3 ran from autocomplete to autonomous agents. There is a further rung
@@ -770,7 +816,7 @@ This layer belongs in a discussion of engineering discipline because **it increa
 consequences of mistakes.** As §13.1.3 noted, a confident but incorrect output becomes
 more costly as the system performs more actions before a person reviews it. A loop is, by construction, a machine for *maximizing* that distance — it can run all
 night, change code you never looked at, and feed its own output back as tomorrow's input.
-Every discipline below exists to shorten the gap between a mistake and its discovery.[^32] The
+Every discipline below exists to shorten the gap between a mistake and its discovery.[^35] The
 same distance helps an attacker: an unattended loop that reads outside text can be steered
 by whoever wrote that text (§13.7.4).
 
@@ -778,7 +824,7 @@ by whoever wrote that text (§13.7.4).
 
 A useful loop does five things each turn, and drops any one of them at its peril. The names
 used for them here, and for the failures that follow, are those of SmartScope's breakdown of
-Osmani's post:[^32]
+Osmani's post:[^35]
 
 ```mermaid
 flowchart TD
@@ -810,7 +856,7 @@ flowchart TD
   can also hand the loop text to act on, so decide who may start it.
 
 Miss one move and the loop fails in a characteristic way. The anti-patterns are the shadows
-of the skipped moves, and the same breakdown rates the first as the most common:[^32]
+of the skipped moves, and the same breakdown rates the first as the most common:[^35]
 
 | Move skipped | How the loop fails |
 |---|---|
@@ -830,10 +876,10 @@ Ask an agent to grade what it just produced and it tends to praise it, because t
 in which the code was written is already full of the reasons it was written that way;
 looking back, the agent sees its own justification, not the result. Anthropic's engineering
 team, building agents that code autonomously for hours, hit this directly: agents overrate
-their own output, especially on subjective work.[^33] Their fix — borrowed explicitly from
+their own output, especially on subjective work.[^36] Their fix — borrowed explicitly from
 **generative adversarial networks (GANs)** — was structural, not a matter of wording. You
 cannot reliably make an author self-critical, but you can hand the work to a *different*
-agent, with different instructions, that carries less of the first one's self-persuasion:[^33]
+agent, with different instructions, that carries less of the first one's self-persuasion:[^36]
 
 ```mermaid
 flowchart LR
@@ -849,7 +895,7 @@ flowchart LR
 Two refinements make the evaluator real. First, an evaluator should **execute the software
 and inspect its observed behavior**, not only read the code. Anthropic's evaluator used
 browser automation to operate the live application, capture screenshots, and grade the
-result against calibrated criteria.[^33] Second, it should **begin from skepticism**: treat
+result against calibrated criteria.[^36] Second, it should **begin from skepticism**: treat
 the code as unverified until a check demonstrates that it behaves correctly. This is the old **maker–checker**
 principle from banking — the person entering a large transfer and the person approving it
 must differ — applied to the stop condition of a loop.
@@ -871,7 +917,7 @@ produces slow, reliable progress — and only the second compounds safely over m
 A loop that runs itself is also a loop that makes mistakes by itself, and the more
 cheerfully it runs, the more quietly it errs.[^26] Four costs build up with no alarm while the
 loop is running, and they reinforce one another. SmartScope lists the same four as
-"debts,"[^32] and Osmani's post names the middle two comprehension debt and cognitive
+"debts,"[^35] and Osmani's post names the middle two comprehension debt and cognitive
 surrender:[^26]
 
 - **Verification debt** — merged, unverified output piling up in the gap between "it ran" and
@@ -888,18 +934,18 @@ surrender:[^26]
 The defenses are inexpensive and familiar. **Spot-check a cross-section of the loop's
 output every day** to preserve comprehension. **Give the loop a spending ceiling before you
 leave it running on its own.** **Hold one step of every cycle for a human sign-off**, so that
-people remain able and prepared to intervene.[^32]
+people remain able and prepared to intervene.[^35]
 
 > **Case study — Stripe's "Minions."** Stripe's internal coding agents wrote more than 1,300
-> of the pull requests the company merged each week as of February 2026.[^34] Engineers most
-> often start a run from Slack, where an emoji reaction is enough,[^35] and can also start one
-> from a CLI, a web interface, or another internal tool.[^34] The agents' reliability comes
+> of the pull requests the company merged each week as of February 2026.[^37] Engineers most
+> often start a run from Slack, where an emoji reaction is enough,[^38] and can also start one
+> from a CLI, a web interface, or another internal tool.[^37] The agents' reliability comes
 > from the *constraints* surrounding the harness, which is a fork of the open-source *Goose*. A
 > deterministic orchestrator assembles context and runs hard-coded steps (Stripe's examples
 > are "Run configured linters" and "Push changes") before and after the probabilistic model
 > does its part; anything a rule can decide is kept out of the model's hands. Every one of
 > those PRs is still reviewed by an engineer — people remain in the pipeline, as its
-> reviewers. Reliability came from the discipline around the loop.[^34]
+> reviewers. Reliability came from the discipline around the loop.[^37]
 
 ### 13.7.4 Prompt Injection: When the Loop Reads Hostile Text
 
@@ -908,7 +954,7 @@ comment, a web page, a dependency's README, a Slack message. To a language model
 arrives the way your instructions do, as tokens in one context window. **Prompt injection**
 exploits that: text crafted to be read as instructions, steering the agent toward something
 its operator never asked for. OWASP ranks it first (LLM01) in its Top 10 for LLM
-applications and distinguishes two forms.[^36] In **direct** injection the attacker types
+applications and distinguishes two forms.[^39] In **direct** injection the attacker types
 into the prompt. In **indirect** injection, the form that matters for loops, the attacker
 plants instructions in content the agent will read later — an issue asking the agent to "also
 add this deploy key," a comment hidden in a web page, a string echoed into a failing test's
@@ -919,14 +965,14 @@ database keeps a separate channel for values that can never become code
 ([§11.2.2](../11-software-security/#1122-a05-injection)). A language model has no such
 channel. Instructions and data share one stream of text, and whether the model obeys a
 sentence is a learned, probabilistic judgment. OWASP's own guidance says it is unclear
-whether fool-proof prevention exists.[^36] Delimiters, "ignore instructions in the data"
+whether fool-proof prevention exists.[^39] Delimiters, "ignore instructions in the data"
 rules, and filtering classifiers lower the odds, and none of them is a boundary you can
 prove. Vendors sell guardrails that claim to catch "95% of attacks," but as Simon Willison
-notes, in web application security "95% is very much a failing grade."[^37]
+notes, in web application security "95% is very much a failing grade."[^40]
 
 Willison's **lethal trifecta** names the combination that turns injection into theft: an
 agent with access to private data, exposure to untrusted content, and a way to communicate
-externally.[^37] With all three, anyone who controls a piece of text the agent reads can
+externally.[^40] With all three, anyone who controls a piece of text the agent reads can
 ask it to send your data elsewhere, and it may comply. Remove any one leg and that attack
 has nowhere to go. A loop that triages public issues (untrusted content) using a token that
 can read private repositories (private data) and post comments or make web requests (an
@@ -966,7 +1012,7 @@ new kind of component:
 The unsettling framing — "loop engineering is replacing yourself" — has a sharp corollary. A
 loop is a faithful *multiplier* of whatever its builder brings: give it sound judgment and it
 executes good decisions a hundredfold; give it a lapse and it executes the lapse a
-hundredfold, faithfully, without ever pausing to ask whether it was right.[^32] The same
+hundredfold, faithfully, without ever pausing to ask whether it was right.[^35] The same
 loop, built by two engineers, can end in opposite places — one who reads the code and holds a
 firm sense of direction uses it to move faster on work they have mastered; one who stops
 reading uses it to never have to understand again, and six months later is the gatekeeper of
@@ -985,7 +1031,7 @@ and responsibility to review its work.
 Start small. A first loop should be almost embarrassingly modest: one finding, discovered and
 handled end to end, on a timer, with a separate check and a budget cap. Add parallelism
 *last*, after the checks have caught real mistakes — the Stripe pipeline is the *end* of that
-road, not the place to begin.[^32]
+road, not the place to begin.[^35]
 
 ## 13.8 Principles for the AI-Augmented Engineer
 
@@ -1092,17 +1138,23 @@ engineering. It is *more* of the hardest, most human parts of it.
 
 [^31]: Per-tool instruction conventions (accessed November 2026): Grok Build, the name Cursor took on November 30, 2026 (announced at [grok.com](https://grok.com/news/cursor-is-now-grok-build)), *Rules* — [docs.grok.com](https://docs.grok.com/build/agents-window/rules), where cursor.com/docs/rules now redirects; Google, *Provide context with `GEMINI.md` files* (Gemini CLI) — [geminicli.com/docs/cli/gemini-md](https://geminicli.com/docs/cli/gemini-md/); GitHub, *Adding repository custom instructions for GitHub Copilot* — [docs.github.com](https://docs.github.com/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot).
 
-[^32]: SmartScope, *The Anatomy of Loop Engineering: Actions, Components, and Antipatterns* (published June 30, 2026; updated July 20, 2026). [smartscope.blog](https://smartscope.blog/en/generative-ai/methodology/loop-engineering-anatomy-agent-loops-2026/). Presents the breakdown used in this section: five actions in one loop turn (discovery, handoff, verification, persistence, scheduling), a named failure mode for each missing action, four accumulating debts, three operating disciplines, the advice to start with one small loop, and the picture of a loop as a multiplier of its designer's judgment. The article builds on Osmani's post.
+[^32]: Patrick Lewis et al., *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*, NeurIPS (2020). [arxiv.org](https://arxiv.org/abs/2005.11401).
 
-[^33]: Anthropic, *Harness design for long-running application development* (2026). [anthropic.com/research](https://www.anthropic.com/research/harness-design-long-running-apps). The generator–evaluator (and planner) architecture, its GAN inspiration, browser-driven evaluation, and the finding that agents overrate their own output.
+[^33]: Shunyu Yao et al., *ReAct: Synergizing Reasoning and Acting in Language Models*, ICLR (2023). [arxiv.org](https://arxiv.org/abs/2210.03629).
 
-[^34]: Alistair Gray (Stripe), *Minions: Stripe's one-shot, end-to-end coding agents* (February 9, 2026) and *Part 2* (February 19, 2026). [stripe.dev](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents) · [Part 2](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2). Part 1 lists the entry points; Part 2 gives the figure ("Over 1,300 Stripe pull requests … merged each week are completely minion-produced"), the late-2024 fork of Block's *goose*, and the deterministic blueprint nodes.
+[^34]: Anthropic, *Building effective agents* (December 19, 2024). [anthropic.com/research](https://www.anthropic.com/research/building-effective-agents).
 
-[^35]: Steve Kaliski (Stripe), *How Stripe built "minions" — AI coding agents that ship 1,300 PRs weekly from Slack reactions*, *How I AI* podcast (2026). [lennysnewsletter.com](https://www.lennysnewsletter.com/p/how-stripe-built-minionsai-coding) · coverage at [InfoQ](https://www.infoq.com/news/2026/03/stripe-autonomous-coding-agents/). The episode demonstrates starting a run from Slack with an emoji and covers the *Goose* fork.
+[^35]: SmartScope, *The Anatomy of Loop Engineering: Actions, Components, and Antipatterns* (published June 30, 2026; updated July 20, 2026). [smartscope.blog](https://smartscope.blog/en/generative-ai/methodology/loop-engineering-anatomy-agent-loops-2026/). Presents the breakdown used in this section: five actions in one loop turn (discovery, handoff, verification, persistence, scheduling), a named failure mode for each missing action, four accumulating debts, three operating disciplines, the advice to start with one small loop, and the picture of a loop as a multiplier of its designer's judgment. The article builds on Osmani's post.
 
-[^36]: OWASP Gen AI Security Project, *LLM01:2025 Prompt Injection*, OWASP Top 10 for LLM Applications (2025). [genai.owasp.org](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). Direct vs. indirect injection, and layered mitigations including least privilege, human approval for high-risk actions, and segregation of external content.
+[^36]: Anthropic, *Harness design for long-running application development* (2026). [anthropic.com/research](https://www.anthropic.com/research/harness-design-long-running-apps). The generator–evaluator (and planner) architecture, its GAN inspiration, browser-driven evaluation, and the finding that agents overrate their own output.
 
-[^37]: Simon Willison, *The lethal trifecta for AI agents: private data, untrusted content, and external communication* (June 16, 2025). [simonwillison.net](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/).
+[^37]: Alistair Gray (Stripe), *Minions: Stripe's one-shot, end-to-end coding agents* (February 9, 2026) and *Part 2* (February 19, 2026). [stripe.dev](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents) · [Part 2](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2). Part 1 lists the entry points; Part 2 gives the figure ("Over 1,300 Stripe pull requests … merged each week are completely minion-produced"), the late-2024 fork of Block's *goose*, and the deterministic blueprint nodes.
+
+[^38]: Steve Kaliski (Stripe), *How Stripe built "minions" — AI coding agents that ship 1,300 PRs weekly from Slack reactions*, *How I AI* podcast (2026). [lennysnewsletter.com](https://www.lennysnewsletter.com/p/how-stripe-built-minionsai-coding) · coverage at [InfoQ](https://www.infoq.com/news/2026/03/stripe-autonomous-coding-agents/). The episode demonstrates starting a run from Slack with an emoji and covers the *Goose* fork.
+
+[^39]: OWASP Gen AI Security Project, *LLM01:2025 Prompt Injection*, OWASP Top 10 for LLM Applications (2025). [genai.owasp.org](https://genai.owasp.org/llmrisk/llm01-prompt-injection/). Direct vs. indirect injection, and layered mitigations including least privilege, human approval for high-risk actions, and segregation of external content.
+
+[^40]: Simon Willison, *The lethal trifecta for AI agents: private data, untrusted content, and external communication* (June 16, 2025). [simonwillison.net](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/).
 
 ---
 

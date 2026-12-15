@@ -405,6 +405,26 @@
    "restrepresentationalstatetransfer"
   ],
   [
+   "Bulkhead",
+   "bulkhead"
+  ],
+  [
+   "Saga",
+   "saga"
+  ],
+  [
+   "Transactional outbox",
+   "transactionaloutbox"
+  ],
+  [
+   "Sidecar",
+   "sidecar"
+  ],
+  [
+   "Service mesh",
+   "servicemesh"
+  ],
+  [
    "Software product-line engineering",
    "softwareproductlineengineering"
   ]
@@ -693,6 +713,14 @@
   [
    "Outcome Engineering (o16g manifesto)",
    "outcomeengineeringo16gmanifesto"
+  ],
+  [
+   "Retrieval-augmented generation (RAG)",
+   "retrievalaugmentedgenerationrag"
+  ],
+  [
+   "Tool-use cycle",
+   "toolusecycle"
   ]
  ],
  "chapters/14-delivery/README.md": [

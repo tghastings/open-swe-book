@@ -116,6 +116,16 @@ AI moves fast — prefer primary studies over vendor blogs, and check dates.
 - 📄 **`bdfinst/agentic-dev-team`** — Claude Code plugins for a spec-to-shipping workflow —
   [github.com/bdfinst/agentic-dev-team](https://github.com/bdfinst/agentic-dev-team). A
   working `/specs → /plan → /build → /pr` template with critic agents and TDD gates.
+- 📄 Lewis et al., **"Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"**
+  (NeurIPS 2020) — [arxiv.org/abs/2005.11401](https://arxiv.org/abs/2005.11401). The paper
+  that named RAG (§13.6.1): a retriever finds passages, and a generator answers from them.
+- 📄 Yao et al., **"ReAct: Synergizing Reasoning and Acting in Language Models"** (ICLR
+  2023) — [arxiv.org/abs/2210.03629](https://arxiv.org/abs/2210.03629). The interleaving of
+  reasoning steps and tool calls behind the tool-use cycle (§13.6.2).
+- 📄 Anthropic, **"Building effective agents"** (2024) —
+  [anthropic.com/research](https://www.anthropic.com/research/building-effective-agents).
+  When a fixed workflow is enough and when an agent earns its cost, with common workflow
+  shapes.
 
 ### Per-tool instruction guides (used in §13.6)
 

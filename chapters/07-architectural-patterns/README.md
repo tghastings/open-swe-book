@@ -21,8 +21,9 @@ One honest caveat before the catalog: the patterns in this chapter do not all li
 the same altitude, even though tradition files them under one name.[^3] Layering, shared
 data, and client-server shape *entire systems*; MVC organizes a *subsystem*; the
 observer is an object-level *design pattern* that architectures merely lean on; REST is
-a *convention for interfaces* between systems; and product lines are a *strategy across
-a family* of systems. Keep the altitude in mind as you read — "should we use observer
+a *convention for interfaces* between systems; the circuit breaker, saga, and service mesh
+govern how services *behave at run time* when calls fail; and product lines are a *strategy
+across a family* of systems. Keep the altitude in mind as you read — "should we use observer
 or a product line?" is not a choice anyone faces, and knowing which level a pattern
 addresses tells you which decisions it can and cannot make for you.
 
@@ -1178,7 +1179,8 @@ the same: *describe the dataflow, let the platform distribute it.*[^19]
 
 The previous patterns mostly organize a single program. The next family organizes systems
 that span **multiple machines**, where the fundamental questions become who initiates
-contact, who holds the shared state, and how parties find one another across a network.
+contact, who holds the shared state, how parties find one another across a network, and
+what the rest of the system does when one of them fails.
 
 ### 7.5.1 The Client-Server Pattern
 
@@ -1632,6 +1634,137 @@ modern descendant, **microservices**, describe systems built as fleets of small 
 calling one another — the services-calling-services lineage that client-server, broker,
 and REST together make workable at scale.[^23]
 
+### 7.5.5 The Circuit Breaker Pattern
+
+The earlier patterns explain how clients find servers and make requests. What should the
+caller do when the server takes too long? A **circuit breaker** can stop a failing
+dependency from slowing down the rest of the application. Michael Nygard helped popularize
+the pattern in *Release It!*[^24] Chapters 2 and 4 use the same name for Shape Up's deadline
+rule.
+
+Suppose the clinic portal calls scheduling to show a patient's appointments. Each slow call
+occupies a connection and counts against the portal's capacity. If the portal retries every
+timeout, it adds load to a service that is already struggling. Soon even pages that do not
+need scheduling can slow down.[^25]
+
+Put the breaker around the caller's request to scheduling. Keep the timeout on every call
+the breaker allows. The breaker watches the results and decides whether to let the next
+request through:
+
+```mermaid
+stateDiagram-v2
+    accTitle: A circuit breaker's three states: closed passes calls through, open rejects them until a cooldown ends, and half-open lets a trial call decide whether to close or reopen.
+    state "Half-open" as HalfOpen
+    [*] --> Closed
+    Closed --> Open: failures cross the threshold
+    Open --> HalfOpen: cooldown ends
+    HalfOpen --> Closed: trial succeeds
+    HalfOpen --> Open: trial fails
+```
+
+| State | What the caller does | What changes the state |
+|---|---|---|
+| **Closed** | Send calls normally and record their outcomes. | Open the breaker when qualifying failures cross the configured threshold. |
+| **Open** | Reject new calls immediately without contacting the dependency. Use an explicit fallback if one is safe. | After a cooldown, allow a limited recovery trial. |
+| **Half-open** | Send only the permitted trial calls. Keep rejecting other calls while the trial is in progress. | Close when the trial meets the success rule; reopen and restart the cooldown if the trial fails. |
+
+**Example.** Give the appointment lookup a 300 ms timeout. If three calls in a row fail in a
+way that counts toward the threshold, open the breaker for 15 seconds. These numbers are for
+the example; choose production settings based on traffic and how long users can reasonably
+wait.
+
+1. Three appointment requests time out in a row. The third opens the breaker.
+2. A fourth request arrives one second later. The portal never calls scheduling. It tells
+   the patient that appointments are temporarily unavailable. An empty list would tell the
+   patient they have no appointments. The test server in §7.5.2 lets you check that
+   difference.
+3. After 15 seconds, the next request gets the trial slot. A successful trial closes the
+   breaker. A timeout opens it for another 15 seconds. Other requests cannot use that slot
+   while the trial is running.
+
+Count timeouts, connection failures, and server errors that point to trouble with the
+service. A validation error usually means there was a problem with that request. Keep
+unrelated integrations on separate breakers. If each replica has its own breaker, several
+replicas can probe at once. Track when breakers open, how many requests they reject, and how
+long permitted calls take. Otherwise a dashboard may show fast responses while patients
+still cannot see their appointments.
+
+A timeout bounds one call. A retry tries the call again; limit the attempts, use backoff
+with jitter, and retry only if the operation is safe to repeat.[^26] Do not retry a
+rejection from an open breaker in a tight loop. The breaker will not free resources already
+tied up by slow requests. A **bulkhead** sets aside or limits capacity so that one
+dependency cannot use all of it.[^27] On a write, a timeout can mean the server committed
+but the response never arrived. Check the outcome if you can, and reuse the original
+idempotency key if you repeat the same operation (§7.5.4).
+
+### 7.5.6 Sagas and the Transactional Outbox
+
+The clinic holds a slot while billing asks the insurer to authorize a specialist visit. If
+the insurer approves, the clinic confirms the booking and tells the patient. Each service
+owns its records, so a scheduling database transaction cannot undo a decision at the
+insurer.
+
+A **saga** breaks the work into local transactions. If the insurer declines, scheduling
+releases the hold. That release is a **compensation**: an action that undoes an earlier
+business effect when it can. It does not erase the fact that the hold existed. If a patient
+already read a confirmation, you may need to send a correction rather than try to undo it.
+Garcia-Molina and Salem introduced sagas in 1987 for long-lived database transactions.[^28]
+The same idea now helps coordinate work across service-owned databases.[^29]
+
+```mermaid
+flowchart LR
+    accTitle: Scheduling holds a slot and billing asks the insurer for approval. If approved, scheduling confirms the booking and notifications informs the patient. If declined, scheduling releases the hold.
+    H["Hold slot<br/>(scheduling)"] --> A{"Request approval<br/>(billing → insurer)"}
+    A -->|approved| B["Confirm booking<br/>(scheduling)"]
+    B --> C["Notify patient<br/>(notifications)"]
+    A -->|declined| R["Release hold<br/>(compensation)"]
+    classDef c fill:#fee,stroke:#a66,color:#000;
+    class R c;
+```
+
+With **orchestration**, a coordinator records the progress of the saga and tells each
+participant what to do next. With **choreography**, participants react to one another's
+events.[^29] A coordinator makes progress easier to follow and resume. Choreography avoids a
+central controller, but you may have to reconstruct the sequence from several services. In
+either case, other requests can see the slot while authorization is pending. Give the
+booking a status that reflects that, and make the release safe to repeat if a worker has to
+retry it.
+
+A **transactional outbox** solves a different problem. What if scheduling saves the hold and
+then crashes before telling billing? Save the hold and write the event to an outbox table in
+the same local transaction. Either both records are saved or neither is. A relay publishes
+the event later. If it crashes after sending the event but before recording that it sent it,
+billing may receive the event again. Give the event a stable ID and make repeated delivery
+safe for the consumer, just as §7.5.4 makes repeated requests safe.[^30] The outbox makes
+saving the hold and recording the intent to publish atomic. It does not make delivery
+exactly once or turn all of the saga's steps into one transaction.
+
+A saga makes sense when one business action really does span services. The work is in
+deciding which effects you can reverse, what users see while the work is pending, and what
+happens when the same message arrives twice.
+
+### 7.5.7 Sidecars and Service Meshes
+
+Say the clinic has several services and each team needs to encrypt connections, verify the
+service on the other end, and measure requests. If every team implements those features in
+its own application, every team has to maintain them.
+
+A **sidecar** is a companion process deployed alongside an application instance and tied to
+its lifecycle. Burns and Oppenheimer described it as a pattern for container-based
+systems.[^31] A **service mesh** manages communication between services. In a sidecar-based
+mesh, proxies beside the applications handle traffic (the **data plane**). A **control
+plane** configures the proxies.[^32] Some meshes do not require a proxy per application
+instance, and a sidecar can do other work besides proxying traffic. A mesh can set timeouts
+and retries without adding code to each service, but the application still has to decide
+what to retry safely and what the user should see if a call fails.
+
+A mesh adds infrastructure, some overhead, and another place to look when a request fails.
+It can verify that a request came from the portal. The scheduling service still has to check
+whether this patient can see this appointment
+([§11.2.1](../11-software-security/#1121-a01-broken-access-control)). For a project with a
+handful of services, start with what the hosting platform already provides and add a mesh
+when there is a problem it would actually solve.
+
 ## 7.6 Families and Product Lines
 
 Everything so far treats architecture as the design of *one* system. But organizations
@@ -1641,7 +1774,7 @@ handset models running variations of one software base. A car company runs relat
 distinct control software across an entire fleet. Treating each as a from-scratch project
 wastes the enormous overlap between them. **Software product-line engineering** means
 building a family of related products from a shared set of assets in a
-planned way, and it changes what "architecture" is for.[^24]
+planned way, and it changes what "architecture" is for.[^33]
 
 ### 7.6.1 Commonalities and Variabilities
 
@@ -1660,7 +1793,7 @@ shared code. The design work of a product line is largely the work of **enumerat
 variabilities and choosing a variation mechanism for each**. A **feature model** is the
 common tool for recording this: it captures which features are mandatory, which are
 optional, and which are mutually exclusive, so that each valid product is a permitted
-selection of features.[^25]
+selection of features.[^34]
 
 > **Pitfall.** Guessing wrong about which axis will vary is expensive. If you hard-code
 > something that later must differ across products, retrofitting variability into shared
@@ -1709,7 +1842,7 @@ flowchart LR
 
 The organizational consequence is a split between two activities: **domain engineering**
 builds the reusable platform and its variation points, and **application engineering**
-assembles a specific product by selecting variants and adding only what is unique to it.[^26]
+assembles a specific product by selecting variants and adding only what is unique to it.[^35]
 Getting this split right is what turns "we copy-pasted last year's product and hacked on
 it" into a genuine, maintainable family.
 
@@ -1717,7 +1850,7 @@ it" into a genuine, maintainable family.
 
 Product lines are an *economic* bet, and you should be honest about the arithmetic. Building
 a reusable platform with well-designed variation points costs **more up front** than
-building a single product — you are engineering for change that has not happened yet.[^26]
+building a single product — you are engineering for change that has not happened yet.[^35]
 That investment pays back only when you build *enough* products from the platform that the
 cumulative savings across those products exceed the extra platform cost. If the platform
 costs $100,000 extra and each product built on it saves $20,000, five products break even
@@ -1757,7 +1890,8 @@ Layering makes it cheap to swap an implementation behind an interface. The obser
 it cheap to add a new reaction to a change. MVC makes it cheap to evolve appearance,
 interaction, and rules on separate schedules. Dataflow makes it cheap to reorder and
 parallelize transformations. Client-server, broker, and product lines push those same
-ideas across machines and across whole families of products.
+ideas across machines and across whole families of products, and the circuit breaker, saga,
+and service mesh keep the cost of a failure close to the service where it starts.
 
 The table below is your quick-reference map. Treat it as a catalog: choose the *smallest*
 pattern that addresses the problem in front of you, and make its costs explicit.
@@ -1776,6 +1910,9 @@ pattern that addresses the problem in front of you, and make its costs explicit.
 | **Client-server** | Many users need shared access to one authoritative resource | Central control vs. bottleneck and single point of failure |
 | **Broker** | Many services must find each other without hard-wired locations | Location transparency vs. extra hop, complexity, and risk concentration |
 | **RESTful API** | Every server invents its own vocabulary, defeating generic clients and tooling | Uniform grammar and evolvability vs. contortions for non-resource-shaped operations |
+| **Circuit breaker** | A failing dependency drags down every caller that waits on it | Quick failure vs. rejecting some calls that might have worked |
+| **Saga + outbox** | One business action spans services that each own their data | Recoverable multi-service workflows vs. compensations, visible intermediate states, and duplicate messages |
+| **Sidecar / service mesh** | Every service would otherwise rebuild identity, encryption, and traffic policy | Uniform infrastructure vs. extra components, per-request overhead, and a new place to debug |
 | **Product line** | Build a family of related products from shared assets | Reuse and consistency vs. up-front platform cost and misprediction risk |
 
 Few systems of any size use just one pattern. A real application layers presentation over domain over
@@ -1836,11 +1973,29 @@ is how you learn to *combine* them, and combining them well is what architecture
 
 [^23]: James Lewis & Martin Fowler, *Microservices* (2014). [martinfowler.com](https://martinfowler.com/articles/microservices.html).
 
-[^24]: Carnegie Mellon Software Engineering Institute, *Software Product Lines Collection* (accessed 2026). [sei.cmu.edu](https://www.sei.cmu.edu/library/software-product-lines-collection/).
+[^24]: Michael T. Nygard, *Release It! Design and Deploy Production-Ready Software*, 2nd ed. (2018). [pragprog.com](https://pragprog.com/titles/mnee2/release-it-second-edition/).
 
-[^25]: Kyo C. Kang, Sholom G. Cohen, James A. Hess, William E. Novak & A. Spencer Peterson, *Feature-Oriented Domain Analysis (FODA) Feasibility Study*, CMU/SEI-90-TR-021 (1990). [sei.cmu.edu](https://www.sei.cmu.edu/library/feature-oriented-domain-analysis-foda-feasibility-study/).
+[^25]: Martin Fowler, *CircuitBreaker* (2014). [martinfowler.com](https://martinfowler.com/bliki/CircuitBreaker.html); Microsoft, *Circuit Breaker pattern*, Azure Architecture Center (accessed 2026). [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker).
 
-[^26]: Klaus Pohl, Günter Böckle & Frank van der Linden, *Software Product Line Engineering: Foundations, Principles and Techniques* (2005). [link.springer.com](https://link.springer.com/book/10.1007/3-540-28901-1).
+[^26]: Marc Brooker, *Timeouts, retries, and backoff with jitter*, Amazon Builders' Library (2019). [aws.amazon.com](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/).
+
+[^27]: Microsoft, *Bulkhead pattern*, Azure Architecture Center (accessed 2026). [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead).
+
+[^28]: Hector Garcia-Molina & Kenneth Salem, *Sagas*, Proceedings of ACM SIGMOD (1987). [doi.org](https://doi.org/10.1145/38713.38742).
+
+[^29]: Amazon Web Services, *Saga orchestration pattern* and *Saga choreography pattern*, AWS Prescriptive Guidance (accessed 2026). [docs.aws.amazon.com](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html), [docs.aws.amazon.com](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-choreography.html).
+
+[^30]: Amazon Web Services, *Transactional outbox pattern*, AWS Prescriptive Guidance (accessed 2026). [docs.aws.amazon.com](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+
+[^31]: Brendan Burns & David Oppenheimer, *Design Patterns for Container-based Distributed Systems*, USENIX HotCloud (2016). [usenix.org](https://www.usenix.org/conference/hotcloud16/workshop-program/presentation/burns).
+
+[^32]: Istio Authors, *Architecture*, Istio documentation (accessed 2026). [istio.io](https://istio.io/latest/docs/ops/deployment/architecture/).
+
+[^33]: Carnegie Mellon Software Engineering Institute, *Software Product Lines Collection* (accessed 2026). [sei.cmu.edu](https://www.sei.cmu.edu/library/software-product-lines-collection/).
+
+[^34]: Kyo C. Kang, Sholom G. Cohen, James A. Hess, William E. Novak & A. Spencer Peterson, *Feature-Oriented Domain Analysis (FODA) Feasibility Study*, CMU/SEI-90-TR-021 (1990). [sei.cmu.edu](https://www.sei.cmu.edu/library/feature-oriented-domain-analysis-foda-feasibility-study/).
+
+[^35]: Klaus Pohl, Günter Böckle & Frank van der Linden, *Software Product Line Engineering: Foundations, Principles and Techniques* (2005). [link.springer.com](https://link.springer.com/book/10.1007/3-540-28901-1).
 
 ---
 

@@ -83,3 +83,24 @@ defensible answer; the justification is what matters.
     layers-list sidebar, and a properties panel; editing any one must instantly update the
     others. Pick a pattern (or combination), show the wiring, and explain how it keeps the
     three displays consistent without any of them knowing about the others.
+
+## When services fail
+
+13. **[analysis]** Use the clinic's test server from §7.5.2 and a controllable clock. Put a
+    circuit breaker (§7.5.5) in front of the test server. Script three failures to open it.
+    Use a successful trial in one test and a failed trial in another. Show that an open
+    breaker makes zero upstream calls, that only one call reaches the server when two
+    requests compete for the half-open trial slot, and that a failed trial restarts the
+    cooldown. Then test recovery, and explain why "temporarily unavailable" is different
+    from returning an empty appointment list. Assert on how many requests reach the server
+    as well as on what the portal shows, and advance the fake clock instead of sleeping.
+
+14. **[analysis]** Trace two failures in the booking saga of §7.5.6: the insurer declines
+    after scheduling has committed the hold, and scheduling's outbox relay crashes after
+    publishing the "slot held" event but before marking it sent. For each, name the next
+    action, what the patient sees, and what prevents duplicate side effects.
+
+15. **[analysis]** Draw a request from the patient portal to the scheduling service through a
+    service mesh (§7.5.7). Mark where service identity is enforced and where patient
+    authorization is enforced. Then explain what you would inspect if the portal started
+    receiving connection failures right after a mesh policy change.

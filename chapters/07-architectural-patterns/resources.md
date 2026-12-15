@@ -87,6 +87,42 @@ its author's copyright.
   The essay that defined the microservice style named at the end of §7.5.4. *Free to read;
   © the authors.*
 
+## Resilience across services (§§7.5.5–7.5.7)
+
+- 📄 **Martin Fowler — "CircuitBreaker"** —
+  [martinfowler.com/bliki/CircuitBreaker.html](https://martinfowler.com/bliki/CircuitBreaker.html).
+  A short walk-through of the three states with code, crediting Nygard's *Release It!* for
+  the pattern. *Free to read; © the author.*
+- 📄 **Microsoft — Circuit Breaker and Bulkhead patterns** (within the Cloud Design Patterns
+  catalog above; direct links:
+  [Circuit Breaker](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker),
+  [Bulkhead](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead)) — when
+  to use each and how they combine with retries. *Free to read; © Microsoft.*
+- 📄 **Marc Brooker — "Timeouts, retries, and backoff with jitter"** (Amazon Builders'
+  Library) —
+  [aws.amazon.com/builders-library](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/).
+  Why naive retries amplify an outage, and how backoff and jitter spread the load.
+  *Free to read; © Amazon.*
+- 📄 **H. Garcia-Molina & K. Salem — "Sagas"** (ACM SIGMOD 1987) —
+  [doi.org/10.1145/38713.38742](https://doi.org/10.1145/38713.38742). The original paper:
+  a long-lived transaction split into steps, each with a compensating step. *Free to read in
+  the ACM Digital Library; © ACM.*
+- 📄 **AWS Prescriptive Guidance — saga and transactional outbox patterns** —
+  [orchestration](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html),
+  [choreography](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-choreography.html),
+  [outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+  Worked versions of §7.5.6, with the failure cases each variant handles. *Free to read;
+  © Amazon.*
+- 📄 **B. Burns & D. Oppenheimer — "Design Patterns for Container-based Distributed
+  Systems"** (HotCloud 2016) —
+  [usenix.org](https://www.usenix.org/conference/hotcloud16/workshop-program/presentation/burns).
+  Names the sidecar, ambassador, and adapter patterns for containers. *Free to read
+  (USENIX open access); © the authors.*
+- 📄 **Istio — Architecture** —
+  [istio.io](https://istio.io/latest/docs/ops/deployment/architecture/). One service
+  mesh's data plane and control plane, described by the project. *Free to read; © Istio
+  Authors.*
+
 ## Product lines (§7.6)
 
 - 📄 **Carnegie Mellon Software Engineering Institute — Software Product Lines** —

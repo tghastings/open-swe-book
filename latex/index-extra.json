@@ -21,7 +21,8 @@
   ["Unix philosophy", "Unix philosophy"],
   ["Agile Manifesto", "Agile Manifesto"],
   ["Scrum Guide", "Scrum Guide"],
-  ["Royce", "Royce, Winston W."]
+  ["Royce", "Royce, Winston W."],
+  ["**The circuit breaker.**", "circuit breaker!Shape Up deadline"]
  ],
 
  "chapters/03-user-requirements/README.md": [
@@ -37,7 +38,8 @@
   ["Dalkey, identified", "Dalkey, Norman"],
   ["DSDM agile framework", "DSDM"],
   ["Noriaki Kano challenged", "Kano, Noriaki"],
-  ["recall Brooks", "Brooks, Frederick P."]
+  ["recall Brooks", "Brooks, Frederick P."],
+  ["The deadline is a **circuit breaker**", "circuit breaker!Shape Up deadline"]
  ],
 
  "chapters/06-design-and-architecture/README.md": [
@@ -51,7 +53,12 @@
   ["The Unix shell pipeline", "Unix shell pipeline"],
   ["the Redux", "Redux"],
   ["shuffled names. Django", "Django"],
-  ["Rails uses conventional", "Rails"]
+  ["Rails uses conventional", "Rails"],
+  ["A **circuit breaker** can stop", "circuit breaker!resilience pattern"],
+  ["Michael Nygard helped popularize", "Nygard, Michael"],
+  ["That release is a **compensation**", "Saga!compensation"],
+  ["With **orchestration**", "Saga!orchestration and choreography"],
+  ["Garcia-Molina and Salem introduced sagas", "Garcia-Molina, Hector"]
  ],
 
  "chapters/08-version-control-git/README.md": [
@@ -129,7 +136,8 @@
   ["formalized as an open specification", "AGENTS.md"],
   ["Anthropic's Claude Code guide", "Claude Code"],
   ["OpenAI's Codex", "Codex (OpenAI)"],
-  ["The bdfinst", "agentic-dev-team (bdfinst)"]
+  ["The bdfinst", "agentic-dev-team (bdfinst)"],
+  ["*ReAct* is one approach", "ReAct"]
  ],
 
  "chapters/14-delivery/README.md": [
@@ -185,6 +193,7 @@
   "SaaS|see{Software as a service}",
   "DRE|see{Defect-removal efficiency}",
   "ADR|see{Architecture Decision Records}",
-  "SBOM|see{Software bill of materials}"
+  "SBOM|see{Software bill of materials}",
+  "RAG|see{Retrieval-augmented generation}"
  ]
 }

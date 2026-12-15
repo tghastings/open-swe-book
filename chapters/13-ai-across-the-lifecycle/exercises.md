@@ -78,3 +78,12 @@ Tags: **[warm‑up]** checks understanding · **[analysis]** asks you to reason.
     (§13.7.4) the loop has under a naive setup with a personal access token. Then redesign
     it so at least one leg is removed, and name the control that enforces each remaining
     limit outside the model.
+20. **[analysis]** Build a small test set for the coverage assistant of §13.6.1: questions
+    whose answer is in the current plan year's rules, questions whose answer changed between
+    plan years, and questions with no supported answer. For each, check whether the right
+    passage was retrieved and whether the final claim is supported by its citation. Which of
+    these failures would a single end-to-end accuracy score hide?
+21. **[analysis]** Give the read-only intake assistant of §13.6.2 a referral packet with a
+    missing signature page. Specify its tools, what the system records about each action, and
+    what triggers a request for human review. Then sketch the fixed-workflow version of the
+    same review and defend which one is easier to test.
